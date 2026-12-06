@@ -1,0 +1,163 @@
+/**
+ * Shared UI & Data Utilities — JogjaJelajah (Kelompok 4)
+ */
+
+window.AppUtils = (() => {
+  // Nanti di Minggu 2, cukup ganti URL ini ke endpoint Backend API (misal: '../backend/api/destinations.php')
+  const DATA_URL = '../data/destinations.json';
+
+  async function loadDataset() {
+    try {
+      const response = await fetch(DATA_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const json = await response.json();
+      if (json && Array.isArray(json.destinasi)) {
+        return json;
+      }
+    } catch (_err) {
+      // Fallback otomatis saat dibuka langsung lewat file:// (tanpa XAMPP/Live Server)
+    }
+    return window.FALLBACK_DATASET;
+  }
+
+  function formatRupiah(amount) {
+    if (amount === 0) return 'Gratis';
+    return 'Rp' + Number(amount).toLocaleString('id-ID');
+  }
+
+  function formatEstimasi(amount) {
+    return 'Rp' + Number(amount).toLocaleString('id-ID');
+  }
+
+  function formatDurasi(menit) {
+    if (menit < 60) return `${menit} menit`;
+    const jam = Math.floor(menit / 60);
+    const sisa = menit % 60;
+    return sisa === 0 ? `${jam} jam` : `${jam} jam ${sisa} mnt`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const CATEGORY_THEMES = {
+    'Alam': { bg1: '#0f5132', bg2: '#2d8a68', icon: '🌿' },
+    'Budaya & Sejarah': { bg1: '#7c3a1d', bg2: '#c86d2d', icon: '🏛️' },
+    'Edukasi': { bg1: '#1d4e89', bg2: '#3a7ca5', icon: '🔬' },
+    'Keluarga': { bg1: '#9c4a1a', bg2: '#e08e45', icon: '🎡' },
+    'Kuliner': { bg1: '#8b2635', bg2: '#c8553d', icon: '🍜' },
+    'Kampung Wisata': { bg1: '#3d5a2b', bg2: '#6b8e4e', icon: '🏡' }
+  };
+
+  function createFallbackImage(destinasi) {
+    const theme = CATEGORY_THEMES[destinasi.kategori] || { bg1: '#145a43', bg2: '#236c4e', icon: '📍' };
+    const title = (destinasi.nama || 'Destinasi Jogja').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const loc = `${destinasi.kecamatan}, ${destinasi.kabupaten_kota}`.replace(/&/g, '&amp;');
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${theme.bg1}"/>
+            <stop offset="100%" stop-color="${theme.bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <circle cx="690" cy="90" r="140" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="110" cy="430" r="170" fill="rgba(255,255,255,0.06)"/>
+        <text x="400" y="210" text-anchor="middle" font-size="68">${theme.icon}</text>
+        <text x="400" y="285" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">${title}</text>
+        <text x="400" y="325" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-family="Segoe UI, Arial, sans-serif" font-size="18">${loc}</text>
+      </svg>
+    `.trim();
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  function resolveImagePath(destinasi) {
+    if (!destinasi.foto) return createFallbackImage(destinasi);
+    return `../${destinasi.foto}`;
+  }
+
+  function attachImageFallback(container, destinationsById) {
+    container.querySelectorAll('img[data-dest-id]').forEach((img) => {
+      img.addEventListener('error', () => {
+        if (img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        const dest = destinationsById.get(Number(img.dataset.destId));
+        if (dest) img.src = createFallbackImage(dest);
+      });
+    });
+  }
+
+  function renderStatusBadge(status) {
+    if (status === 'alternatif') {
+      return '<span class="badge badge-alternatif">✨ Alternatif Hidden Gem</span>';
+    }
+    return '<span class="badge badge-populer">🔥 Populer</span>';
+  }
+
+  function renderDestinationCard(d) {
+    return `
+      <article class="card">
+        <a href="detail.html?id=${d.id}" class="card-media" aria-label="Lihat detail ${escapeHtml(d.nama)}">
+          <img src="${resolveImagePath(d)}" data-dest-id="${d.id}" alt="${escapeHtml(d.nama)}" loading="lazy" />
+          <div class="card-badges-top">
+            ${renderStatusBadge(d.status_popularitas)}
+            <span class="badge badge-kategori">${escapeHtml(d.kategori)}</span>
+          </div>
+        </a>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="card-location">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
+          </div>
+          <h3 class="card-title">
+            <a href="detail.html?id=${d.id}">${escapeHtml(d.nama)}</a>
+          </h3>
+          <p class="card-desc">${escapeHtml(d.deskripsi)}</p>
+          <div class="card-info-pills">
+            <div>
+              <span class="info-pill-label">Estimasi Biaya</span>
+              <span class="info-pill-value">${formatEstimasi(d.estimasi_biaya)}</span>
+            </div>
+            <div>
+              <span class="info-pill-label">Durasi Kunjungan</span>
+              <span class="info-pill-value">${formatDurasi(d.durasi_menit)}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="card-hours">🕒 ${escapeHtml(d.jam_buka)}</span>
+            <a href="detail.html?id=${d.id}" class="btn btn-outline btn-sm">Lihat Detail →</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function initMobileNav() {
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', () => {
+      const isOpen = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+  }
+
+  return {
+    loadDataset,
+    formatRupiah,
+    formatEstimasi,
+    formatDurasi,
+    escapeHtml,
+    createFallbackImage,
+    resolveImagePath,
+    attachImageFallback,
+    renderStatusBadge,
+    renderDestinationCard,
+    initMobileNav
+  };
+})();

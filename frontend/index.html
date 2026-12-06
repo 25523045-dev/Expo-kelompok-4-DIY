@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JogjaJelajah — Rekomendasi Destinasi Wisata Yogyakarta & Sleman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🧭</span>
+        <span>
+          JogjaJelajah
+          <span class="brand-sub">Yogyakarta &amp; Sleman</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">Beranda</a></li>
+          <li><a href="rekomendasi.html">Cari Rekomendasi</a></li>
+          <li><a href="rekomendasi.html" class="nav-cta">✨ Mulai Personalisasi</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">🌿 Kelompok 4 (Haswa Kost) • Wisata Merata DIY</span>
+          <h1>Temukan Wisata Jogja &amp; Sleman Sesuai Minat, Anggaran, dan Waktumu</h1>
+          <p>
+            Tak perlu bingung mencari di banyak tempat atau terjebak keramaian di titik yang itu-itu saja.
+            Jelajahi destinasi populer hingga <strong>Alternatif Hidden Gem</strong> &amp; kampung wisata lengkap dengan estimasi biaya dan durasi.
+          </p>
+          <div class="hero-actions">
+            <a href="rekomendasi.html" class="btn btn-accent">✨ Dapatkan Rekomendasi Personalisasi</a>
+            <a href="#jelajah" class="btn btn-outline-light">Lihat Semua Destinasi ↓</a>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="Ringkasan data destinasi">
+          <div class="stat-box">
+            <div class="stat-value" id="statTotal">25</div>
+            <div class="stat-label">Destinasi Terkurasi</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="statAlternatif">14</div>
+            <div class="stat-label">Alternatif Hidden Gem</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="statKategori">6</div>
+            <div class="stat-label">Kategori Wisata</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">2</div>
+            <div class="stat-label">Wilayah: Kota Jogja &amp; Sleman</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & List Section -->
+    <section class="section" id="jelajah">
+      <div class="container">
+        <!-- Filter Panel (K-02: kata kunci, kategori, lokasi, harga, status alternatif) -->
+        <div class="filter-panel">
+          <div class="filter-grid">
+            <div class="field">
+              <label for="searchInput">Cari Destinasi</label>
+              <input
+                type="search"
+                id="searchInput"
+                class="input"
+                placeholder="Nama tempat, kecamatan, atau aktivitas..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label for="filterWilayah">Wilayah / Lokasi</label>
+              <select id="filterWilayah" class="select">
+                <option value="Semua">Semua Wilayah</option>
+                <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+                <option value="Sleman">Kabupaten Sleman</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterHarga">Estimasi Biaya</label>
+              <select id="filterHarga" class="select">
+                <option value="Semua">Semua Harga</option>
+                <option value="25000">Hemat (≤ Rp25.000)</option>
+                <option value="40000">Menengah (≤ Rp40.000)</option>
+                <option value="60000">≤ Rp60.000</option>
+                <option value="60001">&gt; Rp60.000</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterStatus">Tipe Destinasi</label>
+              <select id="filterStatus" class="select">
+                <option value="Semua">Semua (Populer &amp; Alternatif)</option>
+                <option value="alternatif">✨ Alternatif Hidden Gem</option>
+                <option value="populer">🔥 Destinasi Populer</option>
+              </select>
+            </div>
+
+            <button type="button" id="resetFilterBtn" class="btn btn-outline" style="height: 44px;">
+              Reset
+            </button>
+          </div>
+
+          <!-- Quick Category Chips -->
+          <div class="quick-chips" id="categoryChips" role="group" aria-label="Filter kategori cepat">
+            <!-- Diisi dinamis oleh home.js -->
+          </div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-header">
+          <div>
+            <h2>Jelajahi Destinasi Wisata</h2>
+            <p class="results-count" id="resultsCount">Memuat destinasi...</p>
+          </div>
+          <a href="rekomendasi.html" class="btn btn-primary btn-sm">🎯 Bingung pilih? Hitung Skor Kecocokan →</a>
+        </div>
+
+        <!-- Destination Cards -->
+        <div class="cards-grid" id="destinationsGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-state-icon">🗺️</div>
+          <h3>Destinasi tidak ditemukan</h3>
+          <p>
+            Tidak ada destinasi yang cocok dengan kombinasi pencarian atau filter yang kamu pilih.
+            Coba longgarkan filter harga, wilayah, atau kata kunci.
+          </p>
+          <button type="button" id="emptyResetBtn" class="btn btn-primary">Tampilkan Semua Destinasi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>JogjaJelajah</strong> — Sistem Rekomendasi Destinasi Wisata Yogyakarta &amp; Sleman
+      </div>
+      <div>
+        Kelompok 4 (Haswa Kost) • Kelas B • Expo Proyek Web
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/destinations-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/**
+ * Logika Halaman Form Preferensi + Hasil Rekomendasi (rekomendasi.html)
+ * Mencakup K-03, K-04, dan K-05.
+ */
+
+(async function initRekomendasiPage() {
+  AppUtils.initMobileNav();
+
+  const dataset = await AppUtils.loadDataset();
+  const destinations = dataset.destinasi || [];
+  const destinationsById = new Map(destinations.map((d) => [d.id, d]));
+
+  const form = document.getElementById('prefForm');
+  const inputMinat = document.getElementById('inputMinat');
+  const inputAnggaran = document.getElementById('inputAnggaran');
+  const inputDurasi = document.getElementById('inputDurasi');
+  const inputPrioritasAlt = document.getElementById('inputPrioritasAlt');
+  const recoHeading = document.getElementById('recoHeading');
+  const recoSubheading = document.getElementById('recoSubheading');
+  const recoList = document.getElementById('recoList');
+
+  const SCENARIOS = {
+    alam: { minat: 'Alam', anggaran: 35000, durasi: '2', alt: true },
+    edukasi: { minat: 'Edukasi', anggaran: 20000, durasi: '1.5', alt: true },
+    kampung: { minat: 'Kampung Wisata', anggaran: 40000, durasi: '2.5', alt: true },
+    keluarga: { minat: 'Keluarga', anggaran: 60000, durasi: '2.5', alt: true }
+  };
+
+  function renderResults() {
+    const preferensi = {
+      minat: inputMinat.value,
+      anggaran: Math.max(0, Number(inputAnggaran.value) || 0),
+      lama_kunjungan_jam: Number(inputDurasi.value) || 2,
+      prioritas_alternatif: inputPrioritasAlt.checked
+    };
+
+    const topResults = RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
+
+    recoHeading.textContent = `Top ${topResults.length} Rekomendasi Untukmu`;
+    recoSubheading.textContent =
+      `Minat: ${preferensi.minat} • Anggaran: ${AppUtils.formatEstimasi(preferensi.anggaran)} • Waktu: ${preferensi.lama_kunjungan_jam} jam` +
+      (preferensi.prioritas_alternatif ? ' • Mode Alternatif Aktif' : '');
+
+    recoList.innerHTML = topResults
+      .map((item, idx) => {
+        const d = item.destinasi;
+        const rank = idx + 1;
+        const alasanItems =
+          item.alasan.length > 0
+            ? item.alasan.map((text) => `<li><span>✓</span><span>${AppUtils.escapeHtml(text)}</span></li>`).join('')
+            : '<li><span>•</span><span>Opsi terdekat berdasarkan data destinasi tersedia</span></li>';
+
+        return `
+          <article class="reco-card ${rank === 1 ? 'rank-top' : ''}">
+            <a href="detail.html?id=${d.id}" class="reco-media" aria-label="Lihat detail ${AppUtils.escapeHtml(d.nama)}">
+              <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${AppUtils.escapeHtml(d.nama)}" loading="lazy" />
+              <span class="rank-pill">#${rank} ${rank === 1 ? 'Paling Cocok' : ''}</span>
+            </a>
+
+            <div class="reco-content">
+              <div class="reco-header">
+                <div>
+                  <div class="card-meta-row">
+                    ${AppUtils.renderStatusBadge(d.status_popularitas)}
+                    <span class="badge badge-kategori">${AppUtils.escapeHtml(d.kategori)}</span>
+                  </div>
+                  <h3 class="card-title" style="margin-bottom: 2px;">
+                    <a href="detail.html?id=${d.id}">${AppUtils.escapeHtml(d.nama)}</a>
+                  </h3>
+                  <div class="card-location">📍 ${AppUtils.escapeHtml(d.kecamatan)}, ${AppUtils.escapeHtml(d.kabupaten_kota)}</div>
+                </div>
+
+                <div class="score-badge-box" title="Skor total mentah: ${item.skorTotal} poin">
+                  <div class="score-percent">${item.skorPersen}%</div>
+                  <div class="score-caption">Kecocokan</div>
+                </div>
+              </div>
+
+              <div class="score-bar-track" aria-label="Skor kecocokan ${item.skorPersen} persen">
+                <div class="score-bar-fill" style="width: ${item.skorPersen}%;"></div>
+              </div>
+
+              <div class="reason-box">
+                <div class="reason-box-title">Kenapa destinasi ini direkomendasikan?</div>
+                <ul class="reason-list">${alasanItems}</ul>
+              </div>
+
+              <div class="breakdown-pills" aria-label="Rincian skor transparan">
+                <span class="breakdown-pill ${item.skorMinat > 0 ? 'hit' : ''}">Minat +${item.skorMinat}/45</span>
+                <span class="breakdown-pill ${item.skorAnggaran > 0 ? 'hit' : ''}">Anggaran +${item.skorAnggaran}/30</span>
+                <span class="breakdown-pill ${item.skorDurasi > 0 ? 'hit' : ''}">Durasi +${item.skorDurasi}/25</span>
+                ${
+                  item.bonusAlternatif > 0
+                    ? `<span class="breakdown-pill bonus">Bonus Alternatif +${item.bonusAlternatif}</span>`
+                    : ''
+                }
+              </div>
+
+              <div class="reco-footer">
+                <div class="reco-quick-meta">
+                  <span>💰 Estimasi ${AppUtils.formatEstimasi(d.estimasi_biaya)}</span>
+                  <span>⏱️ ${AppUtils.formatDurasi(d.durasi_menit)}</span>
+                  <span>🕒 ${AppUtils.escapeHtml(d.jam_buka)}</span>
+                </div>
+                <a href="detail.html?id=${d.id}" class="btn btn-primary btn-sm">Lihat Detail →</a>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    AppUtils.attachImageFallback(recoList, destinationsById);
+  }
+
+  // Preset anggaran cepat
+  document.querySelectorAll('.preset-btn[data-budget]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      inputAnggaran.value = btn.dataset.budget;
+      renderResults();
+    });
+  });
+
+  // Preset skenario demo Expo
+  document.querySelectorAll('.scenario-btn[data-scenario]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sc = SCENARIOS[btn.dataset.scenario];
+      if (!sc) return;
+      inputMinat.value = sc.minat;
+      inputAnggaran.value = sc.anggaran;
+      inputDurasi.value = sc.durasi;
+      inputPrioritasAlt.checked = sc.alt;
+      renderResults();
+    });
+  });
+
+  // Auto-update saat form diubah atau disubmit
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    renderResults();
+  });
+  inputMinat.addEventListener('change', renderResults);
+  inputAnggaran.addEventListener('input', renderResults);
+  inputDurasi.addEventListener('change', renderResults);
+  inputPrioritasAlt.addEventListener('change', renderResults);
+
+  // Cek jika ada query string minat dari halaman Detail
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('minat')) {
+    const minatParam = params.get('minat');
+    const exists = Array.from(inputMinat.options).some((opt) => opt.value === minatParam);
+    if (exists) inputMinat.value = minatParam;
+  }
+
+  renderResults();
+})();

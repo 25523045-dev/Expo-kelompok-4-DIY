@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Destinasi — JogjaJelajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🧭</span>
+        <span>
+          JogjaJelajah
+          <span class="brand-sub">Yogyakarta &amp; Sleman</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="rekomendasi.html">Cari Rekomendasi</a></li>
+          <li><a href="rekomendasi.html" class="nav-cta">✨ Mulai Personalisasi</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Beranda</a>
+      <span>/</span>
+      <span>Memuat detail...</span>
+    </nav>
+
+    <div id="detailContainer"></div>
+
+    <section class="related-section" id="relatedSection" hidden>
+      <div class="results-header">
+        <h2 id="relatedTitle">Destinasi Alternatif &amp; Serupa</h2>
+        <a href="index.html" class="btn btn-outline btn-sm">← Kembali ke Beranda</a>
+      </div>
+      <div class="cards-grid" id="relatedGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>JogjaJelajah</strong> — Sistem Rekomendasi Destinasi Wisata Yogyakarta &amp; Sleman
+      </div>
+      <div>
+        Kelompok 4 (Haswa Kost) • Kelas B • Expo Proyek Web
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/destinations-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/detail.js"></script>
+</body>
+</html>

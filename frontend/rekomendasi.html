@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cari Rekomendasi Personalisasi — JogjaJelajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🧭</span>
+        <span>
+          JogjaJelajah
+          <span class="brand-sub">Yogyakarta &amp; Sleman</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="rekomendasi.html" class="active">Cari Rekomendasi</a></li>
+          <li><a href="index.html#jelajah" class="nav-cta">Jelajahi Semua</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>✨ Rekomendasi Destinasi Personalisasi</h1>
+        <p>
+          Masukkan minat, anggaran, dan lama kunjunganmu. Sistem menghitung <strong>Skor Kecocokan (%)</strong> secara transparan
+          dan menampilkan alasan kenapa setiap destinasi cocok untukmu.
+        </p>
+      </div>
+    </section>
+
+    <section class="container reco-layout">
+      <!-- Form Preferensi (K-03) -->
+      <aside class="pref-card">
+        <h2>Atur Preferensimu</h2>
+        <p class="subtitle">Ubah input di bawah untuk melihat hasil rekomendasi berubah secara langsung.</p>
+
+        <form id="prefForm">
+          <div class="form-group field">
+            <label for="inputMinat">1. Minat / Kategori Wisata</label>
+            <select id="inputMinat" class="select">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Alam" selected>Alam</option>
+              <option value="Budaya & Sejarah">Budaya &amp; Sejarah</option>
+              <option value="Edukasi">Edukasi</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Kampung Wisata">Kampung Wisata</option>
+            </select>
+          </div>
+
+          <div class="form-group field">
+            <label for="inputAnggaran">2. Batas Anggaran (Rupiah)</label>
+            <input
+              type="number"
+              id="inputAnggaran"
+              class="input"
+              min="0"
+              max="500000"
+              step="5000"
+              value="35000"
+              required
+            />
+            <div class="preset-row" aria-label="Pilihan anggaran cepat">
+              <button type="button" class="preset-btn" data-budget="0">Rp0 (Gratis)</button>
+              <button type="button" class="preset-btn" data-budget="20000">Rp20rb</button>
+              <button type="button" class="preset-btn" data-budget="35000">Rp35rb</button>
+              <button type="button" class="preset-btn" data-budget="50000">Rp50rb</button>
+              <button type="button" class="preset-btn" data-budget="85000">Rp85rb</button>
+            </div>
+          </div>
+
+          <div class="form-group field">
+            <label for="inputDurasi">3. Lama Kunjungan Tersedia</label>
+            <select id="inputDurasi" class="select">
+              <option value="1">1 Jam (60 menit)</option>
+              <option value="1.5">1,5 Jam (90 menit)</option>
+              <option value="2" selected>2 Jam (120 menit)</option>
+              <option value="2.5">2,5 Jam (150 menit)</option>
+              <option value="3">3 Jam (180 menit)</option>
+              <option value="4">4 Jam (240 menit)</option>
+            </select>
+          </div>
+
+          <div class="toggle-box">
+            <label class="toggle-label">
+              <input type="checkbox" id="inputPrioritasAlt" checked />
+              <span>
+                <span class="toggle-title">✨ Prioritaskan Alternatif Hidden Gem (+5 poin)</span>
+                <span class="toggle-desc">
+                  Bantu kurangi penumpukan wisatawan dengan menaikkan peringkat destinasi alternatif &amp; kampung wisata.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            🎯 Tampilkan Rekomendasi Terbaik
+          </button>
+        </form>
+
+        <!-- Skenario Cepat untuk Uji Coba & Demo Expo -->
+        <div class="scenario-box">
+          <div class="scenario-title">⚡ Coba Skenario Demo Expo</div>
+          <div class="scenario-list">
+            <button type="button" class="scenario-btn" data-scenario="alam">
+              🌿 Skenario 1: Alam • Rp35rb • 2 Jam
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="edukasi">
+              🔬 Skenario 2: Edukasi • Rp20rb • 1,5 Jam
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="kampung">
+              🏡 Skenario 3: Kampung Wisata • Rp40rb • 2,5 Jam
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="keluarga">
+              🎡 Skenario 4: Keluarga • Rp60rb • 2,5 Jam
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Hasil Rekomendasi (K-04 & K-05) -->
+      <div>
+        <div class="reco-summary-bar">
+          <div>
+            <strong id="recoHeading">Top 5 Rekomendasi Untukmu</strong>
+            <div class="results-count" id="recoSubheading">Menghitung skor kecocokan...</div>
+          </div>
+          <span class="badge badge-alternatif">Bobot: Minat 45 • Anggaran 30 • Durasi 25</span>
+        </div>
+
+        <div class="reco-list" id="recoList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>JogjaJelajah</strong> — Sistem Rekomendasi Destinasi Wisata Yogyakarta &amp; Sleman
+      </div>
+      <div>
+        Kelompok 4 (Haswa Kost) • Kelas B • Expo Proyek Web
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/destinations-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/rekomendasi.js"></script>
+</body>
+</html>
