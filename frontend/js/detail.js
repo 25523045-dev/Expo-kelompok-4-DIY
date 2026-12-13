@@ -159,6 +159,9 @@
             <a href="rekomendasi.html?minat=${encodeURIComponent(dest.kategori)}" class="btn btn-outline">
               ✨ Cari Rekomendasi Kategori ${AppUtils.escapeHtml(dest.kategori)}
             </a>
+            <button type="button" id="shareDestBtn" class="btn btn-outline">
+              🔗 Salin Link Destinasi
+            </button>
           </div>
         </div>
 
@@ -168,6 +171,23 @@
   `;
 
   AppUtils.attachImageFallback(detailContainer, destinationsById);
+
+  const shareBtn = document.getElementById('shareDestBtn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const shareUrl = window.location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: `${dest.nama} — JogjaJelajah`, text: dest.deskripsi, url: shareUrl });
+          return;
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        AppUtils.showToast('✅ Link destinasi berhasil disalin!');
+      } catch (_err) {
+        AppUtils.showToast('ℹ️ Salin URL dari bilah alamat browser.');
+      }
+    });
+  }
 
   if (relatedList.length > 0) {
     relatedSection.hidden = false;

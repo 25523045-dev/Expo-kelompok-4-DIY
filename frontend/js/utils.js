@@ -139,7 +139,48 @@ window.AppUtils = (() => {
     `;
   }
 
+  function showToast(message) {
+    let toast = document.getElementById('appToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'appToast';
+      toast.className = 'app-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function initGlobalEnhancements() {
+    const navbar = document.querySelector('.navbar');
+    let topBtn = document.getElementById('backToTopBtn');
+    if (!topBtn) {
+      topBtn = document.createElement('button');
+      topBtn.id = 'backToTopBtn';
+      topBtn.type = 'button';
+      topBtn.className = 'back-to-top';
+      topBtn.setAttribute('aria-label', 'Kembali ke atas');
+      topBtn.title = 'Kembali ke atas';
+      topBtn.textContent = '↑';
+      topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      document.body.appendChild(topBtn);
+    }
+
+    const onScroll = () => {
+      const y = window.scrollY || window.pageYOffset;
+      if (navbar) navbar.classList.toggle('scrolled', y > 16);
+      topBtn.classList.toggle('visible', y > 360);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   function initMobileNav() {
+    initGlobalEnhancements();
     const toggle = document.getElementById('navToggle');
     const links = document.getElementById('navLinks');
     if (!toggle || !links) return;
@@ -183,6 +224,7 @@ window.AppUtils = (() => {
     attachImageFallback,
     renderStatusBadge,
     renderDestinationCard,
+    showToast,
     initMobileNav
   };
 })();

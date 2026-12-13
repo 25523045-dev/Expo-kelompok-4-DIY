@@ -134,7 +134,16 @@
             <h2>Jelajahi Destinasi Wisata</h2>
             <p class="results-count" id="resultsCount">Memuat destinasi...</p>
           </div>
-          <a href="rekomendasi.html" class="btn btn-primary btn-sm">🎯 Bingung pilih? Hitung Skor Kecocokan →</a>
+          <div class="results-actions">
+            <select id="sortSelect" class="select select-compact" aria-label="Urutkan destinasi">
+              <option value="default">Urutkan: Default</option>
+              <option value="alternatif">✨ Hidden Gem Dulu</option>
+              <option value="harga-asc">💰 Biaya Termurah</option>
+              <option value="durasi-asc">⏱️ Durasi Singkat</option>
+              <option value="nama-asc">🔤 Nama A–Z</option>
+            </select>
+            <a href="rekomendasi.html" class="btn btn-primary btn-sm">🎯 Hitung Skor Kecocokan →</a>
+          </div>
         </div>
 
         <!-- Destination Cards -->

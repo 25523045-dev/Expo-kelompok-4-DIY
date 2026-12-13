@@ -16,6 +16,7 @@
   const filterWilayah = document.getElementById('filterWilayah');
   const filterHarga = document.getElementById('filterHarga');
   const filterStatus = document.getElementById('filterStatus');
+  const sortSelect = document.getElementById('sortSelect');
   const resetFilterBtn = document.getElementById('resetFilterBtn');
   const emptyResetBtn = document.getElementById('emptyResetBtn');
   const categoryChips = document.getElementById('categoryChips');
@@ -86,6 +87,21 @@
       return true;
     });
 
+    const sortBy = sortSelect ? sortSelect.value : 'default';
+    if (sortBy === 'alternatif') {
+      filtered.sort((a, b) => {
+        const aAlt = a.status_popularitas === 'alternatif' ? 1 : 0;
+        const bAlt = b.status_popularitas === 'alternatif' ? 1 : 0;
+        return bAlt - aAlt || a.estimasi_biaya - b.estimasi_biaya;
+      });
+    } else if (sortBy === 'harga-asc') {
+      filtered.sort((a, b) => a.estimasi_biaya - b.estimasi_biaya || a.nama.localeCompare(b.nama, 'id'));
+    } else if (sortBy === 'durasi-asc') {
+      filtered.sort((a, b) => a.durasi_menit - b.durasi_menit || a.estimasi_biaya - b.estimasi_biaya);
+    } else if (sortBy === 'nama-asc') {
+      filtered.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+    }
+
     resultsCount.textContent = `Menampilkan ${filtered.length} dari ${destinations.length} destinasi`;
 
     if (filtered.length === 0) {
@@ -104,6 +120,7 @@
     filterWilayah.value = 'Semua';
     filterHarga.value = 'Semua';
     filterStatus.value = 'Semua';
+    if (sortSelect) sortSelect.value = 'default';
     activeKategori = 'Semua';
     renderCategoryChips();
     applyFilters();
@@ -114,6 +131,7 @@
   filterWilayah.addEventListener('change', applyFilters);
   filterHarga.addEventListener('change', applyFilters);
   filterStatus.addEventListener('change', applyFilters);
+  if (sortSelect) sortSelect.addEventListener('change', applyFilters);
   resetFilterBtn.addEventListener('click', resetAllFilters);
   emptyResetBtn.addEventListener('click', resetAllFilters);
 

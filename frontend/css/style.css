@@ -1976,3 +1976,155 @@ main {
     font-size: 16px;
   }
 }
+
+
+/* ==========================================================================
+   Polish Visual & UX Tambahan (Scrim Foto, Sort, Scroll Effects, Batik Accent)
+   ========================================================================== */
+.navbar.scrolled {
+  box-shadow: 0 6px 20px rgba(36, 27, 21, 0.08);
+  background: rgba(255, 255, 255, 0.97);
+}
+
+/* Scrim halus di atas foto agar badge selalu terbaca tajam di atas foto terang */
+.card-media::after,
+.reco-media::after,
+.detail-image-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 15, 9, 0.42) 0%,
+    rgba(24, 15, 9, 0.08) 38%,
+    transparent 65%,
+    rgba(24, 15, 9, 0.16) 100%
+  );
+  pointer-events: none;
+}
+
+.card-badges-top,
+.rank-pill {
+  z-index: 2;
+}
+
+.card {
+  animation: cardReveal 0.35s ease both;
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Aksen garis batik emas halus di atas panel filter */
+.filter-panel {
+  border-top: 3px solid var(--accent);
+}
+
+.results-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.select-compact {
+  width: auto;
+  min-width: 185px;
+  height: 38px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.back-to-top {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 850;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--primary);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease, background 0.2s ease;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translate(-50%, 14px);
+  background: #23170f;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  z-index: 980;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.app-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 720px) {
+  .results-actions {
+    width: 100%;
+  }
+
+  .select-compact {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .back-to-top {
+    left: 14px;
+    bottom: 18px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .results-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select-compact {
+    width: 100%;
+  }
+}
