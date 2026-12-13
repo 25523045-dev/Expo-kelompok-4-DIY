@@ -113,24 +113,41 @@
     AppUtils.attachImageFallback(recoList, destinationsById);
   }
 
+  const scenarioButtons = document.querySelectorAll('.scenario-btn[data-scenario]');
+  const recoResultsEl = document.getElementById('recoResults');
+
+  function clearActiveScenario() {
+    scenarioButtons.forEach((b) => b.classList.remove('active'));
+  }
+
+  function scrollToResultsOnMobile() {
+    if (window.innerWidth <= 1024 && recoResultsEl) {
+      recoResultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   // Preset anggaran cepat
   document.querySelectorAll('.preset-btn[data-budget]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      clearActiveScenario();
       inputAnggaran.value = btn.dataset.budget;
       renderResults();
     });
   });
 
   // Preset skenario demo Expo
-  document.querySelectorAll('.scenario-btn[data-scenario]').forEach((btn) => {
+  scenarioButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const sc = SCENARIOS[btn.dataset.scenario];
       if (!sc) return;
+      clearActiveScenario();
+      btn.classList.add('active');
       inputMinat.value = sc.minat;
       inputAnggaran.value = sc.anggaran;
       inputDurasi.value = sc.durasi;
       inputPrioritasAlt.checked = sc.alt;
       renderResults();
+      scrollToResultsOnMobile();
     });
   });
 
@@ -138,11 +155,24 @@
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     renderResults();
+    scrollToResultsOnMobile();
   });
-  inputMinat.addEventListener('change', renderResults);
-  inputAnggaran.addEventListener('input', renderResults);
-  inputDurasi.addEventListener('change', renderResults);
-  inputPrioritasAlt.addEventListener('change', renderResults);
+  inputMinat.addEventListener('change', () => {
+    clearActiveScenario();
+    renderResults();
+  });
+  inputAnggaran.addEventListener('input', () => {
+    clearActiveScenario();
+    renderResults();
+  });
+  inputDurasi.addEventListener('change', () => {
+    clearActiveScenario();
+    renderResults();
+  });
+  inputPrioritasAlt.addEventListener('change', () => {
+    clearActiveScenario();
+    renderResults();
+  });
 
   // Cek jika ada query string minat dari halaman Detail
   const params = new URLSearchParams(window.location.search);

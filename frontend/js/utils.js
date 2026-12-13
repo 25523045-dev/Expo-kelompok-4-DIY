@@ -56,7 +56,9 @@ window.AppUtils = (() => {
 
   function createFallbackImage(destinasi) {
     const theme = CATEGORY_THEMES[destinasi.kategori] || { bg1: '#145a43', bg2: '#236c4e', icon: '📍' };
-    const title = (destinasi.nama || 'Destinasi Jogja').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const rawTitle = destinasi.nama || 'Destinasi Jogja';
+    const titleFontSize = rawTitle.length > 30 ? 20 : rawTitle.length > 22 ? 23 : 26;
+    const title = rawTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const loc = `${destinasi.kecamatan}, ${destinasi.kabupaten_kota}`.replace(/&/g, '&amp;');
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
@@ -70,7 +72,7 @@ window.AppUtils = (() => {
         <circle cx="690" cy="90" r="140" fill="rgba(255,255,255,0.08)"/>
         <circle cx="110" cy="430" r="170" fill="rgba(255,255,255,0.06)"/>
         <text x="400" y="210" text-anchor="middle" font-size="68">${theme.icon}</text>
-        <text x="400" y="285" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">${title}</text>
+        <text x="400" y="285" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="${titleFontSize}" font-weight="700">${title}</text>
         <text x="400" y="325" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-family="Segoe UI, Arial, sans-serif" font-size="18">${loc}</text>
       </svg>
     `.trim();
@@ -141,9 +143,32 @@ window.AppUtils = (() => {
     const toggle = document.getElementById('navToggle');
     const links = document.getElementById('navLinks');
     if (!toggle || !links) return;
-    toggle.addEventListener('click', () => {
-      const isOpen = links.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(isOpen));
+
+    function setOpen(open) {
+      links.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '✕' : '☰';
+    }
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!links.classList.contains('open'));
+    });
+
+    links.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (links.classList.contains('open') && !links.contains(e.target) && e.target !== toggle) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && links.classList.contains('open')) {
+        setOpen(false);
+      }
     });
   }
 
