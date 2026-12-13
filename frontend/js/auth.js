@@ -9,6 +9,9 @@ window.AuthStore = (() => {
   const ACCOUNTS_KEY = 'jj_registered_accounts_v1';
   const FAVS_KEY = 'jj_favorites_v1';
 
+  // Opsional Minggu 4 (Deploy Online): isi Client ID dari Google Cloud Console untuk OAuth Google asli
+  const GOOGLE_CLIENT_ID = '';
+
   const DEFAULT_ACCOUNTS = [
     {
       username: 'wisatawan',
@@ -140,6 +143,39 @@ window.AuthStore = (() => {
     return { ok: true, user: session };
   }
 
+  function loginWithGoogle({ nama, email, avatar = '' }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanName = String(nama || '').trim().slice(0, 50) || cleanEmail.split('@')[0];
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { ok: false, message: 'Masukkan alamat email Google (@gmail.com) yang valid.' };
+    }
+
+    const accounts = getAccounts();
+    let found = accounts.find((a) => a.email && a.email.toLowerCase() === cleanEmail);
+    if (!found) {
+      found = {
+        username: cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '') || `google_${Date.now()}`,
+        email: cleanEmail,
+        password: '',
+        nama: cleanName,
+        role: 'wisatawan',
+        roleLabel: 'Akun Google',
+        provider: 'google',
+        avatar
+      };
+      accounts.push(found);
+      writeJson(ACCOUNTS_KEY, accounts);
+    } else {
+      found.nama = cleanName || found.nama;
+      found.roleLabel = 'Akun Google';
+      if (avatar) found.avatar = avatar;
+      writeJson(ACCOUNTS_KEY, accounts);
+    }
+
+    const session = saveSession(found);
+    return { ok: true, user: session };
+  }
+
   function updateAvatar(dataUrl) {
     const current = getUser();
     if (!current) return null;
@@ -186,8 +222,10 @@ window.AuthStore = (() => {
   }
 
   return {
+    GOOGLE_CLIENT_ID,
     getUser,
     login,
+    loginWithGoogle,
     register,
     updateAvatar,
     logout,

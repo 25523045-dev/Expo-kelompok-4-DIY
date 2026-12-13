@@ -165,6 +165,17 @@
 
             <div class="auth-divider"><span>atau</span></div>
 
+            <!-- Login dengan Google -->
+            <button type="button" id="googleLoginBtn" class="btn-google" style="margin-bottom: 10px;">
+              <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span>Lanjutkan dengan Google</span>
+            </button>
+
             <a href="index.html" class="btn btn-outline" style="width: 100%; height: 44px; border-radius: 12px;">
               🧭 Lanjut Tanpa Login
             </a>
@@ -178,6 +189,70 @@
       </div>
     </div>
   </main>
+
+  <!-- Modal Pilih Akun Google -->
+  <div class="google-modal-backdrop" id="googleModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Masuk dengan Google">
+    <div class="google-modal-card">
+      <div class="google-modal-top">
+        <span class="google-modal-top-brand">
+          <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Login dengan Google</span>
+        </span>
+        <button type="button" class="btn btn-outline btn-sm" id="closeGoogleModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="google-modal-body">
+        <h3>Pilih akun Google</h3>
+        <p class="google-modal-sub">untuk melanjutkan ke <strong>JogjaJelajah</strong></p>
+
+        <div class="google-account-list">
+          <button type="button" class="google-account-item" data-g-name="Nasywan Musyaffa" data-g-email="nasywanmusyaffa@gmail.com">
+            <span class="google-acc-avatar" style="background: #5c3a21;">NM</span>
+            <span>
+              <span class="google-acc-name">Nasywan Musyaffa</span><br />
+              <span class="google-acc-email">nasywanmusyaffa@gmail.com</span>
+            </span>
+          </button>
+
+          <button type="button" class="google-account-item" data-g-name="Wisatawan Jogja" data-g-email="wisatawan.jogja@gmail.com">
+            <span class="google-acc-avatar" style="background: #c97a2b;">WJ</span>
+            <span>
+              <span class="google-acc-name">Wisatawan Jogja</span><br />
+              <span class="google-acc-email">wisatawan.jogja@gmail.com</span>
+            </span>
+          </button>
+
+          <button type="button" class="google-account-item" id="showCustomGoogleBtn">
+            <span class="google-acc-avatar" style="background: #3a5a8c;">＋</span>
+            <span>
+              <span class="google-acc-name">Gunakan akun Google lain</span><br />
+              <span class="google-acc-email">Masukkan nama &amp; alamat Gmail sendiri</span>
+            </span>
+          </button>
+        </div>
+
+        <form id="customGoogleForm" class="google-custom-form" hidden novalidate>
+          <div id="googleModalErr" class="review-error" hidden></div>
+          <div class="field">
+            <label for="gCustomName">Nama Google</label>
+            <input type="text" id="gCustomName" class="input" maxlength="50" placeholder="Nama lengkapmu" required />
+          </div>
+          <div class="field">
+            <label for="gCustomEmail">Alamat Gmail</label>
+            <input type="email" id="gCustomEmail" class="input" placeholder="nama@gmail.com" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; height: 42px;">
+            Lanjutkan dengan Akun Ini →
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="container footer-inner">
@@ -279,20 +354,6 @@
         syncView();
       });
 
-      const fillDemoBtn = document.getElementById('fillDemoBtn');
-      if (fillDemoBtn) {
-        fillDemoBtn.addEventListener('click', () => {
-          if (activeRole === 'staf') {
-            loginId.value = 'staf_dinpar';
-            loginPass.value = 'staf123';
-          } else {
-            loginId.value = 'wisatawan@jogja.id';
-            loginPass.value = 'jogja2026';
-          }
-          hideAlert();
-        });
-      }
-
       document.getElementById('toggleLoginPass').addEventListener('click', () => {
         loginPass.type = loginPass.type === 'password' ? 'text' : 'password';
       });
@@ -308,7 +369,7 @@
             showAlert(`✅ Berhasil masuk sebagai ${res.user.nama}! Mengarahkan...`, false);
             setTimeout(() => {
               window.location.href = redirectTo;
-            }, 550);
+            }, 500);
           }
         });
       });
@@ -323,7 +384,7 @@
         showAlert(`✅ Selamat datang, ${res.user.nama}!`, false);
         setTimeout(() => {
           window.location.href = redirectTo;
-        }, 550);
+        }, 500);
       });
 
       registerForm.addEventListener('submit', (e) => {
@@ -340,7 +401,75 @@
         showAlert(`✅ Akun ${res.user.nama} berhasil dibuat!`, false);
         setTimeout(() => {
           window.location.href = redirectTo;
-        }, 600);
+        }, 550);
+      });
+
+      // ---------- Login lewat Google ----------
+      const googleModal = document.getElementById('googleModal');
+      const customGoogleForm = document.getElementById('customGoogleForm');
+      const googleModalErr = document.getElementById('googleModalErr');
+
+      function setGoogleModalOpen(open) {
+        googleModal.classList.toggle('open', open);
+        googleModal.setAttribute('aria-hidden', String(!open));
+        if (!open) {
+          customGoogleForm.hidden = true;
+          googleModalErr.hidden = true;
+        }
+      }
+
+      document.getElementById('googleLoginBtn').addEventListener('click', () => {
+        setGoogleModalOpen(true);
+      });
+      document.getElementById('closeGoogleModal').addEventListener('click', () => {
+        setGoogleModalOpen(false);
+      });
+      googleModal.addEventListener('click', (e) => {
+        if (e.target === googleModal) setGoogleModalOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && googleModal.classList.contains('open')) setGoogleModalOpen(false);
+      });
+
+      document.querySelectorAll('[data-g-email]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const res = AuthStore.loginWithGoogle({
+            nama: btn.dataset.gName,
+            email: btn.dataset.gEmail
+          });
+          if (res.ok) {
+            setGoogleModalOpen(false);
+            showAlert(`✅ Berhasil masuk dengan Google (${res.user.nama})!`, false);
+            setTimeout(() => {
+              window.location.href = redirectTo;
+            }, 500);
+          }
+        });
+      });
+
+      document.getElementById('showCustomGoogleBtn').addEventListener('click', () => {
+        customGoogleForm.hidden = !customGoogleForm.hidden;
+        if (!customGoogleForm.hidden) {
+          document.getElementById('gCustomName').focus();
+        }
+      });
+
+      customGoogleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = AuthStore.loginWithGoogle({
+          nama: document.getElementById('gCustomName').value,
+          email: document.getElementById('gCustomEmail').value
+        });
+        if (!res.ok) {
+          googleModalErr.textContent = res.message;
+          googleModalErr.hidden = false;
+          return;
+        }
+        setGoogleModalOpen(false);
+        showAlert(`✅ Berhasil masuk dengan Google (${res.user.nama})!`, false);
+        setTimeout(() => {
+          window.location.href = redirectTo;
+        }, 500);
       });
 
       syncView();
