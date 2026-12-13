@@ -3,30 +3,32 @@
  */
 
 window.AppUtils = (() => {
-  // Nanti di Minggu 2, cukup ganti URL ini ke endpoint Backend API (misal: '../backend/api/destinations.php')
-  const DATA_URL = '../data/destinations.json';
+  const DATA_SOURCES = [
+    "../backend/api/destinations.php",
+    "../data/destinations.json",
+  ];
 
   async function loadDataset() {
-    try {
-      const response = await fetch(DATA_URL, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const json = await response.json();
-      if (json && Array.isArray(json.destinasi)) {
-        return json;
-      }
-    } catch (_err) {
-      // Fallback otomatis saat dibuka langsung lewat file:// (tanpa XAMPP/Live Server)
+    for (const url of DATA_SOURCES) {
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) continue;
+        const json = await response.json();
+        if (json && Array.isArray(json.destinasi)) {
+          return json;
+        }
+      } catch (_err) {}
     }
     return window.FALLBACK_DATASET;
   }
 
   function formatRupiah(amount) {
-    if (amount === 0) return 'Gratis';
-    return 'Rp' + Number(amount).toLocaleString('id-ID');
+    if (amount === 0) return "Gratis";
+    return "Rp" + Number(amount).toLocaleString("id-ID");
   }
 
   function formatEstimasi(amount) {
-    return 'Rp' + Number(amount).toLocaleString('id-ID');
+    return "Rp" + Number(amount).toLocaleString("id-ID");
   }
 
   function formatDurasi(menit) {
@@ -37,29 +39,37 @@ window.AppUtils = (() => {
   }
 
   function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   const CATEGORY_THEMES = {
-    'Alam': { bg1: '#0f5132', bg2: '#2d8a68', icon: '🌿' },
-    'Budaya & Sejarah': { bg1: '#7c3a1d', bg2: '#c86d2d', icon: '🏛️' },
-    'Edukasi': { bg1: '#1d4e89', bg2: '#3a7ca5', icon: '🔬' },
-    'Keluarga': { bg1: '#9c4a1a', bg2: '#e08e45', icon: '🎡' },
-    'Kuliner': { bg1: '#8b2635', bg2: '#c8553d', icon: '🍜' },
-    'Kampung Wisata': { bg1: '#3d5a2b', bg2: '#6b8e4e', icon: '🏡' }
+    Alam: { bg1: "#0f5132", bg2: "#2d8a68", icon: "🌿" },
+    "Budaya & Sejarah": { bg1: "#7c3a1d", bg2: "#c86d2d", icon: "🏛️" },
+    Edukasi: { bg1: "#1d4e89", bg2: "#3a7ca5", icon: "🔬" },
+    Keluarga: { bg1: "#9c4a1a", bg2: "#e08e45", icon: "🎡" },
+    Kuliner: { bg1: "#8b2635", bg2: "#c8553d", icon: "🍜" },
+    "Kampung Wisata": { bg1: "#3d5a2b", bg2: "#6b8e4e", icon: "🏡" },
   };
 
   function createFallbackImage(destinasi) {
-    const theme = CATEGORY_THEMES[destinasi.kategori] || { bg1: '#5c3a21', bg2: '#8a5630', icon: '📍' };
-    const rawTitle = destinasi.nama || 'Destinasi Jogja';
-    const titleFontSize = rawTitle.length > 30 ? 20 : rawTitle.length > 22 ? 23 : 26;
-    const title = rawTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const loc = `${destinasi.kecamatan}, ${destinasi.kabupaten_kota}`.replace(/&/g, '&amp;');
+    const theme = CATEGORY_THEMES[destinasi.kategori] || {
+      bg1: "#5c3a21",
+      bg2: "#8a5630",
+      icon: "📍",
+    };
+    const rawTitle = destinasi.nama || "Destinasi Jogja";
+    const titleFontSize =
+      rawTitle.length > 30 ? 20 : rawTitle.length > 22 ? 23 : 26;
+    const title = rawTitle.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const loc = `${destinasi.kecamatan}, ${destinasi.kabupaten_kota}`.replace(
+      /&/g,
+      "&amp;",
+    );
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
         <defs>
@@ -85,10 +95,10 @@ window.AppUtils = (() => {
   }
 
   function attachImageFallback(container, destinationsById) {
-    container.querySelectorAll('img[data-dest-id]').forEach((img) => {
-      img.addEventListener('error', () => {
+    container.querySelectorAll("img[data-dest-id]").forEach((img) => {
+      img.addEventListener("error", () => {
         if (img.dataset.fallbackApplied) return;
-        img.dataset.fallbackApplied = '1';
+        img.dataset.fallbackApplied = "1";
         const dest = destinationsById.get(Number(img.dataset.destId));
         if (dest) img.src = createFallbackImage(dest);
       });
@@ -96,7 +106,7 @@ window.AppUtils = (() => {
   }
 
   function renderStatusBadge(status) {
-    if (status === 'alternatif') {
+    if (status === "alternatif") {
       return '<span class="badge badge-alternatif">✨ Alternatif Hidden Gem</span>';
     }
     return '<span class="badge badge-populer">🔥 Populer</span>';
@@ -140,74 +150,80 @@ window.AppUtils = (() => {
   }
 
   function showToast(message) {
-    let toast = document.getElementById('appToast');
+    let toast = document.getElementById("appToast");
     if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'appToast';
-      toast.className = 'app-toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
+      toast = document.createElement("div");
+      toast.id = "appToast";
+      toast.className = "app-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
       document.body.appendChild(toast);
     }
     toast.textContent = message;
-    toast.classList.add('show');
+    toast.classList.add("show");
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+    toast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
   function initGlobalEnhancements() {
-    const navbar = document.querySelector('.navbar');
-    let topBtn = document.getElementById('backToTopBtn');
+    const navbar = document.querySelector(".navbar");
+    let topBtn = document.getElementById("backToTopBtn");
     if (!topBtn) {
-      topBtn = document.createElement('button');
-      topBtn.id = 'backToTopBtn';
-      topBtn.type = 'button';
-      topBtn.className = 'back-to-top';
-      topBtn.setAttribute('aria-label', 'Kembali ke atas');
-      topBtn.title = 'Kembali ke atas';
-      topBtn.textContent = '↑';
-      topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      topBtn = document.createElement("button");
+      topBtn.id = "backToTopBtn";
+      topBtn.type = "button";
+      topBtn.className = "back-to-top";
+      topBtn.setAttribute("aria-label", "Kembali ke atas");
+      topBtn.title = "Kembali ke atas";
+      topBtn.textContent = "↑";
+      topBtn.addEventListener("click", () =>
+        window.scrollTo({ top: 0, behavior: "smooth" }),
+      );
       document.body.appendChild(topBtn);
     }
 
     const onScroll = () => {
       const y = window.scrollY || window.pageYOffset;
-      if (navbar) navbar.classList.toggle('scrolled', y > 16);
-      topBtn.classList.toggle('visible', y > 360);
+      if (navbar) navbar.classList.toggle("scrolled", y > 16);
+      topBtn.classList.toggle("visible", y > 360);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
 
   function initMobileNav() {
     initGlobalEnhancements();
-    const toggle = document.getElementById('navToggle');
-    const links = document.getElementById('navLinks');
+    const toggle = document.getElementById("navToggle");
+    const links = document.getElementById("navLinks");
     if (!toggle || !links) return;
 
     function setOpen(open) {
-      links.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? '✕' : '☰';
+      links.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "✕" : "☰";
     }
 
-    toggle.addEventListener('click', (e) => {
+    toggle.addEventListener("click", (e) => {
       e.stopPropagation();
-      setOpen(!links.classList.contains('open'));
+      setOpen(!links.classList.contains("open"));
     });
 
-    links.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setOpen(false));
+    links.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
     });
 
-    document.addEventListener('click', (e) => {
-      if (links.classList.contains('open') && !links.contains(e.target) && e.target !== toggle) {
+    document.addEventListener("click", (e) => {
+      if (
+        links.classList.contains("open") &&
+        !links.contains(e.target) &&
+        e.target !== toggle
+      ) {
         setOpen(false);
       }
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && links.classList.contains('open')) {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && links.classList.contains("open")) {
         setOpen(false);
       }
     });
@@ -225,6 +241,6 @@ window.AppUtils = (() => {
     renderStatusBadge,
     renderDestinationCard,
     showToast,
-    initMobileNav
+    initMobileNav,
   };
 })();
