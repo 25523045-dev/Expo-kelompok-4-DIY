@@ -2143,6 +2143,33 @@ main {
   overflow: hidden;
 }
 
+.gmaps-gallery.gallery-count-1 {
+  grid-template-columns: 1fr;
+}
+
+.gmaps-gallery.gallery-count-2 {
+  grid-template-columns: 1.25fr 1fr;
+}
+
+.gmaps-gallery.gallery-count-2 .gallery-side-grid {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.gmaps-gallery.gallery-count-3 .gallery-side-grid {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.gmaps-gallery.gallery-count-4 .gallery-side-grid {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.gmaps-gallery.gallery-count-4 .gallery-side-grid .gallery-thumb-btn:first-child {
+  grid-column: 1 / -1;
+}
+
 .gallery-main-btn {
   position: relative;
   border: none;
@@ -2680,7 +2707,8 @@ main {
 }
 
 @media (max-width: 720px) {
-  .gmaps-gallery {
+  .gmaps-gallery,
+  .gmaps-gallery.gallery-count-2 {
     grid-template-columns: 1fr;
     height: auto;
     gap: 5px;
@@ -2690,10 +2718,17 @@ main {
     height: 225px;
   }
 
-  .gallery-side-grid {
-    grid-template-columns: repeat(4, 1fr);
+  .gallery-side-grid,
+  .gmaps-gallery.gallery-count-2 .gallery-side-grid,
+  .gmaps-gallery.gallery-count-3 .gallery-side-grid,
+  .gmaps-gallery.gallery-count-4 .gallery-side-grid {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     grid-template-rows: 1fr;
-    height: 76px;
+    height: 78px;
+  }
+
+  .gmaps-gallery.gallery-count-4 .gallery-side-grid .gallery-thumb-btn:first-child {
+    grid-column: auto;
   }
 
   .gallery-more-overlay {

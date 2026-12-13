@@ -45,67 +45,87 @@
     <strong>${h(dest.nama)}</strong>
   `;
 
-  // ---------- 1. Susun Galeri Foto ala Google Maps (5 Foto) ----------
-  function buildGalleryItems(current, all) {
+  // ---------- 1. Susun Galeri Foto Asli Khusus Tempat Ini Saja ----------
+  function buildGalleryItems(current) {
     const items = [
       {
         src: AppUtils.resolveImagePath(current),
         destId: current.id,
-        caption: `Foto Utama — ${current.nama} (${current.kecamatan}, ${current.kabupaten_kota})`
+        caption: `${current.nama} — Foto Utama`
       }
     ];
 
-    // Jika destinasi punya array galeri khusus di data JSON
+    // Foto galeri tambahan dari manifest khusus destinasi ini (assets/images/gallery/)
+    const rawManifest = window.GALLERY_MANIFEST && window.GALLERY_MANIFEST[current.id];
+    const manifestList = Array.isArray(rawManifest) ? rawManifest : rawManifest ? [rawManifest] : [];
+    manifestList.forEach((entry, idx) => {
+      const path = typeof entry === 'string' ? entry : entry.foto;
+      const caption =
+        typeof entry === 'string'
+          ? `${current.nama} — Sudut Pandang ${idx + 2}`
+          : entry.caption || `${current.nama} — Sudut Pandang ${idx + 2}`;
+      items.push({
+        src: `../${path}`,
+        destId: current.id,
+        caption
+      });
+    });
+
+    // Dukungan tambahan jika ada field galeri langsung di destinations.json
     if (Array.isArray(current.galeri)) {
       current.galeri.forEach((entry, idx) => {
-        const src = typeof entry === 'string' ? `../${entry}` : `../${entry.foto}`;
-        const caption = typeof entry === 'string' ? `${current.nama} — Foto ${idx + 2}` : entry.caption || current.nama;
-        items.push({ src, destId: current.id, caption });
+        const path = typeof entry === 'string' ? entry : entry.foto;
+        const caption =
+          typeof entry === 'string'
+            ? `${current.nama} — Foto ${items.length + idx + 1}`
+            : entry.caption || current.nama;
+        items.push({ src: `../${path}`, destId: current.id, caption });
       });
     }
-
-    // Lengkapi dengan suasana destinasi sekategori & sekitar wilayah agar galeri selalu kaya seperti Google Maps
-    const nearby = all
-      .filter((d) => d.id !== current.id)
-      .sort((a, b) => {
-        const aCat = a.kategori === current.kategori ? 3 : 0;
-        const bCat = b.kategori === current.kategori ? 3 : 0;
-        const aKec = a.kecamatan === current.kecamatan ? 2 : 0;
-        const bKec = b.kecamatan === current.kecamatan ? 2 : 0;
-        const aWil = a.kabupaten_kota === current.kabupaten_kota ? 1 : 0;
-        const bWil = b.kabupaten_kota === current.kabupaten_kota ? 1 : 0;
-        return bCat + bKec + bWil - (aCat + aKec + aWil);
-      });
-
-    for (const spot of nearby) {
-      if (items.length >= 5) break;
-      const relation =
-        spot.kategori === current.kategori
-          ? `Suasana Wisata ${current.kategori} di ${spot.kabupaten_kota} — ${spot.nama}`
-          : `Spot Sekitar ${spot.kecamatan}, ${spot.kabupaten_kota} — ${spot.nama}`;
-      items.push({
-        src: AppUtils.resolveImagePath(spot),
-        destId: spot.id,
-        caption: relation
-      });
-    }
-
-    // Tambahkan panorama ikonik Yogyakarta sebagai foto penutup jika belum 6
-    items.push({
-      src: '../assets/images/hero-jogja.jpg',
-      destId: current.id,
-      caption: 'Panorama Senja Ikonik Yogyakarta & Gunung Merapi'
-    });
 
     return items;
   }
 
-  const galleryItems = buildGalleryItems(dest, destinations);
+  const galleryItems = buildGalleryItems(dest);
+  const totalPhotos = galleryItems.length;
   const sidePreviewItems = galleryItems.slice(1, 5);
-  const extraCount = Math.max(0, galleryItems.length - 5);
+  const extraCount = Math.max(0, totalPhotos - 5);
+  const layoutClass =
+    totalPhotos <= 1
+      ? 'gallery-count-1'
+      : totalPhotos === 2
+        ? 'gallery-count-2'
+        : totalPhotos === 3
+          ? 'gallery-count-3'
+          : totalPhotos === 4
+            ? 'gallery-count-4'
+            : 'gallery-count-5';
+
+  const sideGridHtml =
+    sidePreviewItems.length > 0
+      ? `
+      <div class="gallery-side-grid">
+        ${sidePreviewItems
+          .map((item, idx) => {
+            const realIndex = idx + 1;
+            const isLastTile = idx === sidePreviewItems.length - 1 && totalPhotos > 4;
+            return `
+              <button type="button" class="gallery-thumb-btn" data-open-gallery="${realIndex}" aria-label="Lihat foto ${realIndex + 1} ${h(dest.nama)}">
+                <img src="${item.src}" data-dest-id="${item.destId}" alt="${h(item.caption)}" loading="lazy" />
+                ${
+                  isLastTile
+                    ? `<span class="gallery-more-overlay"><span>📷 ${extraCount > 0 ? `+${extraCount}` : `${totalPhotos} Foto`}</span><span style="font-size: 0.72rem; font-weight: 600;">Lihat Semua</span></span>`
+                    : ''
+                }
+              </button>
+            `;
+          })
+          .join('')}
+      </div>`
+      : '';
 
   const galleryHtml = `
-    <div class="gmaps-gallery" aria-label="Galeri foto ${h(dest.nama)}">
+    <div class="gmaps-gallery ${layoutClass}" aria-label="Galeri foto ${h(dest.nama)}">
       <div class="card-badges-top">
         ${AppUtils.renderStatusBadge(dest.status_popularitas)}
         <span class="badge badge-kategori">${h(dest.kategori)}</span>
@@ -115,27 +135,10 @@
         <img src="${galleryItems[0].src}" data-dest-id="${galleryItems[0].destId}" alt="${h(dest.nama)}" />
       </button>
 
-      <div class="gallery-side-grid">
-        ${sidePreviewItems
-          .map((item, idx) => {
-            const realIndex = idx + 1;
-            const isLastTile = idx === sidePreviewItems.length - 1;
-            return `
-              <button type="button" class="gallery-thumb-btn" data-open-gallery="${realIndex}" aria-label="Lihat foto ${realIndex + 1}">
-                <img src="${item.src}" data-dest-id="${item.destId}" alt="${h(item.caption)}" loading="lazy" />
-                ${
-                  isLastTile
-                    ? `<span class="gallery-more-overlay"><span>📷 +${extraCount > 0 ? extraCount : galleryItems.length}</span><span style="font-size: 0.72rem; font-weight: 600;">Lihat Semua</span></span>`
-                    : ''
-                }
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
+      ${sideGridHtml}
 
       <button type="button" class="gallery-count-pill" data-open-gallery="0">
-        📷 ${galleryItems.length} Foto
+        📷 ${totalPhotos > 1 ? `${totalPhotos} Foto` : 'Perbesar Foto'}
       </button>
     </div>
   `;
