@@ -174,12 +174,22 @@
     renderResults();
   });
 
-  // Cek jika ada query string minat dari halaman Detail
+  // Cek jika ada query string dari halaman Detail atau JogjaAI
   const params = new URLSearchParams(window.location.search);
   if (params.get('minat')) {
     const minatParam = params.get('minat');
     const exists = Array.from(inputMinat.options).some((opt) => opt.value === minatParam);
     if (exists) inputMinat.value = minatParam;
+  }
+  if (params.get('anggaran') !== null && !Number.isNaN(Number(params.get('anggaran')))) {
+    inputAnggaran.value = Math.max(0, Number(params.get('anggaran')));
+  }
+  if (params.get('durasi')) {
+    const targetDurasi = Number(params.get('durasi'));
+    const bestOption = Array.from(inputDurasi.options).reduce((prev, curr) =>
+      Math.abs(Number(curr.value) - targetDurasi) < Math.abs(Number(prev.value) - targetDurasi) ? curr : prev
+    );
+    if (bestOption) inputDurasi.value = bestOption.value;
   }
 
   renderResults();
