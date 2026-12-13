@@ -4078,3 +4078,231 @@ body,
     align-items: flex-start;
   }
 }
+
+
+/* ==========================================================================
+   Upgrade Menu Hamburger Mobile (Floating Card Modern + Animasi Halus)
+   ========================================================================== */
+@media (max-width: 720px) {
+  .nav-toggle {
+    border-radius: 50%;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .nav-toggle:active {
+    transform: scale(0.92);
+  }
+
+  .nav-toggle[aria-expanded='true'] {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .nav-links {
+    display: flex !important;
+    position: fixed;
+    top: 68px;
+    right: 14px;
+    left: auto;
+    width: min(270px, calc(100vw - 28px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px;
+    gap: 4px;
+    box-shadow: 0 20px 50px rgba(20, 12, 6, 0.24);
+    z-index: 320;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme='dark'] .nav-links {
+    background: rgba(32, 24, 19, 0.96);
+    border-color: rgba(240, 195, 130, 0.2);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+  }
+
+  .nav-links.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .nav-links li {
+    width: 100%;
+  }
+
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .nav-links a::after {
+    content: '›';
+    font-size: 1.15rem;
+    line-height: 1;
+    opacity: 0.45;
+  }
+
+  .nav-links a.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .nav-links a.active::after {
+    opacity: 0.9;
+  }
+
+  .nav-mobile-only {
+    display: block;
+    border-top: 1px dashed var(--border);
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+}
+
+@media (min-width: 721px) {
+  .nav-mobile-only {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Desain Modern Pill Navbar (Desktop) & Rich App Menu (Mobile)
+   ========================================================================== */
+.nav-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-item-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.nav-item-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nav-item-sub {
+  display: none;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+@media (min-width: 721px) {
+  .nav-links {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 999px;
+    gap: 4px;
+  }
+
+  html[data-theme='dark'] .nav-links {
+    background: #241b15;
+    border-color: rgba(240, 195, 130, 0.18);
+  }
+
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 0.87rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  .nav-links a:hover {
+    background: rgba(92, 58, 33, 0.08);
+    color: var(--text);
+  }
+
+  html[data-theme='dark'] .nav-links a:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+  }
+
+  .nav-links a.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(36, 27, 21, 0.1);
+  }
+
+  html[data-theme='dark'] .nav-links a.active {
+    background: #33261d;
+    color: #f4b768;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    width: min(290px, calc(100vw - 24px));
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .nav-links a {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+  }
+
+  .nav-links a::after {
+    margin-left: auto;
+  }
+
+  .nav-item-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--surface-soft);
+    color: var(--primary);
+    border: 1px solid var(--border);
+  }
+
+  .nav-links a.active .nav-item-icon {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  html[data-theme='dark'] .nav-links a.active .nav-item-icon {
+    background: #b5651d;
+    color: #fff;
+    border-color: #b5651d;
+  }
+
+  .nav-item-sub {
+    display: block;
+  }
+}

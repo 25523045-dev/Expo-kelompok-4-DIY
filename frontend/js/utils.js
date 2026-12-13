@@ -468,6 +468,50 @@ window.AppUtils = (() => {
     const links = document.getElementById("navLinks");
     if (!toggle || !links) return;
 
+    // Ganti emoji dengan ikon SVG vektor tipis + subjudul rapi untuk Web & Mobile
+    if (!links.dataset.mobileEnhanced) {
+      links.dataset.mobileEnhanced = "1";
+      const ICONS = {
+        home: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+        spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>',
+        qr: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>'
+      };
+
+      links.querySelectorAll("a").forEach((a) => {
+        const href = (a.getAttribute("href") || "").toLowerCase();
+        if (href.includes("index.html")) {
+          a.innerHTML = `
+            <span class="nav-item-icon" aria-hidden="true">${ICONS.home}</span>
+            <span class="nav-item-text">
+              <span class="nav-item-title">Beranda</span>
+              <span class="nav-item-sub">Jelajahi 25 destinasi</span>
+            </span>
+          `;
+        } else if (href.includes("rekomendasi.html")) {
+          a.innerHTML = `
+            <span class="nav-item-icon" aria-hidden="true">${ICONS.spark}</span>
+            <span class="nav-item-text">
+              <span class="nav-item-title">Rekomendasi</span>
+              <span class="nav-item-sub">Hitung skor kecocokan</span>
+            </span>
+          `;
+        }
+      });
+
+      const qrItem = document.createElement("li");
+      qrItem.className = "nav-mobile-only";
+      qrItem.innerHTML = `
+        <a href="qr-expo.html">
+          <span class="nav-item-icon" aria-hidden="true">${ICONS.qr}</span>
+          <span class="nav-item-text">
+            <span class="nav-item-title">QR Code Expo</span>
+            <span class="nav-item-sub">Scan &amp; cetak poster stand</span>
+          </span>
+        </a>
+      `;
+      links.appendChild(qrItem);
+    }
+
     function setOpen(open) {
       links.classList.toggle("open", open);
       toggle.setAttribute("aria-expanded", String(open));
