@@ -130,8 +130,8 @@ window.AppUtils = (() => {
           </div>
         </a>
         <div class="card-body">
-          <div class="card-meta-row" style="justify-content: space-between;">
-            <span class="card-location">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
+          <div class="card-meta-row card-meta-spread">
+            <span class="card-location card-loc-truncate">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
             ${ratingChip}
           </div>
           <h3 class="card-title">
