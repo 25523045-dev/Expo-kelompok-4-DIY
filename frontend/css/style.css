@@ -4306,3 +4306,120 @@ body,
     display: block;
   }
 }
+
+
+/* ==========================================================================
+   Layout Full-Width Modern ala Airbnb / Traveloka (~94% Layar + Sejajar Rapi)
+   ========================================================================== */
+body {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(201, 122, 43, 0.08), transparent 42%),
+    radial-gradient(circle at 88% 78%, rgba(92, 58, 33, 0.07), transparent 45%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+html[data-theme='dark'] body {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(224, 150, 70, 0.09), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(168, 96, 36, 0.08), transparent 45%);
+}
+
+/* Samakan tinggi semua tombol navbar (40px) agar sejajar sempurna */
+@media (min-width: 721px) {
+  .nav-links {
+    height: 40px;
+    padding: 3px;
+  }
+
+  .nav-links a {
+    height: 32px;
+    padding: 0 15px;
+  }
+
+  .nav-fav-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Desktop penuh layar (~94% lebar viewport) tanpa ruang kosong lebar kiri-kanan */
+@media (min-width: 1025px) {
+  :root {
+    --max-width: 1880px;
+  }
+
+  .container {
+    padding: 0 clamp(24px, 3vw, 48px);
+  }
+
+  .hero-stats {
+    max-width: 520px;
+    width: 100%;
+    justify-self: end;
+  }
+
+  .hero p {
+    max-width: 640px;
+  }
+}
+
+/* Laptop / monitor standar-lebar: 4 kolom proporsional */
+@media (min-width: 1320px) {
+  #destinationsGrid.cards-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  #destinationsGrid .card-media {
+    height: 190px;
+  }
+
+  #destinationsGrid .card-body {
+    padding: 16px 17px 17px;
+  }
+
+  #destinationsGrid .card-title {
+    font-size: 1.04rem;
+  }
+
+  #destinationsGrid .info-pill-value {
+    font-size: 0.87rem;
+  }
+
+  .reco-layout {
+    grid-template-columns: 380px 1fr;
+    gap: 30px;
+  }
+
+  .reco-card {
+    grid-template-columns: 275px minmax(0, 1fr);
+  }
+
+  .detail-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 420px);
+    gap: 30px;
+  }
+
+  .gmaps-gallery {
+    height: 430px;
+  }
+}
+
+/* Monitor Full HD / Ultra-wide: 5 kolom penuh ala Airbnb (25 destinasi = 5x5 pas) */
+@media (min-width: 1680px) {
+  #destinationsGrid.cards-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 22px;
+  }
+
+  #destinationsGrid .card-media {
+    height: 196px;
+  }
+}
+
+@media print {
+  body {
+    background-image: none !important;
+  }
+}
