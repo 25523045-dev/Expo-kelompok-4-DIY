@@ -113,6 +113,13 @@ window.AppUtils = (() => {
   }
 
   function renderDestinationCard(d) {
+    const ratingChip = window.ReviewsStore
+      ? (() => {
+          const s = ReviewsStore.getSummary(d);
+          return `<span class="card-location" title="Rating dari ${s.count} ulasan"><span class="rating-stars-inline">★ ${s.avg.toFixed(1)}</span> (${s.count})</span>`;
+        })()
+      : '';
+
     return `
       <article class="card">
         <a href="detail.html?id=${d.id}" class="card-media" aria-label="Lihat detail ${escapeHtml(d.nama)}">
@@ -123,8 +130,9 @@ window.AppUtils = (() => {
           </div>
         </a>
         <div class="card-body">
-          <div class="card-meta-row">
+          <div class="card-meta-row" style="justify-content: space-between;">
             <span class="card-location">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
+            ${ratingChip}
           </div>
           <h3 class="card-title">
             <a href="detail.html?id=${d.id}">${escapeHtml(d.nama)}</a>
