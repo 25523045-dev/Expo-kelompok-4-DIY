@@ -173,7 +173,59 @@ window.AppUtils = (() => {
     toast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
+  const THEME_KEY = "jj_theme";
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    } catch (_e) {}
+
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) {
+      btn.innerHTML = isDark
+        ? '<span aria-hidden="true">☀️</span><span class="theme-toggle-label">Terang</span>'
+        : '<span aria-hidden="true">🌙</span><span class="theme-toggle-label">Gelap</span>';
+      btn.setAttribute("aria-label", isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+      btn.title = isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap";
+    }
+  }
+
+  function initThemeToggle() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(THEME_KEY);
+    } catch (_e) {}
+    const initial = saved === "dark" ? "dark" : "light";
+
+    const navbarInner = document.querySelector(".navbar-inner");
+    const navToggle = document.getElementById("navToggle");
+    if (navbarInner && !document.getElementById("themeToggleBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "themeToggleBtn";
+      btn.className = "theme-toggle-btn";
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        showToast(next === "dark" ? "🌙 Mode Gelap aktif" : "☀️ Mode Terang aktif");
+      });
+
+      const rightWrap = document.createElement("div");
+      rightWrap.className = "navbar-right";
+      const navEl = navbarInner.querySelector("nav");
+      if (navEl) rightWrap.appendChild(navEl);
+      rightWrap.appendChild(btn);
+      if (navToggle) rightWrap.appendChild(navToggle);
+      navbarInner.appendChild(rightWrap);
+    }
+
+    applyTheme(initial);
+  }
+
   function initGlobalEnhancements() {
+    initThemeToggle();
     const navbar = document.querySelector(".navbar");
     let topBtn = document.getElementById("backToTopBtn");
     if (!topBtn) {
