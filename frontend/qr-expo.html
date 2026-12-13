@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Stand Expo — JogjaJelajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .qr-page {
+      padding: 36px 0 60px;
+    }
+
+    .qr-controls {
+      max-width: 540px;
+      margin: 0 auto 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qr-poster {
+      max-width: 540px;
+      margin: 0 auto;
+      background: linear-gradient(155deg, #3b2313 0%, #5c3a21 55%, #7c4e2b 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .qr-poster::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(235, 186, 86, 0.25), transparent 45%);
+      pointer-events: none;
+    }
+
+    .qr-poster-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      display: inline-block;
+      margin: 22px 0 18px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .qr-box img {
+      width: 240px;
+      height: 240px;
+      display: block;
+    }
+
+    .qr-url-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      word-break: break-all;
+      margin-bottom: 18px;
+    }
+
+    .qr-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .qr-feat {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    @media print {
+      .navbar,
+      .qr-controls,
+      .footer {
+        display: none !important;
+      }
+
+      body {
+        background: #fff !important;
+      }
+
+      .qr-page {
+        padding: 0;
+      }
+
+      .qr-poster {
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🧭</span>
+        <span>
+          JogjaJelajah
+          <span class="brand-sub">Poster QR Stand Expo</span>
+        </span>
+      </a>
+      <a href="index.html" class="btn btn-outline btn-sm">← Kembali ke Web</a>
+    </div>
+  </header>
+
+  <main class="qr-page container">
+    <div class="qr-controls">
+      <div class="field">
+        <label for="qrUrlInput">URL Web Live untuk QR Code</label>
+        <input
+          type="url"
+          id="qrUrlInput"
+          class="input"
+          value="https://25523045-dev.github.io/Expo-kelompok-4-DIY/"
+        />
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="printQrBtn" class="btn btn-primary" style="flex: 1;">🖨️ Cetak / Simpan PDF Poster</button>
+        <a id="downloadQrBtn" class="btn btn-outline" target="_blank" rel="noopener" style="flex: 1;">⬇️ Buka Gambar QR HD</a>
+      </div>
+    </div>
+
+    <section class="qr-poster" aria-label="Poster QR Code JogjaJelajah">
+      <div class="qr-poster-inner">
+        <span class="hero-eyebrow" style="margin-bottom: 12px;">✨ Expo Proyek Web • Kelompok 4 (Haswa Kost)</span>
+        <h1 style="font-size: 2rem; font-weight: 800; line-height: 1.15; margin-bottom: 8px;">Scan &amp; Coba JogjaJelajah</h1>
+        <p style="font-size: 0.94rem; color: rgba(255,255,255,0.88);">
+          Temukan rekomendasi destinasi wisata <strong>Yogyakarta &amp; Sleman</strong> sesuai minat, anggaran, dan waktumu langsung dari HP!
+        </p>
+
+        <div class="qr-box">
+          <img id="qrImage" alt="QR Code JogjaJelajah" />
+        </div>
+
+        <div>
+          <div class="qr-url-badge" id="qrUrlLabel">https://25523045-dev.github.io/Expo-kelompok-4-DIY/</div>
+        </div>
+
+        <div class="qr-features">
+          <div class="qr-feat">🎯 Skor Kecocokan Transparan</div>
+          <div class="qr-feat">✨ 14 Alternatif Hidden Gem</div>
+          <div class="qr-feat">🤖 Asisten Pintar JogjaAI</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>JogjaJelajah</strong> — Yogyakarta &amp; Sleman</div>
+      <div>Kelompok 4 (Haswa Kost) • Kelas B</div>
+    </div>
+  </footer>
+
+  <script>
+    const input = document.getElementById('qrUrlInput');
+    const qrImg = document.getElementById('qrImage');
+    const urlLabel = document.getElementById('qrUrlLabel');
+    const dlBtn = document.getElementById('downloadQrBtn');
+
+    function updateQR() {
+      const target = input.value.trim() || 'https://25523045-dev.github.io/Expo-kelompok-4-DIY/';
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&color=3b2313&bgcolor=ffffff&data=${encodeURIComponent(target)}`;
+      qrImg.src = qrSrc;
+      urlLabel.textContent = target;
+      dlBtn.href = qrSrc;
+    }
+
+    input.addEventListener('input', updateQR);
+    document.getElementById('printQrBtn').addEventListener('click', () => window.print());
+    updateQR();
+  </script>
+</body>
+</html>
