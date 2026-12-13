@@ -4,35 +4,35 @@
    ========================================================================== */
 
 :root {
-  --bg: #faf8f5;
+  --bg: #faf7f2;
   --surface: #ffffff;
-  --surface-soft: #f3efe8;
-  --text: #1c2420;
-  --text-muted: #5b6660;
-  --border: #e5dfd5;
+  --surface-soft: #f3ece2;
+  --text: #241b15;
+  --text-muted: #6b5b4e;
+  --border: #e7dccd;
 
-  /* Palet terinspirasi Jogja: Hijau Lereng Merapi & Emas/Terakota Batik */
-  --primary: #145a43;
-  --primary-hover: #0e4432;
-  --primary-soft: #e6f4ee;
-  --accent: #c86d2d;
-  --accent-soft: #fdf0e6;
+  /* Palet Cokelat Batik Sogan & Emas Keraton Yogyakarta */
+  --primary: #5c3a21;
+  --primary-hover: #442916;
+  --primary-soft: #f6ece0;
+  --accent: #c97a2b;
+  --accent-soft: #fdf2e4;
   --gold: #b8860b;
 
   /* Badge warna */
-  --alt-bg: #e6f4ee;
-  --alt-text: #0f5132;
-  --alt-border: #b6e0cc;
-  --pop-bg: #fef3e2;
-  --pop-text: #9a4a12;
-  --pop-border: #f8d4a6;
+  --alt-bg: #fdf3dc;
+  --alt-text: #855408;
+  --alt-border: #ebd096;
+  --pop-bg: #fcebe6;
+  --pop-text: #9e3b24;
+  --pop-border: #f2c4b6;
 
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-sm: 0 2px 8px rgba(20, 36, 28, 0.05);
-  --shadow-md: 0 10px 28px rgba(20, 36, 28, 0.08);
-  --shadow-lg: 0 18px 42px rgba(20, 36, 28, 0.12);
+  --shadow-sm: 0 2px 8px rgba(36, 27, 21, 0.06);
+  --shadow-md: 0 10px 28px rgba(36, 27, 21, 0.09);
+  --shadow-lg: 0 18px 42px rgba(36, 27, 21, 0.14);
   --max-width: 1180px;
   --transition: 0.2s ease;
 }
@@ -130,12 +130,12 @@ main {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary), #1f7a5c);
+  background: linear-gradient(135deg, #5c3a21, #8a5630);
   color: #fff;
   display: grid;
   place-items: center;
   font-size: 1.1rem;
-  box-shadow: 0 4px 12px rgba(20, 90, 67, 0.25);
+  box-shadow: 0 4px 12px rgba(92, 58, 33, 0.28);
 }
 
 .brand-sub {
@@ -199,7 +199,7 @@ main {
    Hero Section
    ========================================================================== */
 .hero {
-  background: linear-gradient(135deg, #0f3d2e 0%, #175c45 55%, #236c4e 100%);
+  background: linear-gradient(135deg, #3b2313 0%, #5c3a21 55%, #7c4e2b 100%);
   color: #fff;
   padding: 56px 0 64px;
   position: relative;
@@ -210,7 +210,7 @@ main {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 85% 20%, rgba(200, 109, 45, 0.28), transparent 45%),
+  background-image: radial-gradient(circle at 85% 20%, rgba(217, 152, 62, 0.34), transparent 45%),
     radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.08), transparent 40%);
   pointer-events: none;
 }
@@ -320,7 +320,7 @@ main {
 }
 
 .btn-accent:hover {
-  background: #b15d22;
+  background: #b0671f;
   transform: translateY(-1px);
 }
 
@@ -433,7 +433,7 @@ main {
   outline: none;
   border-color: var(--primary);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(20, 90, 67, 0.12);
+  box-shadow: 0 0 0 3px rgba(92, 58, 33, 0.14);
 }
 
 .quick-chips {
@@ -659,7 +659,7 @@ main {
    Rekomendasi Page Layout
    ========================================================================== */
 .page-header {
-  background: linear-gradient(135deg, #124836 0%, #1c6b50 100%);
+  background: linear-gradient(135deg, #3e2514 0%, #6b4326 100%);
   color: #fff;
   padding: 38px 0 42px;
 }
@@ -929,14 +929,14 @@ main {
 
 .score-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), #23966e);
+  background: linear-gradient(90deg, #5c3a21, #c97a2b);
   border-radius: 999px;
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reason-box {
-  background: #f8fbf9;
-  border: 1px solid #dcebe3;
+  background: #fbf7f0;
+  border: 1px solid #eadcc9;
   border-radius: var(--radius-sm);
   padding: 12px 14px;
 }
@@ -1179,8 +1179,8 @@ main {
    Footer
    ========================================================================== */
 .footer {
-  background: #16221d;
-  color: rgba(255, 255, 255, 0.8);
+  background: #23170f;
+  color: rgba(255, 255, 255, 0.82);
   padding: 32px 0;
   margin-top: auto;
   font-size: 0.88rem;

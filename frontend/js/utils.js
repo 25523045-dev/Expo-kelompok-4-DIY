@@ -55,7 +55,7 @@ window.AppUtils = (() => {
   };
 
   function createFallbackImage(destinasi) {
-    const theme = CATEGORY_THEMES[destinasi.kategori] || { bg1: '#145a43', bg2: '#236c4e', icon: '📍' };
+    const theme = CATEGORY_THEMES[destinasi.kategori] || { bg1: '#5c3a21', bg2: '#8a5630', icon: '📍' };
     const rawTitle = destinasi.nama || 'Destinasi Jogja';
     const titleFontSize = rawTitle.length > 30 ? 20 : rawTitle.length > 22 ? 23 : 26;
     const title = rawTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;');
