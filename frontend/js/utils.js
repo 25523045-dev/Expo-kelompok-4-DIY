@@ -342,7 +342,7 @@ window.AppUtils = (() => {
     const favCount = AuthStore.getFavorites().length;
     const initials = escapeHtml(AuthStore.getInitials(user.nama));
     const avatarInner = user.avatar
-      ? `<img src="${user.avatar}" alt="${escapeHtml(user.nama)}" />`
+      ? `<img src="${user.avatar}" alt="${escapeHtml(user.nama)}" referrerpolicy="no-referrer" />`
       : `<span>${initials}</span>`;
 
     bar.innerHTML = `

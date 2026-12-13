@@ -8,9 +8,39 @@ window.AuthStore = (() => {
   const SESSION_KEY = 'jj_active_account_v1';
   const ACCOUNTS_KEY = 'jj_registered_accounts_v1';
   const FAVS_KEY = 'jj_favorites_v1';
+  const GOOGLE_CID_KEY = 'jj_google_client_id_v1';
 
-  // Opsional Minggu 4 (Deploy Online): isi Client ID dari Google Cloud Console untuk OAuth Google asli
-  const GOOGLE_CLIENT_ID = '';
+  // Tempel Client ID resmi dari Google Cloud Console di sini agar langsung aktif di semua device/tim
+  // Contoh: '1234567890-abcdefg.apps.googleusercontent.com'
+  const GOOGLE_CLIENT_ID = '951391724068-3nc446t5lf17kn3os9o0erumqjkgu31q.apps.googleusercontent.com';
+
+  function getGoogleClientId() {
+    if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID.trim()) return GOOGLE_CLIENT_ID.trim();
+    try {
+      return (localStorage.getItem(GOOGLE_CID_KEY) || '').trim();
+    } catch (_e) {
+      return '';
+    }
+  }
+
+  function setGoogleClientId(clientId) {
+    try {
+      localStorage.setItem(GOOGLE_CID_KEY, String(clientId || '').trim());
+    } catch (_e) {}
+  }
+
+  function decodeGoogleJwt(credential) {
+    const parts = String(credential || '').split('.');
+    if (parts.length < 2) throw new Error('Token Google tidak valid');
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  }
 
   const DEFAULT_ACCOUNTS = [
     {
@@ -223,6 +253,9 @@ window.AuthStore = (() => {
 
   return {
     GOOGLE_CLIENT_ID,
+    getGoogleClientId,
+    setGoogleClientId,
+    decodeGoogleJwt,
     getUser,
     login,
     loginWithGoogle,
