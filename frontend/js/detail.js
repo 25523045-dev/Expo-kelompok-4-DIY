@@ -13,7 +13,20 @@
 
   const params = new URLSearchParams(window.location.search);
   const id = Number(params.get('id')) || 1;
-  const dest = destinationsById.get(id);
+
+  // Utamakan ambil detail terbaru langsung dari Backend API MySQL jika XAMPP aktif
+  let dest = destinationsById.get(id);
+  try {
+    const res = await fetch(`../backend/api/detail.php?id=${id}`, { cache: 'no-store' });
+    const ct = res.headers.get('content-type') || '';
+    if (res.ok && ct.includes('application/json')) {
+      const json = await res.json();
+      if (json && json.destinasi) {
+        dest = json.destinasi;
+        destinationsById.set(dest.id, dest);
+      }
+    }
+  } catch (_err) {}
 
   const breadcrumb = document.getElementById('breadcrumb');
   const detailContainer = document.getElementById('detailContainer');
@@ -261,6 +274,9 @@
             <a href="rekomendasi.html?minat=${encodeURIComponent(dest.kategori)}" class="btn btn-outline">
               ✨ Cari Rekomendasi Kategori ${h(dest.kategori)}
             </a>
+            <button type="button" id="favDestBtn" class="btn btn-outline">
+              ${window.AuthStore && AuthStore.isFavorite(dest.id) ? '★ Tersimpan di Favorit' : '☆ Simpan ke Favorit'}
+            </button>
             <button type="button" id="shareDestBtn" class="btn btn-outline">
               🔗 Salin Link Destinasi
             </button>
@@ -388,7 +404,17 @@
     { passive: true }
   );
 
-  // ---------- 3. Tombol Salin Link Destinasi ----------
+  // ---------- 3. Tombol Favorit & Salin Link Destinasi ----------
+  const favBtn = document.getElementById('favDestBtn');
+  if (favBtn && window.AuthStore) {
+    favBtn.addEventListener('click', () => {
+      const saved = AuthStore.toggleFavorite(dest.id);
+      favBtn.textContent = saved ? '★ Tersimpan di Favorit' : '☆ Simpan ke Favorit';
+      if (AppUtils.refreshAccountBar) AppUtils.refreshAccountBar();
+      AppUtils.showToast(saved ? '⭐ Disimpan ke Destinasi Favorit!' : 'Dihapus dari Destinasi Favorit.');
+    });
+  }
+
   const shareBtn = document.getElementById('shareDestBtn');
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
@@ -516,7 +542,7 @@
           <form class="review-form" id="reviewForm" novalidate>
             <div class="field">
               <label for="revNama">Nama Kamu</label>
-              <input type="text" id="revNama" class="input" maxlength="50" placeholder="Misal: Nasywan / Rina" required />
+              <input type="text" id="revNama" class="input" maxlength="50" value="${h((window.AuthStore && AuthStore.getUser()?.nama) || '')}" placeholder="Misal: Nasywan / Rina" required />
             </div>
 
             <div class="field">

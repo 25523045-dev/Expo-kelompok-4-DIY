@@ -1,0 +1,199 @@
+/**
+ * AuthStore — Sistem Akun, Profil Bulat Navbar, Foto Profil & Destinasi Favorit
+ * Mendukung akun Wisatawan (Daftar & Masuk) dan Staf Dinas/Admin (demo K-09).
+ * Tersimpan di localStorage agar tetap login saat pindah halaman atau refresh.
+ */
+
+window.AuthStore = (() => {
+  const SESSION_KEY = 'jj_active_account_v1';
+  const ACCOUNTS_KEY = 'jj_registered_accounts_v1';
+  const FAVS_KEY = 'jj_favorites_v1';
+
+  const DEFAULT_ACCOUNTS = [
+    {
+      username: 'wisatawan',
+      email: 'wisatawan@jogja.id',
+      password: 'jogja2026',
+      nama: 'Nasywan Kuswanto',
+      role: 'wisatawan',
+      roleLabel: 'Wisatawan',
+      avatar: ''
+    },
+    {
+      username: 'staf_dinpar',
+      email: 'staf@dinpar.jogjaprov.go.id',
+      password: 'staf123',
+      nama: 'Staf Dinas Pariwisata',
+      role: 'staf',
+      roleLabel: 'Staf Dinas Pariwisata',
+      avatar: ''
+    },
+    {
+      username: 'admin',
+      email: 'admin@jogjajelajah.id',
+      password: 'admin123',
+      nama: 'Administrator Sistem',
+      role: 'admin',
+      roleLabel: 'Administrator',
+      avatar: ''
+    }
+  ];
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_e) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_e) {}
+  }
+
+  function getAccounts() {
+    const saved = readJson(ACCOUNTS_KEY, null);
+    if (!Array.isArray(saved) || saved.length === 0) {
+      writeJson(ACCOUNTS_KEY, DEFAULT_ACCOUNTS);
+      return DEFAULT_ACCOUNTS.slice();
+    }
+    return saved;
+  }
+
+  function getUser() {
+    return readJson(SESSION_KEY, null);
+  }
+
+  function saveSession(user) {
+    const safeUser = {
+      username: user.username,
+      email: user.email,
+      nama: user.nama,
+      role: user.role,
+      roleLabel: user.roleLabel || (user.role === 'wisatawan' ? 'Wisatawan' : 'Staf Dinas'),
+      avatar: user.avatar || ''
+    };
+    writeJson(SESSION_KEY, safeUser);
+    return safeUser;
+  }
+
+  function login(identifier, password, expectedRole = null) {
+    const cleanId = String(identifier || '').trim().toLowerCase();
+    const cleanPass = String(password || '');
+    if (!cleanId || !cleanPass) {
+      return { ok: false, message: 'Mohon isi email/username dan kata sandi.' };
+    }
+
+    const accounts = getAccounts();
+    const found = accounts.find(
+      (a) => a.username.toLowerCase() === cleanId || (a.email && a.email.toLowerCase() === cleanId)
+    );
+
+    if (!found || found.password !== cleanPass) {
+      return { ok: false, message: 'Email/username atau kata sandi tidak cocok.' };
+    }
+
+    if (expectedRole === 'staf' && found.role === 'wisatawan') {
+      return { ok: false, message: 'Akun ini terdaftar sebagai Wisatawan. Silakan masuk melalui tab Wisatawan.' };
+    }
+
+    const session = saveSession(found);
+    return { ok: true, user: session };
+  }
+
+  function register({ nama, email, password }) {
+    const cleanName = String(nama || '').trim().slice(0, 50);
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPass = String(password || '');
+
+    if (cleanName.length < 2) {
+      return { ok: false, message: 'Nama lengkap minimal 2 karakter.' };
+    }
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { ok: false, message: 'Masukkan alamat email yang valid.' };
+    }
+    if (cleanPass.length < 6) {
+      return { ok: false, message: 'Kata sandi minimal 6 karakter.' };
+    }
+
+    const accounts = getAccounts();
+    if (accounts.some((a) => a.email.toLowerCase() === cleanEmail)) {
+      return { ok: false, message: 'Email ini sudah terdaftar. Silakan langsung masuk.' };
+    }
+
+    const username = cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '') || `user${Date.now()}`;
+    const newAccount = {
+      username,
+      email: cleanEmail,
+      password: cleanPass,
+      nama: cleanName,
+      role: 'wisatawan',
+      roleLabel: 'Wisatawan',
+      avatar: ''
+    };
+    accounts.push(newAccount);
+    writeJson(ACCOUNTS_KEY, accounts);
+    const session = saveSession(newAccount);
+    return { ok: true, user: session };
+  }
+
+  function updateAvatar(dataUrl) {
+    const current = getUser();
+    if (!current) return null;
+    current.avatar = dataUrl;
+    writeJson(SESSION_KEY, current);
+
+    const accounts = getAccounts();
+    const idx = accounts.findIndex((a) => a.username === current.username);
+    if (idx !== -1) {
+      accounts[idx].avatar = dataUrl;
+      writeJson(ACCOUNTS_KEY, accounts);
+    }
+    return current;
+  }
+
+  function logout() {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch (_e) {}
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'U').trim().split(/\s+/);
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'U';
+  }
+
+  // ---------- Destinasi Favorit (⭐) ----------
+  function getFavorites() {
+    const list = readJson(FAVS_KEY, []);
+    return Array.isArray(list) ? list.map(Number) : [];
+  }
+
+  function isFavorite(destId) {
+    return getFavorites().includes(Number(destId));
+  }
+
+  function toggleFavorite(destId) {
+    const id = Number(destId);
+    const set = new Set(getFavorites());
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    writeJson(FAVS_KEY, Array.from(set));
+    return set.has(id);
+  }
+
+  return {
+    getUser,
+    login,
+    register,
+    updateAvatar,
+    logout,
+    getInitials,
+    getFavorites,
+    isFavorite,
+    toggleFavorite
+  };
+})();

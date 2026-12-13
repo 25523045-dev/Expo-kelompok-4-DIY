@@ -217,11 +217,222 @@ window.AppUtils = (() => {
       const navEl = navbarInner.querySelector("nav");
       if (navEl) rightWrap.appendChild(navEl);
       rightWrap.appendChild(btn);
+
+      const accountBar = document.createElement("div");
+      accountBar.id = "navAccountBar";
+      accountBar.className = "nav-account-bar";
+      rightWrap.appendChild(accountBar);
+
       if (navToggle) rightWrap.appendChild(navToggle);
       navbarInner.appendChild(rightWrap);
     }
 
     applyTheme(initial);
+    renderAccountBar();
+  }
+
+  async function openFavoritesModal() {
+    if (!window.AuthStore) return;
+    let backdrop = document.getElementById("favModalBackdrop");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "favModalBackdrop";
+      backdrop.className = "fav-modal-backdrop";
+      backdrop.innerHTML = `
+        <div class="fav-modal-card" role="dialog" aria-modal="true" aria-label="Destinasi Favorit">
+          <div class="fav-modal-head">
+            <h3>⭐ Destinasi Favorit Saya</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="closeFavModal">✕</button>
+          </div>
+          <div class="fav-modal-body" id="favModalBody"></div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+      document.getElementById("closeFavModal").addEventListener("click", () => {
+        backdrop.classList.remove("open");
+      });
+    }
+
+    const body = document.getElementById("favModalBody");
+    const dataset = await loadDataset();
+    const byId = new Map((dataset.destinasi || []).map((d) => [d.id, d]));
+
+    function drawFavs() {
+      const ids = AuthStore.getFavorites();
+      if (ids.length === 0) {
+        body.innerHTML = `
+          <div style="text-align:center; padding: 24px 10px; color: var(--text-muted); font-size: 0.9rem;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">⭐</div>
+            Belum ada destinasi yang disimpan.<br />Buka halaman detail destinasi lalu klik <strong>Simpan ke Favorit</strong>!
+          </div>
+        `;
+        return;
+      }
+      body.innerHTML = ids
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .map(
+          (d) => `
+          <div class="fav-item-row">
+            <a href="detail.html?id=${d.id}" class="fav-item-link">
+              <div class="fav-item-title">${escapeHtml(d.nama)}</div>
+              <div class="fav-item-sub">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)} • ${formatEstimasi(d.estimasi_biaya)}</div>
+            </a>
+            <button type="button" class="btn btn-outline btn-sm" data-unfav="${d.id}" title="Hapus dari favorit">Hapus</button>
+          </div>
+        `,
+        )
+        .join("");
+
+      body.querySelectorAll("[data-unfav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AuthStore.toggleFavorite(Number(btn.dataset.unfav));
+          drawFavs();
+          renderAccountBar();
+          showToast("Dihapus dari daftar favorit.");
+        });
+      });
+    }
+
+    drawFavs();
+    backdrop.classList.add("open");
+  }
+
+  function resizeImageFileToAvatar(file, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 180;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        cb(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderAccountBar() {
+    const bar = document.getElementById("navAccountBar");
+    if (!bar || !window.AuthStore) return;
+
+    const user = AuthStore.getUser();
+    const isLoginPage = window.location.pathname.toLowerCase().endsWith("login.html");
+
+    if (!user) {
+      if (isLoginPage) {
+        bar.innerHTML = "";
+        return;
+      }
+      const nextUrl = encodeURIComponent(window.location.pathname.split("/").pop() + window.location.search);
+      bar.innerHTML = `<a href="login.html?next=${nextUrl}" class="nav-login-pill">👤 Masuk</a>`;
+      return;
+    }
+
+    const favCount = AuthStore.getFavorites().length;
+    const initials = escapeHtml(AuthStore.getInitials(user.nama));
+    const avatarInner = user.avatar
+      ? `<img src="${user.avatar}" alt="${escapeHtml(user.nama)}" />`
+      : `<span>${initials}</span>`;
+
+    bar.innerHTML = `
+      <button type="button" class="nav-fav-btn" id="navFavBtn" title="Destinasi Favorit (${favCount})" aria-label="Destinasi Favorit">
+        <span>${favCount > 0 ? "★" : "☆"}</span>
+        ${favCount > 0 ? `<span class="nav-fav-count">${favCount}</span>` : ""}
+      </button>
+
+      <button type="button" class="profile-avatar-btn" id="profileAvatarBtn" aria-label="Menu akun ${escapeHtml(user.nama)}" aria-expanded="false" title="${escapeHtml(user.nama)}">
+        ${avatarInner}
+        <span class="profile-online-dot" aria-hidden="true"></span>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="profile-drop-head">
+          <div class="profile-drop-avatar">${avatarInner}</div>
+          <div style="min-width:0;">
+            <div class="profile-drop-name">${escapeHtml(user.nama)}</div>
+            <div class="profile-drop-email">${escapeHtml(user.email || user.username)}</div>
+            <span class="badge badge-alternatif" style="margin-top:4px; font-size:0.68rem;">${escapeHtml(user.roleLabel || "Wisatawan")}</span>
+          </div>
+        </div>
+        <div class="profile-menu-list">
+          <button type="button" class="profile-menu-item" id="changeAvatarBtn">📷 Ganti Foto Profil</button>
+          <input type="file" id="avatarFileInput" accept="image/*" hidden />
+          <button type="button" class="profile-menu-item" id="openFavMenuBtn">⭐ Destinasi Favorit (${favCount})</button>
+          <a href="rekomendasi.html" class="profile-menu-item">✨ Cari Rekomendasi Personal</a>
+          <button type="button" class="profile-menu-item danger" id="logoutAccountBtn">🚪 Keluar dari Akun</button>
+        </div>
+      </div>
+    `;
+
+    const avatarBtn = document.getElementById("profileAvatarBtn");
+    const dropdown = document.getElementById("profileDropdown");
+    const navFavBtn = document.getElementById("navFavBtn");
+    const fileInput = document.getElementById("avatarFileInput");
+
+    const closeDropdown = () => {
+      dropdown.classList.remove("open");
+      avatarBtn.setAttribute("aria-expanded", "false");
+    };
+
+    avatarBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !dropdown.classList.contains("open");
+      dropdown.classList.toggle("open", willOpen);
+      avatarBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    navFavBtn.addEventListener("click", () => {
+      closeDropdown();
+      openFavoritesModal();
+    });
+
+    document.getElementById("openFavMenuBtn").addEventListener("click", () => {
+      closeDropdown();
+      openFavoritesModal();
+    });
+
+    document.getElementById("changeAvatarBtn").addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      resizeImageFileToAvatar(file, (dataUrl) => {
+        AuthStore.updateAvatar(dataUrl);
+        renderAccountBar();
+        showToast("✅ Foto profil berhasil diperbarui!");
+      });
+    });
+
+    document.getElementById("logoutAccountBtn").addEventListener("click", () => {
+      AuthStore.logout();
+      renderAccountBar();
+      showToast("👋 Kamu telah keluar dari akun.");
+    });
+
+    if (!window._jjProfileOutsideBound) {
+      window._jjProfileOutsideBound = true;
+      document.addEventListener("click", (e) => {
+        const dd = document.getElementById("profileDropdown");
+        const ab = document.getElementById("profileAvatarBtn");
+        if (dd && dd.classList.contains("open") && !dd.contains(e.target) && ab && !ab.contains(e.target)) {
+          dd.classList.remove("open");
+          ab.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
   }
 
   function initGlobalEnhancements() {
@@ -301,6 +512,7 @@ window.AppUtils = (() => {
     renderStatusBadge,
     renderDestinationCard,
     showToast,
+    refreshAccountBar: renderAccountBar,
     initMobileNav,
   };
 })();

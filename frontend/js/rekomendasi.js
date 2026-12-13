@@ -26,7 +26,48 @@
     keluarga: { minat: 'Keluarga', anggaran: 60000, durasi: '2.5', alt: true }
   };
 
-  function renderResults() {
+  const RECOMMEND_API_URL = '../backend/api/recommend.php';
+  let renderToken = 0;
+
+  async function fetchBackendRekomendasi(preferensi) {
+    try {
+      const res = await fetch(RECOMMEND_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...preferensi, limit: 5 }),
+        cache: 'no-store'
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) return null;
+      const json = await res.json();
+      if (!json || !Array.isArray(json.rekomendasi) || json.rekomendasi.length === 0) return null;
+
+      return json.rekomendasi.map((row) => {
+        const fullDest = destinationsById.get(Number(row.id)) || row;
+        const localBreakdown = RecommendationEngine.hitungSkorDestinasi(fullDest, preferensi);
+        const alasanArr =
+          typeof row.alasan === 'string' && row.alasan.trim()
+            ? row.alasan.split(' • ').filter(Boolean)
+            : localBreakdown.alasan;
+
+        return {
+          destinasi: fullDest,
+          skorMinat: localBreakdown.skorMinat,
+          skorAnggaran: localBreakdown.skorAnggaran,
+          skorDurasi: localBreakdown.skorDurasi,
+          bonusAlternatif: localBreakdown.bonusAlternatif,
+          skorTotal: Number(row.skor_total ?? localBreakdown.skorTotal),
+          skorPersen: Number(row.skor_persen ?? localBreakdown.skorPersen),
+          alasan: alasanArr
+        };
+      });
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  async function renderResults() {
+    const token = ++renderToken;
     const preferensi = {
       minat: inputMinat.value,
       anggaran: Math.max(0, Number(inputAnggaran.value) || 0),
@@ -34,12 +75,19 @@
       prioritas_alternatif: inputPrioritasAlt.checked
     };
 
-    const topResults = RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
+    const apiResults = await fetchBackendRekomendasi(preferensi);
+    if (token !== renderToken) return;
+
+    const usingBackend = Array.isArray(apiResults) && apiResults.length > 0;
+    const topResults = usingBackend
+      ? apiResults
+      : RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
 
     recoHeading.textContent = `Top ${topResults.length} Rekomendasi Untukmu`;
     recoSubheading.textContent =
       `Minat: ${preferensi.minat} • Anggaran: ${AppUtils.formatEstimasi(preferensi.anggaran)} • Waktu: ${preferensi.lama_kunjungan_jam} jam` +
-      (preferensi.prioritas_alternatif ? ' • Mode Alternatif Aktif' : '');
+      (preferensi.prioritas_alternatif ? ' • Mode Alternatif Aktif' : '') +
+      (usingBackend ? ' • 🟢 Live MySQL API' : '');
 
     recoList.innerHTML = topResults
       .map((item, idx) => {

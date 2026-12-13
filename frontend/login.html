@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk Akun — JogjaJelajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🧭</span>
+        <span>
+          JogjaJelajah
+          <span class="brand-sub">Yogyakarta &amp; Sleman</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="rekomendasi.html">Cari Rekomendasi</a></li>
+          <li><a href="index.html" class="nav-cta">← Kembali Jelajah</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="container">
+      <div class="auth-split-card">
+        <!-- Panel Kiri: Visual Khas Jogja -->
+        <section class="auth-visual">
+          <div class="auth-visual-top">
+            <span class="hero-eyebrow">✨ Kelompok 4 (Haswa Kost) • Wisata Merata DIY</span>
+            <h1>Jelajahi Jogja &amp; Sleman Lebih Personal</h1>
+            <p>
+              Masuk untuk menyimpan daftar destinasi favorit, menulis ulasan dengan profilmu sendiri,
+              dan menikmati rekomendasi wisata yang akurat sesuai minat, anggaran, dan waktumu.
+            </p>
+          </div>
+
+          <div class="auth-visual-bottom">
+            <div class="auth-mini-stats">
+              <div class="stat-box">
+                <div class="stat-value">25</div>
+                <div class="stat-label">Destinasi Terkurasi</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value">14</div>
+                <div class="stat-label">Alternatif Hidden Gem</div>
+              </div>
+            </div>
+            <div class="auth-visual-note">
+              <span>🤖</span>
+              <span>Terhubung langsung dengan <strong>JogjaAI</strong> &amp; <strong>Skor Kecocokan Transparan</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel Kanan: Form Masuk / Daftar -->
+        <section class="auth-form-pane">
+          <div class="auth-form-inner">
+            <!-- Switch Peran -->
+            <div class="auth-role-tabs" role="tablist" aria-label="Pilih tipe akun">
+              <button type="button" class="auth-role-tab active" id="tabWisatawan" role="tab" aria-selected="true">
+                🎒 Wisatawan
+              </button>
+              <button type="button" class="auth-role-tab" id="tabStaf" role="tab" aria-selected="false">
+                🏛️ Staf Dinas / Admin
+              </button>
+            </div>
+
+            <div class="auth-headings">
+              <h2 id="authTitle">Selamat Datang Kembali</h2>
+              <p id="authSubtitle">Masuk dengan akun wisatawan untuk menyimpan destinasi favorit &amp; memberi komentar.</p>
+            </div>
+
+            <div id="authAlert" hidden></div>
+
+            <!-- Form Login -->
+            <form id="loginForm" class="auth-form" novalidate>
+              <div class="field">
+                <label for="loginId" id="loginIdLabel">Email atau Username</label>
+                <input
+                  type="text"
+                  id="loginId"
+                  class="input"
+                  placeholder="wisatawan@jogja.id"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <div class="auth-label-row">
+                  <label for="loginPass" style="margin-bottom: 0;">Kata Sandi</label>
+                  <button type="button" id="fillDemoBtn" class="auth-link-btn">⚡ Isi Akun Demo</button>
+                </div>
+                <div class="pass-wrap">
+                  <input
+                    type="password"
+                    id="loginPass"
+                    class="input"
+                    placeholder="Masukkan kata sandi"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button type="button" class="pass-eye" id="toggleLoginPass" aria-label="Tampilkan sandi">👁️</button>
+                </div>
+              </div>
+
+              <label class="auth-remember">
+                <input type="checkbox" checked />
+                <span>Ingat saya di perangkat ini</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width: 100%; height: 46px;">
+                Masuk sebagai Wisatawan →
+              </button>
+            </form>
+
+            <!-- Form Daftar Akun Baru (Wisatawan) -->
+            <form id="registerForm" class="auth-form" hidden novalidate>
+              <div class="field">
+                <label for="regNama">Nama Lengkap</label>
+                <input type="text" id="regNama" class="input" maxlength="50" placeholder="Misal: Nasywan Kuswanto" required />
+              </div>
+
+              <div class="field">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" class="input" placeholder="nama@email.com" autocomplete="email" required />
+              </div>
+
+              <div class="field">
+                <label for="regPass">Buat Kata Sandi (min. 6 karakter)</label>
+                <div class="pass-wrap">
+                  <input type="password" id="regPass" class="input" placeholder="Minimal 6 karakter" autocomplete="new-password" required />
+                  <button type="button" class="pass-eye" id="toggleRegPass" aria-label="Tampilkan sandi">👁️</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; height: 46px;">
+                ✨ Buat Akun &amp; Masuk
+              </button>
+            </form>
+
+            <!-- Demo Quick Credentials -->
+            <div class="auth-demo-box" id="demoBox">
+              <div class="auth-demo-title">⚡ Akun Demo Siap Pakai (Klik untuk langsung masuk):</div>
+              <div class="auth-demo-btns">
+                <button type="button" class="preset-btn" data-quick-user="wisatawan@jogja.id" data-quick-pass="jogja2026" data-quick-role="wisatawan">
+                  🎒 Wisatawan (wisatawan@jogja.id)
+                </button>
+                <button type="button" class="preset-btn" data-quick-user="staf_dinpar" data-quick-pass="staf123" data-quick-role="staf">
+                  🏛️ Staf Dinas (staf_dinpar)
+                </button>
+              </div>
+            </div>
+
+            <div class="auth-divider"><span>atau</span></div>
+
+            <a href="index.html" class="btn btn-outline" style="width: 100%; height: 44px;">
+              🧭 Lanjut Jelajah Tanpa Login (Mode Tamu)
+            </a>
+
+            <p class="auth-switch-text" id="switchModeWrap">
+              Belum punya akun?
+              <button type="button" id="switchModeBtn" class="auth-link-btn">Daftar Gratis</button>
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>JogjaJelajah</strong> — Sistem Rekomendasi Destinasi Wisata Yogyakarta &amp; Sleman</div>
+      <div>Kelompok 4 (Haswa Kost) • Kelas B • Expo Proyek Web</div>
+    </div>
+  </footer>
+
+  <script src="js/destinations-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    (function initLoginPage() {
+      AppUtils.initMobileNav();
+
+      let activeRole = 'wisatawan';
+      let isRegisterMode = false;
+
+      const tabWisatawan = document.getElementById('tabWisatawan');
+      const tabStaf = document.getElementById('tabStaf');
+      const authTitle = document.getElementById('authTitle');
+      const authSubtitle = document.getElementById('authSubtitle');
+      const authAlert = document.getElementById('authAlert');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const loginIdLabel = document.getElementById('loginIdLabel');
+      const loginId = document.getElementById('loginId');
+      const loginPass = document.getElementById('loginPass');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+      const switchModeWrap = document.getElementById('switchModeWrap');
+
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get('next') || 'index.html';
+
+      function showAlert(msg, isError = true) {
+        authAlert.hidden = false;
+        authAlert.className = isError ? 'review-error' : 'auth-success';
+        authAlert.textContent = msg;
+      }
+
+      function hideAlert() {
+        authAlert.hidden = true;
+      }
+
+      function syncView() {
+        hideAlert();
+        tabWisatawan.classList.toggle('active', activeRole === 'wisatawan');
+        tabStaf.classList.toggle('active', activeRole === 'staf');
+        tabWisatawan.setAttribute('aria-selected', String(activeRole === 'wisatawan'));
+        tabStaf.setAttribute('aria-selected', String(activeRole === 'staf'));
+
+        if (activeRole === 'staf') {
+          isRegisterMode = false;
+        }
+
+        loginForm.hidden = isRegisterMode;
+        registerForm.hidden = !isRegisterMode;
+
+        if (isRegisterMode) {
+          authTitle.textContent = 'Buat Akun Wisatawan';
+          authSubtitle.textContent = 'Daftar gratis dalam 10 detik untuk menyimpan destinasi favorit & komentar.';
+          switchModeWrap.innerHTML = 'Sudah punya akun? <button type="button" id="switchModeBtn" class="auth-link-btn">Masuk Sekarang</button>';
+        } else if (activeRole === 'staf') {
+          authTitle.textContent = 'Portal Dinas Pariwisata';
+          authSubtitle.textContent = 'Khusus Staf Dinas Pariwisata & Administrator Sistem (K-09).';
+          loginIdLabel.textContent = 'Username Staf / Admin';
+          loginId.placeholder = 'staf_dinpar atau admin';
+          loginSubmitBtn.textContent = 'Masuk sebagai Staf Dinas →';
+          switchModeWrap.innerHTML = 'Bukan staf? <button type="button" id="goWisatawanBtn" class="auth-link-btn">Masuk sebagai Wisatawan</button>';
+          document.getElementById('goWisatawanBtn').addEventListener('click', () => {
+            activeRole = 'wisatawan';
+            syncView();
+          });
+        } else {
+          authTitle.textContent = 'Selamat Datang Kembali';
+          authSubtitle.textContent = 'Masuk dengan akun wisatawan untuk menyimpan favorit & ulasanmu.';
+          loginIdLabel.textContent = 'Email atau Username';
+          loginId.placeholder = 'wisatawan@jogja.id';
+          loginSubmitBtn.textContent = 'Masuk sebagai Wisatawan →';
+          switchModeWrap.innerHTML = 'Belum punya akun? <button type="button" id="switchModeBtn" class="auth-link-btn">Daftar Gratis</button>';
+        }
+
+        const switchBtn = document.getElementById('switchModeBtn');
+        if (switchBtn) {
+          switchBtn.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            syncView();
+          });
+        }
+      }
+
+      tabWisatawan.addEventListener('click', () => {
+        activeRole = 'wisatawan';
+        syncView();
+      });
+
+      tabStaf.addEventListener('click', () => {
+        activeRole = 'staf';
+        syncView();
+      });
+
+      document.getElementById('fillDemoBtn').addEventListener('click', () => {
+        if (activeRole === 'staf') {
+          loginId.value = 'staf_dinpar';
+          loginPass.value = 'staf123';
+        } else {
+          loginId.value = 'wisatawan@jogja.id';
+          loginPass.value = 'jogja2026';
+        }
+        hideAlert();
+      });
+
+      document.getElementById('toggleLoginPass').addEventListener('click', () => {
+        loginPass.type = loginPass.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('toggleRegPass').addEventListener('click', () => {
+        const regPass = document.getElementById('regPass');
+        regPass.type = regPass.type === 'password' ? 'text' : 'password';
+      });
+
+      document.querySelectorAll('[data-quick-user]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const res = AuthStore.login(btn.dataset.quickUser, btn.dataset.quickPass, btn.dataset.quickRole);
+          if (res.ok) {
+            showAlert(`✅ Berhasil masuk sebagai ${res.user.nama}! Mengarahkan...`, false);
+            setTimeout(() => {
+              window.location.href = redirectTo;
+            }, 550);
+          }
+        });
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = AuthStore.login(loginId.value, loginPass.value, activeRole);
+        if (!res.ok) {
+          showAlert(res.message, true);
+          return;
+        }
+        showAlert(`✅ Selamat datang, ${res.user.nama}!`, false);
+        setTimeout(() => {
+          window.location.href = redirectTo;
+        }, 550);
+      });
+
+      registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = AuthStore.register({
+          nama: document.getElementById('regNama').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value
+        });
+        if (!res.ok) {
+          showAlert(res.message, true);
+          return;
+        }
+        showAlert(`✅ Akun ${res.user.nama} berhasil dibuat!`, false);
+        setTimeout(() => {
+          window.location.href = redirectTo;
+        }, 600);
+      });
+
+      syncView();
+    })();
+  </script>
+</body>
+</html>
