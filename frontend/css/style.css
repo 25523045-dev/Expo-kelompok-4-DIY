@@ -2928,73 +2928,151 @@ html[data-theme='dark'] .review-error {
 /* ==========================================================================
    Halaman Login (login.html) & Profil Bulat Pojok Kanan Navbar
    ========================================================================== */
+[hidden] {
+  display: none !important;
+}
+
 .auth-page {
-  padding: 36px 0 60px;
+  position: relative;
+  padding: 40px 0 56px;
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 150px);
+  overflow: hidden;
+  background-color: #1f140c;
+}
+
+/* Foto ikonik Jogja full-screen memenuhi 100% layar kiri-kanan (blur lembut) */
+.auth-page::before {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  z-index: 0;
+  background-image: url('../../assets/images/hero-jogja.jpg');
+  background-size: cover;
+  background-position: center 42%;
+  filter: blur(7px) saturate(1.1);
+  transform: scale(1.03);
+}
+
+/* Vignette hangat supaya kartu Login di tengah makin menonjol */
+.auth-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(201, 122, 43, 0.14), rgba(24, 14, 8, 0.64) 75%),
+    linear-gradient(to bottom, rgba(20, 12, 7, 0.35), rgba(20, 12, 7, 0.58));
+}
+
+html[data-theme='dark'] .auth-page::after {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(224, 150, 70, 0.12), rgba(14, 9, 5, 0.78) 75%),
+    linear-gradient(to bottom, rgba(14, 9, 5, 0.45), rgba(14, 9, 5, 0.72));
+}
+
+/* Hilangkan warna biru-abu bawaan autofill Chrome agar tetap serasi tema */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #faf7f2 inset;
+  -webkit-text-fill-color: #241b15;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+html[data-theme='dark'] .input:-webkit-autofill,
+html[data-theme='dark'] .input:-webkit-autofill:hover,
+html[data-theme='dark'] .input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #261d17 inset;
+  -webkit-text-fill-color: #f5eee6;
 }
 
 .auth-split-card {
+  position: relative;
+  z-index: 1;
+  max-width: 1020px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 24px;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 232, 195, 0.32);
+  border-radius: 26px;
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 28px 72px rgba(10, 6, 3, 0.48);
+}
+
+html[data-theme='dark'] .auth-split-card {
+  background: rgba(28, 21, 16, 0.88);
+  border-color: rgba(240, 195, 130, 0.2);
 }
 
 .auth-visual {
   background-color: #3b2313;
   background-image: linear-gradient(
-      145deg,
-      rgba(36, 20, 10, 0.88) 0%,
-      rgba(74, 44, 22, 0.74) 55%,
-      rgba(110, 66, 32, 0.62) 100%
+      155deg,
+      rgba(28, 16, 8, 0.78) 0%,
+      rgba(58, 34, 17, 0.56) 52%,
+      rgba(28, 16, 8, 0.86) 100%
     ),
     url('../../assets/images/hero-jogja.jpg');
   background-size: cover;
   background-position: center;
   color: #fff;
-  padding: 38px 34px;
+  padding: 36px 32px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
+  gap: 24px;
 }
 
 .auth-visual h1 {
-  font-size: clamp(1.6rem, 2.7vw, 2.2rem);
-  line-height: 1.2;
+  font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+  line-height: 1.22;
   font-weight: 800;
-  margin: 12px 0;
+  letter-spacing: -0.02em;
+  margin: 12px 0 10px;
 }
 
 .auth-visual p {
-  font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.86);
   line-height: 1.6;
 }
 
 .auth-mini-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.auth-mini-stats .stat-box {
+  padding: 13px 14px;
+  background: rgba(20, 12, 7, 0.42);
+  backdrop-filter: blur(10px);
+}
+
+.auth-mini-stats .stat-value {
+  font-size: 1.45rem;
 }
 
 .auth-visual-note {
-  background: rgba(22, 13, 7, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
+  background: rgba(20, 12, 7, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
-  font-size: 0.82rem;
+  padding: 11px 14px;
+  font-size: 0.8rem;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
 .auth-form-pane {
-  padding: 36px 34px;
+  padding: 36px 38px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3002,15 +3080,15 @@ html[data-theme='dark'] .review-error {
 
 .auth-form-inner {
   width: 100%;
-  max-width: 420px;
+  max-width: 390px;
 }
 
 .auth-role-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 12px;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   margin-bottom: 22px;
@@ -3021,31 +3099,36 @@ html[data-theme='dark'] .review-error {
   background: transparent;
   color: var(--text-muted);
   font-weight: 700;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   padding: 9px 10px;
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all 0.2s ease;
+}
+
+.auth-role-tab:hover {
+  color: var(--text);
 }
 
 .auth-role-tab.active {
   background: var(--primary);
   color: #fff;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 12px rgba(92, 58, 33, 0.25);
 }
 
 html[data-theme='dark'] .auth-role-tab.active {
-  background: #b5651d;
+  background: linear-gradient(135deg, #b5651d, #d47e2c);
   color: #fff;
 }
 
 .auth-headings {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .auth-headings h2 {
-  font-size: 1.38rem;
+  font-size: 1.42rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
   margin-bottom: 4px;
 }
 
@@ -3058,6 +3141,66 @@ html[data-theme='dark'] .auth-role-tab.active {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  animation: authFade 0.22s ease;
+}
+
+@keyframes authFade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-form .input {
+  height: 46px;
+  border-radius: 12px;
+  padding: 0 15px;
+}
+
+.auth-form .btn-primary {
+  height: 46px;
+  border-radius: 12px;
+  font-size: 0.94rem;
+  box-shadow: 0 8px 20px rgba(92, 58, 33, 0.22);
+}
+
+.auth-quick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.auth-quick-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.auth-quick-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.auth-quick-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--primary);
 }
 
 .auth-label-row {

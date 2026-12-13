@@ -101,10 +101,7 @@
               </div>
 
               <div class="field">
-                <div class="auth-label-row">
-                  <label for="loginPass" style="margin-bottom: 0;">Kata Sandi</label>
-                  <button type="button" id="fillDemoBtn" class="auth-link-btn">⚡ Isi Akun Demo</button>
-                </div>
+                <label for="loginPass">Kata Sandi</label>
                 <div class="pass-wrap">
                   <input
                     type="password"
@@ -153,23 +150,23 @@
               </button>
             </form>
 
-            <!-- Demo Quick Credentials -->
-            <div class="auth-demo-box" id="demoBox">
-              <div class="auth-demo-title">⚡ Akun Demo Siap Pakai (Klik untuk langsung masuk):</div>
-              <div class="auth-demo-btns">
-                <button type="button" class="preset-btn" data-quick-user="wisatawan@jogja.id" data-quick-pass="jogja2026" data-quick-role="wisatawan">
-                  🎒 Wisatawan (wisatawan@jogja.id)
+            <!-- Demo Quick Pills Ringkas -->
+            <div class="auth-quick-row" id="demoBox">
+              <span>⚡ Demo 1 klik:</span>
+              <div class="auth-quick-pills">
+                <button type="button" class="auth-quick-pill" data-quick-user="wisatawan@jogja.id" data-quick-pass="jogja2026" data-quick-role="wisatawan">
+                  🎒 Wisatawan
                 </button>
-                <button type="button" class="preset-btn" data-quick-user="staf_dinpar" data-quick-pass="staf123" data-quick-role="staf">
-                  🏛️ Staf Dinas (staf_dinpar)
+                <button type="button" class="auth-quick-pill" data-quick-user="staf_dinpar" data-quick-pass="staf123" data-quick-role="staf">
+                  🏛️ Staf Dinas
                 </button>
               </div>
             </div>
 
             <div class="auth-divider"><span>atau</span></div>
 
-            <a href="index.html" class="btn btn-outline" style="width: 100%; height: 44px;">
-              🧭 Lanjut Jelajah Tanpa Login (Mode Tamu)
+            <a href="index.html" class="btn btn-outline" style="width: 100%; height: 44px; border-radius: 12px;">
+              🧭 Lanjut Tanpa Login
             </a>
 
             <p class="auth-switch-text" id="switchModeWrap">
@@ -282,16 +279,19 @@
         syncView();
       });
 
-      document.getElementById('fillDemoBtn').addEventListener('click', () => {
-        if (activeRole === 'staf') {
-          loginId.value = 'staf_dinpar';
-          loginPass.value = 'staf123';
-        } else {
-          loginId.value = 'wisatawan@jogja.id';
-          loginPass.value = 'jogja2026';
-        }
-        hideAlert();
-      });
+      const fillDemoBtn = document.getElementById('fillDemoBtn');
+      if (fillDemoBtn) {
+        fillDemoBtn.addEventListener('click', () => {
+          if (activeRole === 'staf') {
+            loginId.value = 'staf_dinpar';
+            loginPass.value = 'staf123';
+          } else {
+            loginId.value = 'wisatawan@jogja.id';
+            loginPass.value = 'jogja2026';
+          }
+          hideAlert();
+        });
+      }
 
       document.getElementById('toggleLoginPass').addEventListener('click', () => {
         loginPass.type = loginPass.type === 'password' ? 'text' : 'password';
