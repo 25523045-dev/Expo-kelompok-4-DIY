@@ -4466,3 +4466,213 @@ html[data-theme='dark'] body {
     background-image: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Upgrade Logo & Tombol Melayang JogjaAI (Custom Emblem Emas + Shimmer Halus)
+   ========================================================================== */
+.ai-fab {
+  padding: 6px 18px 6px 7px;
+  gap: 10px;
+  border: 1px solid rgba(255, 224, 165, 0.42);
+  background: linear-gradient(135deg, #2d1a0d 0%, #5e381c 54%, #b5651d 100%);
+  box-shadow:
+    0 12px 28px rgba(24, 13, 6, 0.42),
+    0 0 0 1px rgba(255, 214, 140, 0.16) inset,
+    0 0 22px rgba(201, 122, 43, 0.28);
+  overflow: hidden;
+}
+
+.ai-fab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 240, 200, 0.24) 48%,
+    transparent 74%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.ai-fab:hover::before {
+  transform: translateX(125%);
+}
+
+.ai-fab:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: rgba(255, 232, 180, 0.72);
+  box-shadow:
+    0 16px 34px rgba(24, 13, 6, 0.5),
+    0 0 0 1px rgba(255, 224, 165, 0.28) inset,
+    0 0 28px rgba(224, 150, 70, 0.42);
+}
+
+.ai-fab:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.ai-fab-emblem {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #8c5222 0%, #442510 72%, #291509 100%);
+  border: 1.5px solid rgba(255, 222, 155, 0.6);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.35),
+    0 0 14px rgba(245, 186, 86, 0.35) inset;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ai-fab:hover .ai-fab-emblem {
+  transform: rotate(12deg) scale(1.06);
+}
+
+.ai-fab[aria-expanded='true'] .ai-fab-emblem {
+  transform: rotate(45deg);
+  border-color: #ffe29f;
+}
+
+.ai-logo-svg {
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(255, 214, 128, 0.55));
+}
+
+.ai-star-mini {
+  transform-origin: 18.6px 5.6px;
+  animation: aiStarTwinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes aiStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+.ai-fab-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid #3c2210;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: aiOnlinePulse 2.4s infinite;
+}
+
+@keyframes aiOnlinePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(74, 222, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+
+.ai-fab-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.ai-fab-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.ai-fab-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(255, 236, 202, 0.86);
+  letter-spacing: 0.01em;
+}
+
+/* Header Emblem di Panel Chat JogjaAI */
+.ai-avatar {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 30% 25%, #995a25 0%, #482711 75%, #2b1609 100%);
+  border: 1.5px solid rgba(255, 224, 160, 0.55);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.3),
+    0 0 12px rgba(245, 186, 86, 0.25) inset;
+}
+
+.ai-avatar-online {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid #4d2c16;
+}
+
+.ai-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-badge-pill {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd98a, #e09646);
+  color: #2b1609;
+  line-height: 1.2;
+}
+
+@media (max-width: 720px) {
+  .ai-fab {
+    padding: 6px 15px 6px 6px;
+    gap: 8px;
+  }
+
+  .ai-fab-emblem {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ai-fab-label {
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-fab {
+    padding: 5px 14px 5px 5px;
+    gap: 8px;
+  }
+
+  .ai-fab-sub {
+    display: none;
+  }
+}

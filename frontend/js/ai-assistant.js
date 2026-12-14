@@ -327,21 +327,49 @@
   }
 
   // ---------- Render Floating Widget ----------
+  function createAiLogoSvg(gradId, size = 22) {
+    return `
+      <svg class="ai-logo-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff9eb" />
+            <stop offset="52%" stop-color="#ffd98a" />
+            <stop offset="100%" stop-color="#f2a649" />
+          </linearGradient>
+        </defs>
+        <path class="ai-star-main" d="M12 2.2C12.45 7.85 16.15 11.55 21.8 12C16.15 12.45 12.45 16.15 12 21.8C11.55 16.15 7.85 12.45 2.2 12C7.85 11.55 11.55 7.85 12 2.2Z" fill="url(#${gradId})" />
+        <circle cx="12" cy="12" r="2.2" fill="#462611" />
+        <circle cx="12" cy="12" r="1.05" fill="#fff7e2" />
+        <path class="ai-star-mini" d="M18.6 3.1L19.25 4.95L21.1 5.6L19.25 6.25L18.6 8.1L17.95 6.25L16.1 5.6L17.95 4.95L18.6 3.1Z" fill="#fff4d2" />
+        <circle cx="5.4" cy="18.3" r="1.15" fill="#ffe19e" opacity="0.9" />
+      </svg>
+    `;
+  }
+
   const widgetRoot = document.createElement('div');
   widgetRoot.innerHTML = `
     <div class="ai-backdrop" id="aiBackdrop"></div>
 
     <button type="button" class="ai-fab" id="aiFab" aria-label="Buka asisten wisata JogjaAI" aria-expanded="false">
-      <span class="ai-fab-dot" aria-hidden="true"></span>
-      <span>✨ Tanya JogjaAI</span>
+      <span class="ai-fab-emblem" aria-hidden="true">
+        ${createAiLogoSvg('jjAiFabGrad', 21)}
+        <span class="ai-fab-dot"></span>
+      </span>
+      <span class="ai-fab-copy">
+        <span class="ai-fab-label">JogjaAI</span>
+        <span class="ai-fab-sub">Asisten Wisata</span>
+      </span>
     </button>
 
     <section class="ai-panel" id="aiPanel" role="dialog" aria-label="Asisten Wisata JogjaAI" aria-hidden="true">
       <header class="ai-header">
         <div class="ai-header-info">
-          <div class="ai-avatar" aria-hidden="true">🤖</div>
+          <div class="ai-avatar" aria-hidden="true">
+            ${createAiLogoSvg('jjAiHdrGrad', 24)}
+            <span class="ai-avatar-online"></span>
+          </div>
           <div>
-            <div class="ai-title">JogjaAI Assistant</div>
+            <div class="ai-title">JogjaAI <span class="ai-badge-pill">AI</span></div>
             <div class="ai-subtitle">Asisten Wisata Pintar • Jogja &amp; Sleman</div>
           </div>
         </div>
@@ -368,7 +396,9 @@
           autocomplete="off"
           maxlength="200"
         />
-        <button type="submit" class="ai-send" aria-label="Kirim pesan">➤</button>
+        <button type="submit" class="ai-send" aria-label="Kirim pesan">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+        </button>
       </form>
     </section>
   `;
