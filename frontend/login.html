@@ -163,7 +163,7 @@
               </div>
             </div>
 
-            <div class="auth-divider"><span>atau</span></div>
+            <div class="auth-divider" id="googleDivider"><span>atau</span></div>
 
             <!-- Login dengan Google -->
             <button type="button" id="googleLoginBtn" class="btn-google" style="margin-bottom: 10px;">
@@ -264,7 +264,21 @@
       const switchModeWrap = document.getElementById('switchModeWrap');
 
       const params = new URLSearchParams(window.location.search);
-      const redirectTo = params.get('next') || 'index.html';
+      const rawNext = params.get('next');
+      const redirectTo = rawNext || 'index.html';
+      if (params.get('role') === 'staf' || params.get('role') === 'admin') {
+        activeRole = 'staf';
+      }
+
+      const googleDivider = document.getElementById('googleDivider');
+      const googleLoginBtnEl = document.getElementById('googleLoginBtn');
+
+      function getTargetAfterLogin(user) {
+        if (AuthStore.isStaff(user) && (!rawNext || rawNext === 'index.html')) {
+          return 'admin.html';
+        }
+        return redirectTo;
+      }
 
       function showAlert(msg, isError = true) {
         authAlert.hidden = false;
@@ -289,6 +303,8 @@
 
         loginForm.hidden = isRegisterMode;
         registerForm.hidden = !isRegisterMode;
+        if (googleDivider) googleDivider.hidden = activeRole === 'staf';
+        if (googleLoginBtnEl) googleLoginBtnEl.hidden = activeRole === 'staf';
 
         if (isRegisterMode) {
           authTitle.textContent = 'Buat Akun Wisatawan';
@@ -345,10 +361,11 @@
         btn.addEventListener('click', () => {
           const res = AuthStore.login(btn.dataset.quickUser, btn.dataset.quickPass, btn.dataset.quickRole);
           if (res.ok) {
+            const target = getTargetAfterLogin(res.user);
             showAlert(`✅ Berhasil masuk sebagai ${res.user.nama}! Mengarahkan...`, false);
             setTimeout(() => {
-              window.location.href = redirectTo;
-            }, 500);
+              window.location.href = target;
+            }, 450);
           }
         });
       });
@@ -360,10 +377,11 @@
           showAlert(res.message, true);
           return;
         }
+        const target = getTargetAfterLogin(res.user);
         showAlert(`✅ Selamat datang, ${res.user.nama}!`, false);
         setTimeout(() => {
-          window.location.href = redirectTo;
-        }, 500);
+          window.location.href = target;
+        }, 450);
       });
 
       registerForm.addEventListener('submit', (e) => {
@@ -479,6 +497,10 @@
       });
 
       syncView();
+
+      if (params.get('logged_out') === '1') {
+        showAlert('👋 Kamu berhasil keluar dari akun. Silakan masuk kembali atau lanjut tanpa login.', false);
+      }
     })();
   </script>
 </body>

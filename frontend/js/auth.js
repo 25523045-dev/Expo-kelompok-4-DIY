@@ -100,6 +100,10 @@ window.AuthStore = (() => {
     return readJson(SESSION_KEY, null);
   }
 
+  function isStaff(user = getUser()) {
+    return Boolean(user && (user.role === 'staf' || user.role === 'admin'));
+  }
+
   function saveSession(user) {
     const safeUser = {
       username: user.username,
@@ -257,6 +261,7 @@ window.AuthStore = (() => {
     setGoogleClientId,
     decodeGoogleJwt,
     getUser,
+    isStaff,
     login,
     loginWithGoogle,
     register,

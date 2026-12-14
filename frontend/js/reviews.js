@@ -7,6 +7,7 @@
 window.ReviewsStore = (() => {
   const USER_REVIEWS_KEY = 'jj_user_reviews_v1';
   const LIKED_KEY = 'jj_helpful_likes_v1';
+  const DELETED_REVIEWS_KEY = 'jj_deleted_reviews_v1';
 
   const AVATAR_COLORS = ['#5c3a21', '#c97a2b', '#2e6f56', '#3a5a8c', '#8c3b3b', '#6b4e71'];
 
@@ -115,17 +116,67 @@ window.ReviewsStore = (() => {
     return new Set(readJson(LIKED_KEY, []));
   }
 
+  function getDeletedSet() {
+    return new Set(readJson(DELETED_REVIEWS_KEY, []));
+  }
+
   function getReviews(dest) {
     const userMap = getUserReviewsMap();
     const userList = Array.isArray(userMap[dest.id]) ? userMap[dest.id] : [];
     const seeds = buildDefaultSeeds(dest);
     const liked = getLikedSet();
+    const deleted = getDeletedSet();
 
-    return [...userList, ...seeds].map((r) => ({
-      ...r,
-      liked: liked.has(r.id),
-      helpfulCount: (r.helpful || 0) + (liked.has(r.id) ? 1 : 0)
-    }));
+    return [...userList, ...seeds]
+      .filter((r) => !deleted.has(r.id))
+      .map((r) => ({
+        ...r,
+        isUserReview: String(r.id).startsWith('u-'),
+        liked: liked.has(r.id),
+        helpfulCount: (r.helpful || 0) + (liked.has(r.id) ? 1 : 0)
+      }));
+  }
+
+  function deleteReview(destId, reviewId) {
+    const idStr = String(reviewId);
+    const map = getUserReviewsMap();
+    if (Array.isArray(map[destId])) {
+      const next = map[destId].filter((r) => String(r.id) !== idStr);
+      if (next.length !== map[destId].length) {
+        map[destId] = next;
+        writeJson(USER_REVIEWS_KEY, map);
+        return true;
+      }
+    }
+    const deleted = getDeletedSet();
+    deleted.add(idStr);
+    writeJson(DELETED_REVIEWS_KEY, Array.from(deleted));
+    return true;
+  }
+
+  function getAllReviews(destinations) {
+    const all = [];
+    (destinations || []).forEach((dest) => {
+      getReviews(dest).forEach((rev) => {
+        all.push({
+          ...rev,
+          destinasiId: dest.id,
+          destinasiNama: dest.nama,
+          destinasiKategori: dest.kategori
+        });
+      });
+    });
+    return all.sort((a, b) => Number(b.isUserReview) - Number(a.isUserReview));
+  }
+
+  function getDeletedCount() {
+    return getDeletedSet().size;
+  }
+
+  function resetDeletedReviews() {
+    try {
+      localStorage.removeItem(DELETED_REVIEWS_KEY);
+    } catch (_e) {}
   }
 
   function addReview(destId, { nama, rating, tipe, komentar }) {
@@ -187,6 +238,10 @@ window.ReviewsStore = (() => {
   return {
     getReviews,
     addReview,
+    deleteReview,
+    getAllReviews,
+    getDeletedCount,
+    resetDeletedReviews,
     toggleHelpful,
     getSummary,
     getAvatarColor,

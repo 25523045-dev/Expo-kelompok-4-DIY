@@ -15,18 +15,24 @@
   const id = Number(params.get('id')) || 1;
 
   // Utamakan ambil detail terbaru langsung dari Backend API MySQL jika XAMPP aktif
+  // (kecuali ada perubahan langsung dari Dashboard Staf di perangkat ini)
   let dest = destinationsById.get(id);
-  try {
-    const res = await fetch(`../backend/api/detail.php?id=${id}`, { cache: 'no-store' });
-    const ct = res.headers.get('content-type') || '';
-    if (res.ok && ct.includes('application/json')) {
-      const json = await res.json();
-      if (json && json.destinasi) {
-        dest = json.destinasi;
-        destinationsById.set(dest.id, dest);
+  const hasLocalEdits = typeof AppUtils.hasCustomDestinationChanges === 'function' && AppUtils.hasCustomDestinationChanges();
+  if (!hasLocalEdits) {
+    try {
+      const res = await fetch(`../backend/api/detail.php?id=${id}`, { cache: 'no-store' });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        const json = await res.json();
+        if (json && json.destinasi) {
+          dest = json.destinasi;
+          destinationsById.set(dest.id, dest);
+        }
       }
-    }
-  } catch (_err) {}
+    } catch (_err) {}
+  }
+
+  const isStaffUser = window.AuthStore ? AuthStore.isStaff() : false;
 
   const breadcrumb = document.getElementById('breadcrumb');
   const detailContainer = document.getElementById('detailContainer');
@@ -280,6 +286,11 @@
             <button type="button" id="shareDestBtn" class="btn btn-outline">
               🔗 Salin Link Destinasi
             </button>
+            ${
+              isStaffUser
+                ? `<a href="admin.html?edit=${dest.id}" class="btn btn-accent">🏛️ Mode Staf: Edit Destinasi</a>`
+                : ''
+            }
           </div>
         </div>
 
@@ -497,13 +508,20 @@
                     <span class="review-visit-tag">${h(r.tipe)}</span>
                   </div>
                   <p class="review-text">${h(r.komentar)}</p>
-                  <button
-                    type="button"
-                    class="review-helpful-btn ${r.liked ? 'liked' : ''}"
-                    data-helpful-id="${h(r.id)}"
-                  >
-                    👍 Membantu (${r.helpfulCount})
-                  </button>
+                  <div class="review-actions-row">
+                    <button
+                      type="button"
+                      class="review-helpful-btn ${r.liked ? 'liked' : ''}"
+                      data-helpful-id="${h(r.id)}"
+                    >
+                      👍 Membantu (${r.helpfulCount})
+                    </button>
+                    ${
+                      isStaffUser
+                        ? `<button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="Hapus ulasan ini (Khusus Staf Dinas)">🗑️ Hapus (Staf)</button>`
+                        : ''
+                    }
+                  </div>
                 </article>
               `;
             })
@@ -597,6 +615,17 @@
         renderReviewsSection();
       });
     });
+
+    // Moderasi Ulasan (Hanya aktif bagi Staf Dinas / Admin)
+    if (isStaffUser) {
+      ulasanSection.querySelectorAll('[data-staff-del-review]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ReviewsStore.deleteReview(dest.id, btn.dataset.staffDelReview);
+          renderReviewsSection();
+          AppUtils.showToast('🗑️ Ulasan dihapus oleh Staf Dinas.');
+        });
+      });
+    }
 
     // Submit ulasan baru
     const reviewForm = document.getElementById('reviewForm');

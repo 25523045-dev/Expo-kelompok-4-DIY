@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Staf Dinas — JogjaJelajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">🧭</span>
+        <span>
+          JogjaJelajah
+          <span class="brand-sub">Yogyakarta &amp; Sleman</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="rekomendasi.html">Cari Rekomendasi</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Kunci Akses Khusus Staf Dinas / Admin (K-09) -->
+    <section class="container admin-guard-wrap" id="staffGuard" hidden>
+      <div class="admin-guard-card">
+        <div class="admin-guard-icon">🔒</div>
+        <span class="badge badge-staff" style="margin-bottom: 12px;">Akses Terbatas • K-09</span>
+        <h1>Khusus Staf Dinas Pariwisata &amp; Admin</h1>
+        <p id="guardMessage">
+          Halaman Dashboard pengelolaan data destinasi dan moderasi ulasan hanya dapat dibuka menggunakan akun
+          <strong>Staf Dinas</strong> atau <strong>Administrator</strong>.
+        </p>
+        <div class="admin-guard-actions">
+          <a href="login.html?role=staf&next=admin.html" class="btn btn-primary">🏛️ Masuk sebagai Staf Dinas</a>
+          <button type="button" id="quickStaffDemoBtn" class="btn btn-accent">⚡ Demo Cepat Staf Dinas (1 Klik)</button>
+          <a href="index.html" class="btn btn-outline">← Kembali ke Beranda</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Konten Dashboard (Hanya aktif jika login sebagai Staf / Admin) -->
+    <div id="adminDashboard" hidden>
+      <section class="page-header admin-hero">
+        <div class="container admin-hero-inner">
+          <div>
+            <span class="hero-eyebrow" id="staffRoleEyebrow">🏛️ Portal Staf Dinas Pariwisata • K-09 &amp; K-10</span>
+            <h1>Dashboard Kelola Wisata DIY</h1>
+            <p id="staffWelcomeSub">
+              Kelola daftar destinasi, atur prioritas Alternatif Hidden Gem untuk pemerataan wisatawan, dan moderasi ulasan pengunjung.
+            </p>
+          </div>
+          <div class="admin-hero-actions">
+            <button type="button" class="btn btn-accent" id="openAddDestBtn">+ Tambah Destinasi</button>
+            <a href="qr-expo.html" class="btn btn-outline-light">📱 QR Stand Expo</a>
+            <button type="button" class="btn btn-outline-light" id="resetDataBtn" hidden>↺ Reset 25 Data Awal</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="container admin-main">
+        <!-- 4 Kartu KPI -->
+        <div class="admin-kpi-grid" id="adminKpiGrid"></div>
+
+        <!-- Tab Navigasi Dashboard -->
+        <div class="admin-tabs-bar" role="tablist" aria-label="Menu Dashboard Staf">
+          <button type="button" class="admin-tab active" data-admin-tab="destinasi" role="tab" aria-selected="true">
+            🗺️ Kelola Destinasi <span class="admin-tab-count" id="tabCountDest">0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="ulasan" role="tab" aria-selected="false">
+            💬 Moderasi Ulasan <span class="admin-tab-count" id="tabCountRev">0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="analitik" role="tab" aria-selected="false">
+            📊 Sebaran &amp; Pemerataan
+          </button>
+        </div>
+
+        <!-- TAB 1: Kelola Destinasi -->
+        <div class="admin-panel" id="panelDestinasi">
+          <div class="admin-toolbar">
+            <input type="search" id="adminSearchInput" class="input" placeholder="Cari nama destinasi, kecamatan..." />
+            <select id="adminFilterKat" class="select">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Alam">Alam</option>
+              <option value="Budaya & Sejarah">Budaya &amp; Sejarah</option>
+              <option value="Edukasi">Edukasi</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Kampung Wisata">Kampung Wisata</option>
+            </select>
+            <select id="adminFilterWilayah" class="select">
+              <option value="Semua">Semua Wilayah</option>
+              <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+              <option value="Sleman">Sleman</option>
+            </select>
+            <select id="adminFilterStatus" class="select">
+              <option value="Semua">Populer &amp; Hidden Gem</option>
+              <option value="alternatif">✨ Alternatif Hidden Gem</option>
+              <option value="populer">🔥 Populer</option>
+            </select>
+          </div>
+
+          <div class="admin-table-hint">
+            <span>💡 Klik lencana <strong>Hidden Gem / Populer</strong> untuk langsung mengubah status pemerataan destinasi.</span>
+            <span id="adminTableCount">Menampilkan 0 destinasi</span>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Destinasi</th>
+                  <th>Kategori</th>
+                  <th>Biaya &amp; Durasi</th>
+                  <th>Status Pemerataan</th>
+                  <th style="text-align: right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminDestTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Moderasi Ulasan -->
+        <div class="admin-panel" id="panelUlasan" hidden>
+          <div class="admin-toolbar admin-toolbar-reviews">
+            <input type="search" id="revSearchInput" class="input" placeholder="Cari isi komentar atau nama pengulas..." />
+            <select id="revFilterDest" class="select">
+              <option value="Semua">Semua Destinasi</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="restoreReviewsBtn" hidden>
+              ↺ Pulihkan Ulasan Terhapus (<span id="deletedRevCount">0</span>)
+            </button>
+          </div>
+          <div class="admin-reviews-list" id="adminReviewsList"></div>
+        </div>
+
+        <!-- TAB 3: Analitik & Sebaran -->
+        <div class="admin-panel" id="panelAnalitik" hidden>
+          <div class="admin-charts-grid" id="adminChartsGrid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Tambah / Edit Destinasi -->
+  <div class="fav-modal-backdrop" id="destModalBackdrop" aria-hidden="true">
+    <div class="fav-modal-card admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="destModalTitle">
+      <div class="fav-modal-head">
+        <h3 id="destModalTitle">Tambah Destinasi Baru</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeDestModal" aria-label="Tutup">✕</button>
+      </div>
+      <form id="destForm" class="admin-modal-body">
+        <input type="hidden" id="fDestId" value="" />
+        <div class="admin-form-grid">
+          <div class="field admin-span-2">
+            <label for="fNama">Nama Destinasi *</label>
+            <input type="text" id="fNama" class="input" placeholder="Misal: Embung Tambakboyo" required />
+          </div>
+
+          <div class="field">
+            <label for="fKategori">Kategori *</label>
+            <select id="fKategori" class="select" required>
+              <option value="Alam">Alam</option>
+              <option value="Budaya & Sejarah">Budaya &amp; Sejarah</option>
+              <option value="Edukasi">Edukasi</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Kampung Wisata">Kampung Wisata</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fStatus">Status Pemerataan *</label>
+            <select id="fStatus" class="select" required>
+              <option value="alternatif">✨ Alternatif Hidden Gem</option>
+              <option value="populer">🔥 Populer</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fWilayah">Kabupaten / Kota *</label>
+            <select id="fWilayah" class="select" required>
+              <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+              <option value="Sleman">Sleman</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fKecamatan">Kecamatan *</label>
+            <input type="text" id="fKecamatan" class="input" placeholder="Misal: Depok / Kraton" required />
+          </div>
+
+          <div class="field admin-span-2">
+            <label for="fAlamat">Alamat Lengkap *</label>
+            <input type="text" id="fAlamat" class="input" placeholder="Jl. ..." required />
+          </div>
+
+          <div class="field">
+            <label for="fHargaTiket">Harga Tiket (Rp)</label>
+            <input type="number" id="fHargaTiket" class="input" min="0" step="1000" value="10000" required />
+          </div>
+
+          <div class="field">
+            <label for="fEstimasi">Estimasi Biaya Total (Rp) *</label>
+            <input type="number" id="fEstimasi" class="input" min="0" step="5000" value="25000" required />
+          </div>
+
+          <div class="field">
+            <label for="fDurasi">Durasi Kunjungan (Menit) *</label>
+            <input type="number" id="fDurasi" class="input" min="15" max="480" step="15" value="90" required />
+          </div>
+
+          <div class="field">
+            <label for="fJamBuka">Jam Buka *</label>
+            <input type="text" id="fJamBuka" class="input" placeholder="08:00 - 17:00" value="08:00 - 17:00" required />
+          </div>
+
+          <div class="field admin-span-2">
+            <label for="fFasilitas">Fasilitas (pisahkan dengan koma)</label>
+            <input type="text" id="fFasilitas" class="input" placeholder="Area parkir, toilet, mushola, warung makan" />
+          </div>
+
+          <div class="field admin-span-2">
+            <label for="fFoto">Foto Destinasi (Path / URL atau Upload Gambar)</label>
+            <div class="admin-photo-row">
+              <input type="text" id="fFoto" class="input" placeholder="assets/images/... atau https://..." />
+              <label class="btn btn-outline btn-sm" style="cursor: pointer; white-space: nowrap;">
+                📷 Upload Foto
+                <input type="file" id="fFotoFile" accept="image/*" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="field admin-span-2">
+            <label for="fDeskripsi">Deskripsi Singkat *</label>
+            <textarea id="fDeskripsi" class="textarea" rows="3" placeholder="Jelaskan daya tarik utama destinasi ini..." required></textarea>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelDestModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="saveDestBtn">💾 Simpan Destinasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>JogjaJelajah</strong> — Sistem Rekomendasi Destinasi Wisata Yogyakarta &amp; Sleman
+      </div>
+      <div>
+        Kelompok 4 (Haswa Kost) • Kelas B • Expo Proyek Web
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/destinations-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/reviews.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

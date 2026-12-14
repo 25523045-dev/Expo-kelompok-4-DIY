@@ -75,7 +75,9 @@
       prioritas_alternatif: inputPrioritasAlt.checked
     };
 
-    const apiResults = await fetchBackendRekomendasi(preferensi);
+    const hasLocalStaffEdits =
+      typeof AppUtils.hasCustomDestinationChanges === 'function' && AppUtils.hasCustomDestinationChanges();
+    const apiResults = hasLocalStaffEdits ? null : await fetchBackendRekomendasi(preferensi);
     if (token !== renderToken) return;
 
     const usingBackend = Array.isArray(apiResults) && apiResults.length > 0;

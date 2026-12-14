@@ -7,6 +7,110 @@ window.AppUtils = (() => {
     "../backend/api/destinations.php",
     "../data/destinations.json",
   ];
+  const OVERRIDES_KEY = "jj_admin_dest_overrides_v1";
+
+  function readOverrides() {
+    try {
+      const raw = localStorage.getItem(OVERRIDES_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          added: Array.isArray(parsed.added) ? parsed.added : [],
+          updated: parsed.updated && typeof parsed.updated === "object" ? parsed.updated : {},
+          deleted: Array.isArray(parsed.deleted) ? parsed.deleted.map(Number) : [],
+        };
+      }
+    } catch (_e) {}
+    return { added: [], updated: {}, deleted: [] };
+  }
+
+  function writeOverrides(ov) {
+    try {
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(ov));
+    } catch (_e) {}
+  }
+
+  function applyOverrides(baseDataset) {
+    const ov = readOverrides();
+    const deletedSet = new Set(ov.deleted);
+    const baseList = Array.isArray(baseDataset?.destinasi) ? baseDataset.destinasi : [];
+    const merged = baseList
+      .filter((d) => !deletedSet.has(Number(d.id)))
+      .map((d) => {
+        const patch = ov.updated[String(d.id)];
+        return patch ? { ...d, ...patch, id: Number(d.id) } : d;
+      });
+    const addedFiltered = ov.added.filter((d) => !deletedSet.has(Number(d.id)));
+    return {
+      ...baseDataset,
+      destinasi: [...addedFiltered, ...merged],
+    };
+  }
+
+  function saveCustomDestination(destData, existingList = []) {
+    const ov = readOverrides();
+    const clean = {
+      id: Number(destData.id) || 0,
+      kategori_id: Number(destData.kategori_id) || 1,
+      kategori: String(destData.kategori || "Alam").trim(),
+      nama: String(destData.nama || "").trim(),
+      kabupaten_kota: String(destData.kabupaten_kota || "Kota Yogyakarta").trim(),
+      kecamatan: String(destData.kecamatan || "").trim(),
+      alamat: String(destData.alamat || "").trim(),
+      harga_tiket: Math.max(0, Number(destData.harga_tiket) || 0),
+      estimasi_biaya: Math.max(0, Number(destData.estimasi_biaya) || 0),
+      durasi_menit: Math.max(15, Number(destData.durasi_menit) || 90),
+      jam_buka: String(destData.jam_buka || "08:00 - 17:00").trim(),
+      deskripsi: String(destData.deskripsi || "").trim(),
+      fasilitas: String(destData.fasilitas || "Area parkir, toilet, mushola").trim(),
+      foto: String(destData.foto || "").trim(),
+      status_popularitas: destData.status_popularitas === "populer" ? "populer" : "alternatif",
+    };
+
+    if (clean.id > 0) {
+      const addedIdx = ov.added.findIndex((d) => Number(d.id) === clean.id);
+      if (addedIdx !== -1) {
+        ov.added[addedIdx] = { ...ov.added[addedIdx], ...clean };
+      } else {
+        ov.updated[String(clean.id)] = { ...(ov.updated[String(clean.id)] || {}), ...clean };
+      }
+      ov.deleted = ov.deleted.filter((x) => x !== clean.id);
+    } else {
+      const maxExisting = existingList.reduce((m, d) => Math.max(m, Number(d.id) || 0), 25);
+      const maxAdded = ov.added.reduce((m, d) => Math.max(m, Number(d.id) || 0), 25);
+      clean.id = Math.max(maxExisting, maxAdded) + 1;
+      ov.added.unshift(clean);
+    }
+
+    writeOverrides(ov);
+    return clean;
+  }
+
+  function deleteCustomDestination(id) {
+    const numId = Number(id);
+    const ov = readOverrides();
+    ov.added = ov.added.filter((d) => Number(d.id) !== numId);
+    delete ov.updated[String(numId)];
+    if (!ov.deleted.includes(numId)) ov.deleted.push(numId);
+    writeOverrides(ov);
+    return true;
+  }
+
+  function toggleDestinationStatus(dest) {
+    const nextStatus = dest.status_popularitas === "alternatif" ? "populer" : "alternatif";
+    return saveCustomDestination({ ...dest, status_popularitas: nextStatus });
+  }
+
+  function hasCustomDestinationChanges() {
+    const ov = readOverrides();
+    return ov.added.length > 0 || Object.keys(ov.updated).length > 0 || ov.deleted.length > 0;
+  }
+
+  function resetCustomDestinations() {
+    try {
+      localStorage.removeItem(OVERRIDES_KEY);
+    } catch (_e) {}
+  }
 
   async function loadDataset() {
     for (const url of DATA_SOURCES) {
@@ -15,11 +119,11 @@ window.AppUtils = (() => {
         if (!response.ok) continue;
         const json = await response.json();
         if (json && Array.isArray(json.destinasi)) {
-          return json;
+          return applyOverrides(json);
         }
       } catch (_err) {}
     }
-    return window.FALLBACK_DATASET;
+    return applyOverrides(window.FALLBACK_DATASET);
   }
 
   function formatRupiah(amount) {
@@ -90,8 +194,10 @@ window.AppUtils = (() => {
   }
 
   function resolveImagePath(destinasi) {
-    if (!destinasi.foto) return createFallbackImage(destinasi);
-    return `../${destinasi.foto}`;
+    if (!destinasi || !destinasi.foto) return createFallbackImage(destinasi || {});
+    const f = String(destinasi.foto).trim();
+    if (/^(https?:|data:image\/|\.\.\/|\/)/i.test(f)) return f;
+    return `../${f}`;
   }
 
   function attachImageFallback(container, destinationsById) {
@@ -340,6 +446,7 @@ window.AppUtils = (() => {
     }
 
     const favCount = AuthStore.getFavorites().length;
+    const isStaff = AuthStore.isStaff(user);
     const initials = escapeHtml(AuthStore.getInitials(user.nama));
     const avatarInner = user.avatar
       ? `<img src="${user.avatar}" alt="${escapeHtml(user.nama)}" referrerpolicy="no-referrer" />`
@@ -351,7 +458,7 @@ window.AppUtils = (() => {
         ${favCount > 0 ? `<span class="nav-fav-count">${favCount}</span>` : ""}
       </button>
 
-      <button type="button" class="profile-avatar-btn" id="profileAvatarBtn" aria-label="Menu akun ${escapeHtml(user.nama)}" aria-expanded="false" title="${escapeHtml(user.nama)}">
+      <button type="button" class="profile-avatar-btn ${isStaff ? "is-staff" : ""}" id="profileAvatarBtn" aria-label="Menu akun ${escapeHtml(user.nama)}" aria-expanded="false" title="${escapeHtml(user.nama)}${isStaff ? " • Staf Dinas" : ""}">
         ${avatarInner}
         <span class="profile-online-dot" aria-hidden="true"></span>
       </button>
@@ -362,14 +469,16 @@ window.AppUtils = (() => {
           <div style="min-width:0;">
             <div class="profile-drop-name">${escapeHtml(user.nama)}</div>
             <div class="profile-drop-email">${escapeHtml(user.email || user.username)}</div>
-            <span class="badge badge-alternatif" style="margin-top:4px; font-size:0.68rem;">${escapeHtml(user.roleLabel || "Wisatawan")}</span>
+            <span class="badge ${isStaff ? "badge-staff" : "badge-alternatif"}" style="margin-top:4px; font-size:0.68rem;">${isStaff ? "🏛️ " : ""}${escapeHtml(user.roleLabel || "Wisatawan")}</span>
           </div>
         </div>
         <div class="profile-menu-list">
+          ${isStaff ? '<a href="admin.html" class="profile-menu-item staff-highlight">🏛️ Dashboard Staf Dinas</a>' : ""}
           <button type="button" class="profile-menu-item" id="changeAvatarBtn">📷 Ganti Foto Profil</button>
           <input type="file" id="avatarFileInput" accept="image/*" hidden />
           <button type="button" class="profile-menu-item" id="openFavMenuBtn">⭐ Destinasi Favorit (${favCount})</button>
           <a href="rekomendasi.html" class="profile-menu-item">✨ Cari Rekomendasi Personal</a>
+          ${isStaff ? '<a href="qr-expo.html" class="profile-menu-item">📱 QR Code Stand Expo</a>' : ""}
           <button type="button" class="profile-menu-item danger" id="logoutAccountBtn">🚪 Keluar dari Akun</button>
         </div>
       </div>
@@ -418,8 +527,7 @@ window.AppUtils = (() => {
 
     document.getElementById("logoutAccountBtn").addEventListener("click", () => {
       AuthStore.logout();
-      renderAccountBar();
-      showToast("👋 Kamu telah keluar dari akun.");
+      window.location.href = "login.html?logged_out=1";
     });
 
     if (!window._jjProfileOutsideBound) {
@@ -475,6 +583,40 @@ window.AppUtils = (() => {
     }
   }
 
+  function syncStaffNavLink() {
+    const links = document.getElementById("navLinks");
+    if (!links || !window.AuthStore) return;
+    const isStaff = AuthStore.isStaff();
+    const existing = links.querySelector('li[data-staff-nav="1"]');
+
+    if (!isStaff) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (links.querySelector('a[href="admin.html"]')) return;
+
+    const isAdminPage = window.location.pathname.toLowerCase().endsWith("admin.html");
+    const li = document.createElement("li");
+    li.dataset.staffNav = "1";
+    li.innerHTML = `
+      <a href="admin.html" class="${isAdminPage ? "active" : ""}">
+        <span class="nav-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+        <span class="nav-item-text">
+          <span class="nav-item-title">Dashboard</span>
+          <span class="nav-item-sub">Kelola data &amp; ulasan</span>
+        </span>
+      </a>
+    `;
+
+    const mobileOnly = links.querySelector(".nav-mobile-only");
+    if (mobileOnly) {
+      links.insertBefore(li, mobileOnly);
+    } else {
+      links.appendChild(li);
+    }
+  }
+
   function initMobileNav() {
     initGlobalEnhancements();
     const toggle = document.getElementById("navToggle");
@@ -487,6 +629,7 @@ window.AppUtils = (() => {
       const ICONS = {
         home: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
         spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>',
+        shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
         qr: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>'
       };
 
@@ -508,6 +651,14 @@ window.AppUtils = (() => {
               <span class="nav-item-sub">Hitung skor kecocokan</span>
             </span>
           `;
+        } else if (href.includes("admin.html")) {
+          a.innerHTML = `
+            <span class="nav-item-icon" aria-hidden="true">${ICONS.shield}</span>
+            <span class="nav-item-text">
+              <span class="nav-item-title">Dashboard</span>
+              <span class="nav-item-sub">Kelola data &amp; ulasan</span>
+            </span>
+          `;
         }
       });
 
@@ -524,6 +675,8 @@ window.AppUtils = (() => {
       `;
       links.appendChild(qrItem);
     }
+
+    syncStaffNavLink();
 
     function setOpen(open) {
       links.classList.toggle("open", open);
@@ -557,8 +710,13 @@ window.AppUtils = (() => {
     });
   }
 
-  return {
+    return {
     loadDataset,
+    saveCustomDestination,
+    deleteCustomDestination,
+    toggleDestinationStatus,
+    hasCustomDestinationChanges,
+    resetCustomDestinations,
     formatRupiah,
     formatEstimasi,
     formatDurasi,
