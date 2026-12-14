@@ -121,7 +121,7 @@ window.AppUtils = (() => {
       : '';
 
     return `
-      <article class="card">
+      <article class="card" data-href="detail.html?id=${d.id}">
         <a href="detail.html?id=${d.id}" class="card-media" aria-label="Lihat detail ${escapeHtml(d.nama)}">
           <img src="${resolveImagePath(d)}" data-dest-id="${d.id}" alt="${escapeHtml(d.nama)}" loading="lazy" />
           <div class="card-badges-top">
@@ -460,6 +460,19 @@ window.AppUtils = (() => {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+
+    // Klik di area mana saja pada kartu destinasi langsung membuka halaman detail
+    if (!document.body.dataset.cardClickReady) {
+      document.body.dataset.cardClickReady = "1";
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, input, select, textarea, label")) return;
+        if (window.getSelection && window.getSelection().toString().trim()) return;
+        const card = e.target.closest(".card[data-href]");
+        if (card) {
+          window.location.href = card.dataset.href;
+        }
+      });
+    }
   }
 
   function initMobileNav() {

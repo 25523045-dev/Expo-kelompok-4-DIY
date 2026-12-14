@@ -99,7 +99,7 @@
             : '<li><span>•</span><span>Opsi terdekat berdasarkan data destinasi tersedia</span></li>';
 
         return `
-          <article class="reco-card ${rank === 1 ? 'rank-top' : ''}">
+          <article class="reco-card ${rank === 1 ? 'rank-top' : ''}" data-href="detail.html?id=${d.id}">
             <a href="detail.html?id=${d.id}" class="reco-media" aria-label="Lihat detail ${AppUtils.escapeHtml(d.nama)}">
               <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${AppUtils.escapeHtml(d.nama)}" loading="lazy" />
               <span class="rank-pill">#${rank} ${rank === 1 ? 'Paling Cocok' : ''}</span>
@@ -163,6 +163,16 @@
 
   const scenarioButtons = document.querySelectorAll('.scenario-btn[data-scenario]');
   const recoResultsEl = document.getElementById('recoResults');
+
+  // Klik di bagian mana saja pada kartu rekomendasi langsung membuka halaman detail
+  recoList.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    if (window.getSelection && window.getSelection().toString().trim()) return;
+    const card = e.target.closest('.reco-card[data-href]');
+    if (card) {
+      window.location.href = card.dataset.href;
+    }
+  });
 
   function clearActiveScenario() {
     scenarioButtons.forEach((b) => b.classList.remove('active'));
