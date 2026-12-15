@@ -27,7 +27,7 @@ window.ReviewsStore = (() => {
       { id: 's-8-2', nama: 'Hendra Wijaya', badge: 'Wisatawan', rating: 4, tipe: 'Keluarga', tanggal: '2 minggu lalu', komentar: 'Kuliner dan oleh-oleh lengkap sekali. Kalau tidak suka keramaian pas weekend, bisa coba alternatif Pasar Ngasem atau Kampung Kauman dekat sini.', helpful: 12 }
     ],
     13: [
-      { id: 's-13-1', nama: 'Fajar Nugroho', badge: 'Local Guide • 17 ulasan', rating: 5, tipe: 'Teman', tanggal: '4 hari lalu', komentar: 'Hidden gem terbaik buat lihat puncak Gunung Merapi dari jarak dekat! Datang jam 6 pagi pas cuaca cerah, pemandangannya luar biasa dan udaranya sejuk.', helpful: 18 },
+      { id: 's-13-1', nama: 'Fajar Nugroho', badge: 'Local Guide • 17 ulasan', rating: 5, tipe: 'Teman', tanggal: '4 hari lalu', komentar: 'Tempat tersembunyi terbaik buat lihat puncak Gunung Merapi dari jarak dekat! Datang jam 6 pagi pas cuaca cerah, pemandangannya luar biasa dan udaranya sejuk.', helpful: 18 },
       { id: 's-13-2', nama: 'Sinta Dewi', badge: 'Wisatawan', rating: 5, tipe: 'Pasangan', tanggal: '3 minggu lalu', komentar: 'Jauh lebih tenang dibanding spot populer lain. Ngopi hangat di warung pinggir gardu pandang sambil lihat Merapi benar-benar worth it.', helpful: 10 }
     ],
     14: [
@@ -66,7 +66,7 @@ window.ReviewsStore = (() => {
         tipe: names[0][2],
         tanggal: '1 minggu lalu',
         komentar: isAlt
-          ? `${dest.nama} benar-benar hidden gem di ${dest.kecamatan}! Suasananya tenang, tidak berdesakan, dan biaya sekitar ${AppUtils.formatEstimasi(dest.estimasi_biaya)} sangat sepadan.`
+          ? `${dest.nama} benar-benar tempat tersembunyi di ${dest.kecamatan}! Suasananya tenang, tidak berdesakan, dan biaya sekitar ${AppUtils.formatEstimasi(dest.estimasi_biaya)} sangat sepadan.`
           : `Pengalaman seru berkunjung ke ${dest.nama}! Lokasinya strategis di ${dest.kecamatan}, fasilitas seperti ${firstFacility} tertata rapi dan nyaman.`,
         helpful: 6 + (dest.id % 11)
       },

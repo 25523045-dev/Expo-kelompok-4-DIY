@@ -213,50 +213,68 @@ window.AppUtils = (() => {
 
   function renderStatusBadge(status) {
     if (status === "alternatif") {
-      return '<span class="badge badge-alternatif">✨ Alternatif Hidden Gem</span>';
+      return '<span class="badge badge-alternatif">Tempat Tersembunyi</span>';
     }
-    return '<span class="badge badge-populer">🔥 Populer</span>';
+    return '<span class="badge badge-populer">Populer</span>';
   }
 
   function renderDestinationCard(d) {
-    const ratingChip = window.ReviewsStore
+    const ratingText = window.ReviewsStore
       ? (() => {
           const s = ReviewsStore.getSummary(d);
-          return `<span class="card-location" title="Rating dari ${s.count} ulasan"><span class="rating-stars-inline">★ ${s.avg.toFixed(1)}</span> (${s.count})</span>`;
+          return `<span class="cine-rating" title="Rating dari ${s.count} ulasan"><span class="cine-star">★</span> ${s.avg.toFixed(1)}</span>`;
         })()
-      : '';
+      : "";
+
+    const isFav = window.AuthStore ? AuthStore.isFavorite(d.id) : false;
+    const isAlt = d.status_popularitas === "alternatif";
+    const topPill = isAlt
+      ? '<span class="cine-pill cine-pill-alt">Tempat Tersembunyi</span>'
+      : `<span class="cine-pill cine-pill-cat">${escapeHtml(d.kategori)}</span>`;
+    const subTag = isAlt
+      ? `<span class="cine-pill cine-pill-sub">${escapeHtml(d.kategori)}</span>`
+      : '<span class="cine-pill cine-pill-sub">Populer</span>';
 
     return `
-      <article class="card" data-href="detail.html?id=${d.id}">
-        <a href="detail.html?id=${d.id}" class="card-media" aria-label="Lihat detail ${escapeHtml(d.nama)}">
-          <img src="${resolveImagePath(d)}" data-dest-id="${d.id}" alt="${escapeHtml(d.nama)}" loading="lazy" />
-          <div class="card-badges-top">
-            ${renderStatusBadge(d.status_popularitas)}
-            <span class="badge badge-kategori">${escapeHtml(d.kategori)}</span>
+      <article class="card card-cine" data-href="detail.html?id=${d.id}">
+        <img class="cine-bg-img" src="${resolveImagePath(d)}" data-dest-id="${d.id}" alt="${escapeHtml(d.nama)}" loading="lazy" />
+        <div class="cine-scrim" aria-hidden="true"></div>
+
+        <div class="cine-top">
+          <div class="cine-pills-group">
+            ${topPill}
+            ${subTag}
           </div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta-row card-meta-spread">
-            <span class="card-location card-loc-truncate">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
-            ${ratingChip}
+          <button
+            type="button"
+            class="card-fav-btn cine-fav-btn ${isFav ? "active" : ""}"
+            data-card-fav="${d.id}"
+            aria-label="${isFav ? "Hapus dari favorit" : "Simpan ke favorit"}"
+            aria-pressed="${isFav ? "true" : "false"}"
+            title="${isFav ? "Tersimpan di Favorit" : "Simpan ke Favorit"}"
+          >
+            ${isFav ? "★" : "☆"}
+          </button>
+        </div>
+
+        <div class="cine-bottom">
+          <div class="cine-meta-row">
+            <span class="cine-loc">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
+            ${ratingText}
           </div>
-          <h3 class="card-title">
+          <h3 class="cine-title">
             <a href="detail.html?id=${d.id}">${escapeHtml(d.nama)}</a>
           </h3>
-          <p class="card-desc">${escapeHtml(d.deskripsi)}</p>
-          <div class="card-info-pills">
-            <div>
-              <span class="info-pill-label">Estimasi Biaya</span>
-              <span class="info-pill-value">${formatEstimasi(d.estimasi_biaya)}</span>
-            </div>
-            <div>
-              <span class="info-pill-label">Durasi Kunjungan</span>
-              <span class="info-pill-value">${formatDurasi(d.durasi_menit)}</span>
-            </div>
+          <div class="cine-price-row">
+            <span class="cine-price">
+              <strong>${formatEstimasi(d.estimasi_biaya)}</strong>
+              <span class="cine-dur">• ${formatDurasi(d.durasi_menit)}</span>
+            </span>
+            <a href="detail.html?id=${d.id}" class="cine-cta">Buka <span class="cine-cta-arrow" aria-hidden="true">→</span></a>
           </div>
-          <div class="card-footer">
-            <span class="card-hours">🕒 ${escapeHtml(d.jam_buka)}</span>
-            <a href="detail.html?id=${d.id}" class="btn btn-outline btn-sm">Lihat Detail →</a>
+          <div class="cine-reveal">
+            <p class="cine-desc">${escapeHtml(d.deskripsi)}</p>
+            <span class="cine-hours">🕒 ${escapeHtml(d.jam_buka)}</span>
           </div>
         </div>
       </article>
@@ -395,7 +413,9 @@ window.AppUtils = (() => {
 
       body.querySelectorAll("[data-unfav]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          AuthStore.toggleFavorite(Number(btn.dataset.unfav));
+          const id = Number(btn.dataset.unfav);
+          AuthStore.toggleFavorite(id);
+          syncCardFavButtons(id, false);
           drawFavs();
           renderAccountBar();
           showToast("Dihapus dari daftar favorit.");
@@ -440,7 +460,9 @@ window.AppUtils = (() => {
         bar.innerHTML = "";
         return;
       }
-      const nextUrl = encodeURIComponent(window.location.pathname.split("/").pop() + window.location.search);
+      const nextUrl = encodeURIComponent(
+        (window.location.pathname.split("/").pop() || "index.html") + window.location.search,
+      );
       bar.innerHTML = `<a href="login.html?next=${nextUrl}" class="nav-login-pill">👤 Masuk</a>`;
       return;
     }
@@ -543,7 +565,48 @@ window.AppUtils = (() => {
     }
   }
 
+  function syncCardFavButtons(destId, isFav) {
+    document.querySelectorAll(`[data-card-fav="${destId}"]`).forEach((btn) => {
+      btn.classList.toggle("active", isFav);
+      btn.textContent = isFav ? "★" : "☆";
+      btn.setAttribute("aria-pressed", String(isFav));
+      btn.setAttribute("aria-label", isFav ? "Hapus dari favorit" : "Simpan ke favorit");
+      btn.title = isFav ? "Tersimpan di Favorit" : "Simpan ke Favorit";
+    });
+    document.querySelectorAll(`[data-detail-fav="${destId}"]`).forEach((btn) => {
+      btn.classList.toggle("is-saved", isFav);
+      btn.textContent = isFav ? "★ Favorit" : "☆ Favorit";
+    });
+  }
+
+  function injectBrandPolishAndFavicon() {
+    const logoSvgInner =
+      '<path d="M5 28L14.5 13L23.5 28" stroke="#163d2d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 28L26 11.5L35 28" stroke="#538b3b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="23.5" r="2.3" fill="#163d2d"/><circle cx="26" cy="20.5" r="2.3" fill="#538b3b"/>';
+
+    const existingFav = document.querySelector('link[rel="icon"]');
+    const favSvg =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#eef5ef"/>${logoSvgInner}</svg>`,
+      );
+    if (existingFav) {
+      existingFav.href = favSvg;
+    } else {
+      const link = document.createElement("link");
+      link.rel = "icon";
+      link.type = "image/svg+xml";
+      link.href = favSvg;
+      document.head.appendChild(link);
+    }
+
+    document.querySelectorAll(".brand-icon").forEach((el) => {
+      el.dataset.svgBrand = "1";
+      el.innerHTML = `<svg width="26" height="26" viewBox="0 0 40 40" fill="none" aria-hidden="true">${logoSvgInner}</svg>`;
+    });
+  }
+
   function initGlobalEnhancements() {
+    injectBrandPolishAndFavicon();
     initThemeToggle();
     const navbar = document.querySelector(".navbar");
     let topBtn = document.getElementById("backToTopBtn");
@@ -569,10 +632,30 @@ window.AppUtils = (() => {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // Klik di area mana saja pada kartu destinasi langsung membuka halaman detail
+    // Klik tombol Favorit di kartu & klik area kartu destinasi
     if (!document.body.dataset.cardClickReady) {
       document.body.dataset.cardClickReady = "1";
       document.addEventListener("click", (e) => {
+        const favBtn = e.target.closest("[data-card-fav]");
+        if (favBtn && window.AuthStore) {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = Number(favBtn.dataset.cardFav);
+          const nowFav = AuthStore.toggleFavorite(id);
+          syncCardFavButtons(id, nowFav);
+          renderAccountBar();
+          if (nowFav) {
+            showToast(
+              AuthStore.getUser()
+                ? "⭐ Disimpan ke daftar favorit!"
+                : "⭐ Disimpan! Masuk akun untuk melihat daftar favoritmu.",
+            );
+          } else {
+            showToast("Dihapus dari daftar favorit.");
+          }
+          return;
+        }
+
         if (e.target.closest("a, button, input, select, textarea, label")) return;
         if (window.getSelection && window.getSelection().toString().trim()) return;
         const card = e.target.closest(".card[data-href]");

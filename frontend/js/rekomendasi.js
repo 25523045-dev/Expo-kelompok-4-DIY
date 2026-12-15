@@ -1,5 +1,5 @@
 /**
- * Logika Halaman Form Preferensi + Hasil Rekomendasi (rekomendasi.html)
+ * Logika Halaman Form Preferensi + Hasil Rekomendasi (rekomendasi.html — Gaya 1 Filter Bar Atas)
  * Mencakup K-03, K-04, dan K-05.
  */
 
@@ -11,13 +11,18 @@
   const destinationsById = new Map(destinations.map((d) => [d.id, d]));
 
   const form = document.getElementById('prefForm');
-  const inputMinat = document.getElementById('inputMinat');
   const inputAnggaran = document.getElementById('inputAnggaran');
-  const inputDurasi = document.getElementById('inputDurasi');
+  const budgetValueLabel = document.getElementById('budgetValueLabel');
   const inputPrioritasAlt = document.getElementById('inputPrioritasAlt');
   const recoHeading = document.getElementById('recoHeading');
   const recoSubheading = document.getElementById('recoSubheading');
   const recoList = document.getElementById('recoList');
+  const recoResultsEl = document.getElementById('recoResults');
+
+  const minatBtns = Array.from(document.querySelectorAll('#minatPills [data-minat]'));
+  const durasiBtns = Array.from(document.querySelectorAll('#durasiPills [data-durasi]'));
+  const budgetPresetBtns = Array.from(document.querySelectorAll('.preset-btn[data-budget]'));
+  const scenarioButtons = Array.from(document.querySelectorAll('.scenario-chip[data-scenario]'));
 
   const SCENARIOS = {
     alam: { minat: 'Alam', anggaran: 35000, durasi: '2', alt: true },
@@ -26,8 +31,26 @@
     keluarga: { minat: 'Keluarga', anggaran: 60000, durasi: '2.5', alt: true }
   };
 
+  let selectedMinat = 'Alam';
+  let selectedDurasi = '2';
+
   const RECOMMEND_API_URL = '../backend/api/recommend.php';
   let renderToken = 0;
+
+  function syncControlsUI() {
+    minatBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.minat === selectedMinat));
+    durasiBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.durasi === selectedDurasi));
+
+    const val = Number(inputAnggaran.value) || 0;
+    if (budgetValueLabel) {
+      budgetValueLabel.textContent = val === 0 ? 'Gratis (Rp0)' : AppUtils.formatEstimasi(val);
+    }
+    budgetPresetBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.budget) === val));
+  }
+
+  function clearActiveScenario() {
+    scenarioButtons.forEach((b) => b.classList.remove('active'));
+  }
 
   async function fetchBackendRekomendasi(preferensi) {
     try {
@@ -67,11 +90,12 @@
   }
 
   async function renderResults() {
+    syncControlsUI();
     const token = ++renderToken;
     const preferensi = {
-      minat: inputMinat.value,
+      minat: selectedMinat,
       anggaran: Math.max(0, Number(inputAnggaran.value) || 0),
-      lama_kunjungan_jam: Number(inputDurasi.value) || 2,
+      lama_kunjungan_jam: Number(selectedDurasi) || 2,
       prioritas_alternatif: inputPrioritasAlt.checked
     };
 
@@ -85,75 +109,72 @@
       ? apiResults
       : RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
 
+    const h = AppUtils.escapeHtml;
     recoHeading.textContent = `Top ${topResults.length} Rekomendasi Untukmu`;
     recoSubheading.textContent =
-      `Minat: ${preferensi.minat} • Anggaran: ${AppUtils.formatEstimasi(preferensi.anggaran)} • Waktu: ${preferensi.lama_kunjungan_jam} jam` +
-      (preferensi.prioritas_alternatif ? ' • Mode Alternatif Aktif' : '') +
-      (usingBackend ? ' • 🟢 Live MySQL API' : '');
+      `Minat: ${preferensi.minat} · Budget: ${preferensi.anggaran === 0 ? 'Gratis' : AppUtils.formatEstimasi(preferensi.anggaran)} · Waktu: ${String(preferensi.lama_kunjungan_jam).replace('.', ',')} jam` +
+      (preferensi.prioritas_alternatif ? ' · Utamakan tempat tersembunyi' : '') +
+      (usingBackend ? ' · 🟢 Live MySQL API' : '');
 
     recoList.innerHTML = topResults
       .map((item, idx) => {
         const d = item.destinasi;
         const rank = idx + 1;
-        const alasanItems =
+        const isAlt = d.status_popularitas === 'alternatif';
+        const alasanKalimat =
           item.alasan.length > 0
-            ? item.alasan.map((text) => `<li><span>✓</span><span>${AppUtils.escapeHtml(text)}</span></li>`).join('')
-            : '<li><span>•</span><span>Opsi terdekat berdasarkan data destinasi tersedia</span></li>';
+            ? item.alasan.join(' · ')
+            : 'Opsi terdekat berdasarkan preferensi yang dipilih.';
+
+        const rincianParts = [
+          `Minat ${item.skorMinat}/45`,
+          `Biaya ${item.skorAnggaran}/30`,
+          `Durasi ${item.skorDurasi}/25`
+        ];
+        if (item.bonusAlternatif > 0) rincianParts.push(`Bonus +${item.bonusAlternatif}`);
 
         return `
-          <article class="reco-card ${rank === 1 ? 'rank-top' : ''}" data-href="detail.html?id=${d.id}">
-            <a href="detail.html?id=${d.id}" class="reco-media" aria-label="Lihat detail ${AppUtils.escapeHtml(d.nama)}">
-              <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${AppUtils.escapeHtml(d.nama)}" loading="lazy" />
-              <span class="rank-pill">#${rank} ${rank === 1 ? 'Paling Cocok' : ''}</span>
+          <article class="reco-clean-card ${rank === 1 ? 'is-top' : ''}" data-href="detail.html?id=${d.id}">
+            <a href="detail.html?id=${d.id}" class="reco-clean-media" aria-label="Lihat detail ${h(d.nama)}">
+              <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${h(d.nama)}" loading="lazy" />
+              <span class="rank-pill ${rank === 1 ? 'rank-pill-top' : ''}">#${rank}${rank === 1 ? ' Terbaik' : ''}</span>
             </a>
 
-            <div class="reco-content">
-              <div class="reco-header">
-                <div>
-                  <div class="card-meta-row">
-                    ${AppUtils.renderStatusBadge(d.status_popularitas)}
-                    <span class="badge badge-kategori">${AppUtils.escapeHtml(d.kategori)}</span>
-                  </div>
-                  <h3 class="card-title" style="margin-bottom: 2px;">
-                    <a href="detail.html?id=${d.id}">${AppUtils.escapeHtml(d.nama)}</a>
-                  </h3>
-                  <div class="card-location">📍 ${AppUtils.escapeHtml(d.kecamatan)}, ${AppUtils.escapeHtml(d.kabupaten_kota)}</div>
+            <div class="reco-clean-body">
+              <div>
+                <div class="reco-clean-meta">
+                  <span class="reco-status-txt ${isAlt ? 'is-alt' : 'is-pop'}">${isAlt ? 'Tempat Tersembunyi' : 'Populer'}</span>
+                  <span>·</span>
+                  <span>${h(d.kategori)}</span>
+                  <span>·</span>
+                  <span>${h(d.kecamatan)}, ${h(d.kabupaten_kota)}</span>
                 </div>
 
-                <div class="score-badge-box" title="Skor total mentah: ${item.skorTotal} poin">
-                  <div class="score-percent">${item.skorPersen}%</div>
-                  <div class="score-caption">Kecocokan</div>
+                <h3 class="reco-clean-title">
+                  <a href="detail.html?id=${d.id}">${h(d.nama)}</a>
+                </h3>
+
+                <p class="reco-clean-reason">${h(alasanKalimat)}</p>
+              </div>
+
+              <div class="reco-clean-foot">
+                <div class="reco-clean-specs">
+                  <strong>${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>
+                  <span>·</span>
+                  <span>${AppUtils.formatDurasi(d.durasi_menit)}</span>
+                  <span>·</span>
+                  <span>${h(d.jam_buka)}</span>
                 </div>
+                <div class="reco-clean-breakdown">${rincianParts.join(' · ')}</div>
               </div>
+            </div>
 
-              <div class="score-bar-track" aria-label="Skor kecocokan ${item.skorPersen} persen">
-                <div class="score-bar-fill" style="width: ${item.skorPersen}%;"></div>
+            <div class="reco-clean-score-col">
+              <div class="reco-clean-score-wrap" title="Skor mentah: ${item.skorTotal} poin">
+                <div class="reco-clean-pct">${item.skorPersen}%</div>
+                <div class="reco-clean-pct-lbl">Cocok</div>
               </div>
-
-              <div class="reason-box">
-                <div class="reason-box-title">Kenapa destinasi ini direkomendasikan?</div>
-                <ul class="reason-list">${alasanItems}</ul>
-              </div>
-
-              <div class="breakdown-pills" aria-label="Rincian skor transparan">
-                <span class="breakdown-pill ${item.skorMinat > 0 ? 'hit' : ''}">Minat +${item.skorMinat}/45</span>
-                <span class="breakdown-pill ${item.skorAnggaran > 0 ? 'hit' : ''}">Anggaran +${item.skorAnggaran}/30</span>
-                <span class="breakdown-pill ${item.skorDurasi > 0 ? 'hit' : ''}">Durasi +${item.skorDurasi}/25</span>
-                ${
-                  item.bonusAlternatif > 0
-                    ? `<span class="breakdown-pill bonus">Bonus Alternatif +${item.bonusAlternatif}</span>`
-                    : ''
-                }
-              </div>
-
-              <div class="reco-footer">
-                <div class="reco-quick-meta">
-                  <span>💰 Estimasi ${AppUtils.formatEstimasi(d.estimasi_biaya)}</span>
-                  <span>⏱️ ${AppUtils.formatDurasi(d.durasi_menit)}</span>
-                  <span>🕒 ${AppUtils.escapeHtml(d.jam_buka)}</span>
-                </div>
-                <a href="detail.html?id=${d.id}" class="btn btn-primary btn-sm">Lihat Detail →</a>
-              </div>
+              <a href="detail.html?id=${d.id}" class="btn btn-primary btn-sm reco-clean-btn">Lihat →</a>
             </div>
           </article>
         `;
@@ -163,31 +184,42 @@
     AppUtils.attachImageFallback(recoList, destinationsById);
   }
 
-  const scenarioButtons = document.querySelectorAll('.scenario-btn[data-scenario]');
-  const recoResultsEl = document.getElementById('recoResults');
-
   // Klik di bagian mana saja pada kartu rekomendasi langsung membuka halaman detail
   recoList.addEventListener('click', (e) => {
     if (e.target.closest('a, button')) return;
     if (window.getSelection && window.getSelection().toString().trim()) return;
-    const card = e.target.closest('.reco-card[data-href]');
+    const card = e.target.closest('.reco-clean-card[data-href]');
     if (card) {
       window.location.href = card.dataset.href;
     }
   });
 
-  function clearActiveScenario() {
-    scenarioButtons.forEach((b) => b.classList.remove('active'));
-  }
+  // Pil kategori
+  minatBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clearActiveScenario();
+      selectedMinat = btn.dataset.minat;
+      renderResults();
+    });
+  });
 
-  function scrollToResultsOnMobile() {
-    if (window.innerWidth <= 1024 && recoResultsEl) {
-      recoResultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
+  // Pil durasi
+  durasiBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clearActiveScenario();
+      selectedDurasi = btn.dataset.durasi;
+      renderResults();
+    });
+  });
 
-  // Preset anggaran cepat
-  document.querySelectorAll('.preset-btn[data-budget]').forEach((btn) => {
+  // Slider budget
+  inputAnggaran.addEventListener('input', () => {
+    clearActiveScenario();
+    renderResults();
+  });
+
+  // Preset budget cepat
+  budgetPresetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       clearActiveScenario();
       inputAnggaran.value = btn.dataset.budget;
@@ -195,61 +227,55 @@
     });
   });
 
-  // Preset skenario demo Expo
+  // Toggle Hidden Gem
+  inputPrioritasAlt.addEventListener('change', () => {
+    clearActiveScenario();
+    renderResults();
+  });
+
+  // Skenario cepat demo Expo
   scenarioButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const sc = SCENARIOS[btn.dataset.scenario];
       if (!sc) return;
       clearActiveScenario();
       btn.classList.add('active');
-      inputMinat.value = sc.minat;
-      inputAnggaran.value = sc.anggaran;
-      inputDurasi.value = sc.durasi;
+      selectedMinat = sc.minat;
+      inputAnggaran.value = String(sc.anggaran);
+      selectedDurasi = sc.durasi;
       inputPrioritasAlt.checked = sc.alt;
       renderResults();
-      scrollToResultsOnMobile();
+      if (window.innerWidth <= 760 && recoResultsEl) {
+        recoResultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 
-  // Auto-update saat form diubah atau disubmit
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     renderResults();
-    scrollToResultsOnMobile();
-  });
-  inputMinat.addEventListener('change', () => {
-    clearActiveScenario();
-    renderResults();
-  });
-  inputAnggaran.addEventListener('input', () => {
-    clearActiveScenario();
-    renderResults();
-  });
-  inputDurasi.addEventListener('change', () => {
-    clearActiveScenario();
-    renderResults();
-  });
-  inputPrioritasAlt.addEventListener('change', () => {
-    clearActiveScenario();
-    renderResults();
   });
 
-  // Cek jika ada query string dari halaman Detail atau JogjaAI
+  // Cek query string dari halaman Detail atau JogjaAI
   const params = new URLSearchParams(window.location.search);
   if (params.get('minat')) {
     const minatParam = params.get('minat');
-    const exists = Array.from(inputMinat.options).some((opt) => opt.value === minatParam);
-    if (exists) inputMinat.value = minatParam;
+    if (minatBtns.some((b) => b.dataset.minat === minatParam)) {
+      selectedMinat = minatParam;
+    }
   }
   if (params.get('anggaran') !== null && !Number.isNaN(Number(params.get('anggaran')))) {
-    inputAnggaran.value = Math.max(0, Number(params.get('anggaran')));
+    const numBudget = Math.min(150000, Math.max(0, Number(params.get('anggaran'))));
+    inputAnggaran.value = String(Math.round(numBudget / 5000) * 5000);
   }
   if (params.get('durasi')) {
     const targetDurasi = Number(params.get('durasi'));
-    const bestOption = Array.from(inputDurasi.options).reduce((prev, curr) =>
-      Math.abs(Number(curr.value) - targetDurasi) < Math.abs(Number(prev.value) - targetDurasi) ? curr : prev
+    const bestBtn = durasiBtns.reduce((prev, curr) =>
+      Math.abs(Number(curr.dataset.durasi) - targetDurasi) < Math.abs(Number(prev.dataset.durasi) - targetDurasi)
+        ? curr
+        : prev
     );
-    if (bestOption) inputDurasi.value = bestOption.value;
+    if (bestBtn) selectedDurasi = bestBtn.dataset.durasi;
   }
 
   renderResults();

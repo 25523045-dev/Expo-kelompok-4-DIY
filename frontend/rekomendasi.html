@@ -36,115 +36,101 @@
   <main>
     <section class="page-header">
       <div class="container">
-        <h1>✨ Rekomendasi Destinasi Personalisasi</h1>
+        <h1>Cari Destinasi yang Pas Buatmu</h1>
         <p>
-          Masukkan minat, anggaran, dan lama kunjunganmu. Sistem menghitung <strong>Skor Kecocokan (%)</strong> secara transparan
-          dan menampilkan alasan kenapa setiap destinasi cocok untukmu.
+          Pilih minat, geser batas budget, dan tentukan sisa waktumu. Sistem langsung mengurutkan
+          <strong>5 tempat paling cocok</strong> lengkap dengan alasan dan rinciannya.
         </p>
       </div>
     </section>
 
-    <section class="container reco-layout">
-      <!-- Form Preferensi (K-03) -->
-      <aside class="pref-card">
-        <h2>Atur Preferensimu</h2>
-        <p class="subtitle">Ubah input di bawah untuk melihat hasil rekomendasi berubah secara langsung.</p>
-
-        <form id="prefForm">
-          <div class="form-group field">
-            <label for="inputMinat">1. Minat / Kategori Wisata</label>
-            <select id="inputMinat" class="select">
-              <option value="Semua">Semua Kategori</option>
-              <option value="Alam" selected>Alam</option>
-              <option value="Budaya & Sejarah">Budaya &amp; Sejarah</option>
-              <option value="Edukasi">Edukasi</option>
-              <option value="Keluarga">Keluarga</option>
-              <option value="Kuliner">Kuliner</option>
-              <option value="Kampung Wisata">Kampung Wisata</option>
-            </select>
+    <section class="container reco-topbar-page">
+      <!-- Filter Bar Atas Ringkas & Interaktif (Gaya 1) -->
+      <form id="prefForm" class="reco-topbar-card">
+        <!-- Baris 1: Pil Kategori + Toggle Tempat Tersembunyi -->
+        <div class="reco-topbar-row1">
+          <div class="reco-pill-group" id="minatPills" role="group" aria-label="Pilih minat wisata">
+            <button type="button" class="reco-pill" data-minat="Semua">Semua</button>
+            <button type="button" class="reco-pill active" data-minat="Alam">Alam</button>
+            <button type="button" class="reco-pill" data-minat="Budaya & Sejarah">Budaya &amp; Sejarah</button>
+            <button type="button" class="reco-pill" data-minat="Edukasi">Edukasi</button>
+            <button type="button" class="reco-pill" data-minat="Keluarga">Keluarga</button>
+            <button type="button" class="reco-pill" data-minat="Kuliner">Kuliner</button>
+            <button type="button" class="reco-pill" data-minat="Kampung Wisata">Kampung Wisata</button>
           </div>
 
-          <div class="form-group field">
-            <label for="inputAnggaran">2. Batas Anggaran (Rupiah)</label>
+          <label class="reco-alt-switch">
+            <input type="checkbox" id="inputPrioritasAlt" checked />
+            <span>Utamakan tempat tersembunyi (+5)</span>
+          </label>
+        </div>
+
+        <!-- Baris 2: Slider Budget + Pil Durasi -->
+        <div class="reco-topbar-row2">
+          <div class="reco-budget-col">
+            <div class="reco-col-head">
+              <label for="inputAnggaran">Batas Budget</label>
+              <strong id="budgetValueLabel" class="reco-budget-val">Rp35.000</strong>
+            </div>
             <input
-              type="number"
+              type="range"
               id="inputAnggaran"
-              class="input"
+              class="reco-range"
               min="0"
-              max="500000"
+              max="150000"
               step="5000"
               value="35000"
-              required
+              aria-label="Batas anggaran wisata"
             />
-            <div class="preset-row" aria-label="Pilihan anggaran cepat">
-              <button type="button" class="preset-btn" data-budget="0">Rp0 (Gratis)</button>
-              <button type="button" class="preset-btn" data-budget="20000">Rp20rb</button>
-              <button type="button" class="preset-btn" data-budget="35000">Rp35rb</button>
-              <button type="button" class="preset-btn" data-budget="50000">Rp50rb</button>
-              <button type="button" class="preset-btn" data-budget="85000">Rp85rb</button>
+            <div class="reco-mini-presets" aria-label="Pilihan anggaran cepat">
+              <button type="button" class="preset-btn" data-budget="0">Gratis</button>
+              <button type="button" class="preset-btn" data-budget="20000">20rb</button>
+              <button type="button" class="preset-btn active" data-budget="35000">35rb</button>
+              <button type="button" class="preset-btn" data-budget="50000">50rb</button>
+              <button type="button" class="preset-btn" data-budget="85000">85rb</button>
+              <button type="button" class="preset-btn" data-budget="120000">120rb</button>
             </div>
           </div>
 
-          <div class="form-group field">
-            <label for="inputDurasi">3. Lama Kunjungan Tersedia</label>
-            <select id="inputDurasi" class="select">
-              <option value="1">1 Jam (60 menit)</option>
-              <option value="1.5">1,5 Jam (90 menit)</option>
-              <option value="2" selected>2 Jam (120 menit)</option>
-              <option value="2.5">2,5 Jam (150 menit)</option>
-              <option value="3">3 Jam (180 menit)</option>
-              <option value="4">4 Jam (240 menit)</option>
-            </select>
-          </div>
-
-          <div class="toggle-box">
-            <label class="toggle-label">
-              <input type="checkbox" id="inputPrioritasAlt" checked />
-              <span>
-                <span class="toggle-title">✨ Prioritaskan Alternatif Hidden Gem (+5 poin)</span>
-                <span class="toggle-desc">
-                  Bantu kurangi penumpukan wisatawan dengan menaikkan peringkat destinasi alternatif &amp; kampung wisata.
-                </span>
-              </span>
-            </label>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width: 100%;">
-            🎯 Tampilkan Rekomendasi Terbaik
-          </button>
-        </form>
-
-        <!-- Skenario Cepat untuk Uji Coba & Demo Expo -->
-        <div class="scenario-box">
-          <div class="scenario-title">⚡ Coba Skenario Demo Expo</div>
-          <div class="scenario-list">
-            <button type="button" class="scenario-btn" data-scenario="alam">
-              🌿 Skenario 1: Alam • Rp35rb • 2 Jam
-            </button>
-            <button type="button" class="scenario-btn" data-scenario="edukasi">
-              🔬 Skenario 2: Edukasi • Rp20rb • 1,5 Jam
-            </button>
-            <button type="button" class="scenario-btn" data-scenario="kampung">
-              🏡 Skenario 3: Kampung Wisata • Rp40rb • 2,5 Jam
-            </button>
-            <button type="button" class="scenario-btn" data-scenario="keluarga">
-              🎡 Skenario 4: Keluarga • Rp60rb • 2,5 Jam
-            </button>
+          <div class="reco-dur-col">
+            <div class="reco-col-head">
+              <span>Lama Kunjungan Tersedia</span>
+              <span class="reco-col-hint">Klik untuk ganti</span>
+            </div>
+            <div class="reco-dur-pills" id="durasiPills" role="group" aria-label="Pilih lama kunjungan">
+              <button type="button" class="reco-pill" data-durasi="1">1 Jam</button>
+              <button type="button" class="reco-pill" data-durasi="1.5">1,5 Jam</button>
+              <button type="button" class="reco-pill active" data-durasi="2">2 Jam</button>
+              <button type="button" class="reco-pill" data-durasi="2.5">2,5 Jam</button>
+              <button type="button" class="reco-pill" data-durasi="3">3 Jam</button>
+              <button type="button" class="reco-pill" data-durasi="4">4 Jam</button>
+            </div>
           </div>
         </div>
-      </aside>
 
-      <!-- Hasil Rekomendasi (K-04 & K-05) -->
-      <div id="recoResults" style="scroll-margin-top: 82px;">
-        <div class="reco-summary-bar">
+        <!-- Baris 3: Skenario Demo Expo 1 Klik -->
+        <div class="reco-topbar-scenarios">
+          <span class="reco-sc-label">Coba cepat:</span>
+          <div class="reco-sc-chips">
+            <button type="button" class="scenario-chip" data-scenario="alam">Alam · Rp35rb · 2 Jam</button>
+            <button type="button" class="scenario-chip" data-scenario="edukasi">Edukasi · Rp20rb · 1,5 Jam</button>
+            <button type="button" class="scenario-chip" data-scenario="kampung">Kampung Wisata · Rp40rb · 2,5 Jam</button>
+            <button type="button" class="scenario-chip" data-scenario="keluarga">Keluarga · Rp60rb · 2,5 Jam</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Ringkasan & Hasil Rekomendasi Penuh Lebar -->
+      <div id="recoResults" style="scroll-margin-top: 84px;">
+        <div class="reco-clean-bar">
           <div>
-            <strong id="recoHeading">Top 5 Rekomendasi Untukmu</strong>
-            <div class="results-count" id="recoSubheading">Menghitung skor kecocokan...</div>
+            <h2 id="recoHeading" class="reco-clean-heading">Top 5 Rekomendasi Untukmu</h2>
+            <p class="results-count" id="recoSubheading">Menghitung skor kecocokan...</p>
           </div>
-          <span class="badge badge-alternatif">Bobot: Minat 45 • Anggaran 30 • Durasi 25</span>
+          <span class="badge badge-alternatif">Bobot: Minat 45 · Biaya 30 · Durasi 25</span>
         </div>
 
-        <div class="reco-list" id="recoList"></div>
+        <div class="reco-clean-list" id="recoList"></div>
       </div>
     </section>
   </main>

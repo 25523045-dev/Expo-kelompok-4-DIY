@@ -60,7 +60,7 @@
             <span class="hero-eyebrow" id="staffRoleEyebrow">🏛️ Portal Staf Dinas Pariwisata • K-09 &amp; K-10</span>
             <h1>Dashboard Kelola Wisata DIY</h1>
             <p id="staffWelcomeSub">
-              Kelola daftar destinasi, atur prioritas Alternatif Hidden Gem untuk pemerataan wisatawan, dan moderasi ulasan pengunjung.
+              Kelola daftar destinasi, atur prioritas Tempat Tersembunyi untuk pemerataan wisatawan, dan moderasi ulasan pengunjung.
             </p>
           </div>
           <div class="admin-hero-actions">
@@ -107,14 +107,14 @@
               <option value="Sleman">Sleman</option>
             </select>
             <select id="adminFilterStatus" class="select">
-              <option value="Semua">Populer &amp; Hidden Gem</option>
-              <option value="alternatif">✨ Alternatif Hidden Gem</option>
-              <option value="populer">🔥 Populer</option>
+              <option value="Semua">Populer &amp; Tempat Tersembunyi</option>
+              <option value="alternatif">Tempat Tersembunyi</option>
+              <option value="populer">Populer</option>
             </select>
           </div>
 
           <div class="admin-table-hint">
-            <span>💡 Klik lencana <strong>Hidden Gem / Populer</strong> untuk langsung mengubah status pemerataan destinasi.</span>
+            <span>💡 Klik lencana <strong>Tempat Tersembunyi / Populer</strong> untuk langsung mengubah status pemerataan destinasi.</span>
             <span id="adminTableCount">Menampilkan 0 destinasi</span>
           </div>
 
@@ -134,18 +134,50 @@
           </div>
         </div>
 
-        <!-- TAB 2: Moderasi Ulasan -->
-        <div class="admin-panel" id="panelUlasan" hidden>
-          <div class="admin-toolbar admin-toolbar-reviews">
-            <input type="search" id="revSearchInput" class="input" placeholder="Cari isi komentar atau nama pengulas..." />
-            <select id="revFilterDest" class="select">
-              <option value="Semua">Semua Destinasi</option>
-            </select>
-            <button type="button" class="btn btn-outline btn-sm" id="restoreReviewsBtn" hidden>
-              ↺ Pulihkan Ulasan Terhapus (<span id="deletedRevCount">0</span>)
-            </button>
+        <!-- TAB 2: Moderasi Ulasan (Gaya 1 · Kotak Masuk 2 Kolom) -->
+        <div class="admin-panel mod-panel-flush" id="panelUlasan" hidden>
+          <div class="mod-inbox-top">
+            <input
+              type="search"
+              id="revSearchInput"
+              class="input mod-search-input"
+              placeholder="Ketik nama destinasi, pengulas, atau kata di komentar..."
+            />
+            <div class="mod-top-right">
+              <div class="mod-filter-chips" id="revFilterChips" role="group" aria-label="Filter cepat ulasan">
+                <button type="button" class="mod-chip active" data-rev-filter="all">Semua</button>
+                <button type="button" class="mod-chip" data-rev-filter="low">Rating 1–3</button>
+                <button type="button" class="mod-chip" data-rev-filter="user">Ulasan Baru</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="restoreReviewsBtn" hidden>
+                ↺ Pulihkan (<span id="deletedRevCount">0</span>)
+              </button>
+            </div>
           </div>
-          <div class="admin-reviews-list" id="adminReviewsList"></div>
+
+          <div class="mod-inbox-grid">
+            <aside class="mod-inbox-sidebar" aria-label="Daftar destinasi">
+              <div class="mod-side-head">
+                <span>Daftar Destinasi</span>
+                <span id="revSideCount">0 tempat</span>
+              </div>
+              <div class="mod-dest-list" id="revDestSidebar"></div>
+            </aside>
+
+            <div class="mod-inbox-main">
+              <div class="mod-main-head">
+                <div>
+                  <h3 id="revPaneTitle">Semua Destinasi</h3>
+                  <p id="revPaneSub">Klik nama tempat di kiri atau ketik kata kunci di atas</p>
+                </div>
+                <div class="mod-main-head-right">
+                  <a id="revPaneDetailLink" href="detail.html" class="mod-detail-link" hidden>Buka halaman →</a>
+                  <span id="revPaneCount" class="mod-count-pill">0 ulasan</span>
+                </div>
+              </div>
+              <div class="mod-reviews-scroll" id="adminReviewsList"></div>
+            </div>
+          </div>
         </div>
 
         <!-- TAB 3: Analitik & Sebaran -->
@@ -186,8 +218,8 @@
           <div class="field">
             <label for="fStatus">Status Pemerataan *</label>
             <select id="fStatus" class="select" required>
-              <option value="alternatif">✨ Alternatif Hidden Gem</option>
-              <option value="populer">🔥 Populer</option>
+              <option value="alternatif">Tempat Tersembunyi</option>
+              <option value="populer">Populer</option>
             </select>
           </div>
 

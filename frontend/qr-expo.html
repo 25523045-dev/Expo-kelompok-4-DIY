@@ -3,119 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Code Stand Expo — JogjaJelajah</title>
+  <title>Poster Expo — JogjaJelajah (Kelompok 4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;0,9..144,900;1,9..144,500&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <style>
-    .qr-page {
-      padding: 36px 0 60px;
+    :root {
+      --paper: #f3ead9;
+      --ink: #2a1a10;
+      --ink-soft: #5e4a3a;
+      --sogan: #5a3519;
+      --bata: #b5471f;
+      --kunyit: #d99a2b;
     }
 
-    .qr-controls {
-      max-width: 540px;
-      margin: 0 auto 24px;
+    .expo-page { padding: 24px 0 64px; }
+
+    .expo-toolbar {
+      max-width: 760px;
+      margin: 0 auto 22px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
+      border-radius: 14px;
+      padding: 14px 16px;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
     }
+    .expo-toolbar .field { flex: 1 1 260px; }
+    .expo-toolbar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .qr-poster {
-      max-width: 540px;
+    /* ---------------- POSTER ---------------- */
+    .poster {
+      max-width: 760px;
       margin: 0 auto;
-      background: linear-gradient(155deg, #3b2313 0%, #5c3a21 55%, #7c4e2b 100%);
-      color: #fff;
-      border-radius: 26px;
-      padding: 36px 32px;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 34px 40px 0;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 2px 0 #e4d7c0, 0 24px 50px rgba(30, 18, 8, 0.22);
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
-    .qr-poster::after {
+    /* tekstur kertas halus */
+    .poster::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 85% 15%, rgba(235, 186, 86, 0.25), transparent 45%);
       pointer-events: none;
+      background-image:
+        radial-gradient(rgba(90, 53, 25, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(90, 53, 25, 0.04) 1px, transparent 1px);
+      background-size: 7px 7px, 13px 13px;
+      background-position: 0 0, 3px 5px;
+      mix-blend-mode: multiply;
     }
 
-    .qr-poster-inner {
+    .poster > * { position: relative; }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .masthead b { color: var(--bata); }
+
+    .headline {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(2.6rem, 7.4vw, 4.3rem);
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+      margin: 22px 0 6px;
+      max-width: 620px;
+    }
+    .headline em {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--bata);
+    }
+
+    .standfirst {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      max-width: 520px;
+      margin-bottom: 22px;
+    }
+
+    /* foto utama besar */
+    .lead-photo {
+      margin: 0 -40px;
       position: relative;
-      z-index: 1;
+    }
+    .lead-photo img {
+      display: block;
+      width: 100%;
+      height: 340px;
+      object-fit: cover;
+      object-position: center 55%;
+      filter: saturate(1.05) contrast(1.02);
+    }
+    .lead-photo figcaption {
+      padding: 7px 40px 0;
+      font-size: 0.76rem;
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+    .hand-note {
+      position: absolute;
+      right: 46px;
+      top: 18px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      line-height: 1;
+      color: #fff7e8;
+      transform: rotate(-4deg);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+    .hand-note svg { display: block; margin: 4px 0 0 40px; }
+
+    /* isi dua kolom */
+    .body-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      margin-top: 26px;
+      align-items: start;
     }
 
-    .qr-box {
-      background: #ffffff;
-      border-radius: 22px;
-      padding: 18px;
-      display: inline-block;
-      margin: 22px 0 18px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    .article p {
+      font-size: 0.93rem;
+      line-height: 1.62;
+      margin-bottom: 12px;
+    }
+    .article p:first-child::first-letter {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 900;
+      float: left;
+      font-size: 3.4rem;
+      line-height: 0.82;
+      padding: 6px 8px 0 0;
+      color: var(--sogan);
+    }
+    .article h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 16px 0 6px;
+    }
+    .how-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      counter-reset: how;
+    }
+    .how-list li {
+      counter-increment: how;
+      display: flex;
+      gap: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      padding: 7px 0;
+      border-top: 1px dashed rgba(42, 26, 16, 0.25);
+    }
+    .how-list li::before {
+      content: counter(how);
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 900;
+      font-size: 1.3rem;
+      line-height: 1;
+      color: var(--bata);
+      min-width: 18px;
     }
 
-    .qr-box img {
-      width: 240px;
-      height: 240px;
+    /* struk hasil rekomendasi */
+    .receipt {
+      background: #fffdf8;
+      padding: 18px 18px 22px;
+      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      font-size: 0.8rem;
+      color: #2b2118;
+      transform: rotate(1.4deg);
+      box-shadow: 0 10px 22px rgba(40, 24, 10, 0.16);
+      position: relative;
+      --tooth: 8px;
+      -webkit-mask:
+        radial-gradient(circle at 50% 100%, transparent 4px, #000 4.5px) bottom / var(--tooth) 8px repeat-x,
+        linear-gradient(#000, #000) top / 100% calc(100% - 7px) no-repeat;
+              mask:
+        radial-gradient(circle at 50% 100%, transparent 4px, #000 4.5px) bottom / var(--tooth) 8px repeat-x,
+        linear-gradient(#000, #000) top / 100% calc(100% - 7px) no-repeat;
+    }
+    .receipt-head {
+      text-align: center;
+      border-bottom: 1px dashed #b8aa98;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+    }
+    .receipt-head strong { display: block; font-size: 0.9rem; }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed #b8aa98;
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .receipt-foot {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: #6d5f50;
+      line-height: 1.45;
+    }
+    .stamp {
+      position: absolute;
+      right: 12px;
+      top: 54px;
+      border: 2px solid var(--bata);
+      color: var(--bata);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      transform: rotate(-12deg);
+      opacity: 0.85;
+    }
+
+    /* polaroid */
+    .polaroids {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 34px 0 30px;
+      flex-wrap: wrap;
+    }
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 0;
+      width: 190px;
+      box-shadow: 0 8px 18px rgba(40, 24, 10, 0.18);
+    }
+    .polaroid:nth-child(1) { transform: rotate(-3deg); }
+    .polaroid:nth-child(2) { transform: rotate(2deg) translateY(8px); }
+    .polaroid:nth-child(3) { transform: rotate(-1.5deg); }
+    .polaroid img {
+      display: block;
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+    }
+    .polaroid span {
+      display: block;
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      text-align: center;
+      padding: 4px 0 6px;
+      color: #3b2a1e;
+    }
+
+    /* tiket bawah */
+    .ticket {
+      margin: 0 -40px;
+      background: var(--sogan);
+      color: #f8ecd8;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      position: relative;
+    }
+    .ticket::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -1px;
+      height: 10px;
+      background: radial-gradient(circle at 10px 0, var(--paper) 6px, transparent 6.5px) 0 0 / 20px 10px repeat-x;
+    }
+    .ticket-main { padding: 26px 30px 24px 40px; }
+    .ticket-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--kunyit);
+    }
+    .ticket-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 6px 0 8px;
+    }
+    .ticket-url {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #f1d7a8;
+      word-break: break-all;
+    }
+    .ticket-team {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(248, 236, 216, 0.2);
+      font-size: 0.74rem;
+      line-height: 1.6;
+      color: rgba(248, 236, 216, 0.82);
+    }
+    .ticket-stub {
+      border-left: 2px dashed rgba(248, 236, 216, 0.35);
+      padding: 22px 34px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ticket-stub img {
+      width: 150px;
+      height: 150px;
+      background: #fff;
+      padding: 8px;
       display: block;
     }
-
-    .qr-url-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      word-break: break-all;
-      margin-bottom: 18px;
+    .ticket-stub small {
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+      color: #ffe2ad;
     }
 
-    .qr-features {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .qr-feat {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
+    @media (max-width: 700px) {
+      .poster { padding: 24px 20px 0; }
+      .lead-photo, .ticket { margin: 0 -20px; }
+      .lead-photo figcaption { padding: 7px 20px 0; }
+      .lead-photo img { height: 240px; }
+      .hand-note { right: 20px; font-size: 1.3rem; }
+      .body-grid { grid-template-columns: 1fr; }
+      .receipt { transform: none; }
+      .ticket { grid-template-columns: 1fr; }
+      .ticket-main { padding: 24px 20px 10px; }
+      .ticket-stub { border-left: none; border-top: 2px dashed rgba(248, 236, 216, 0.35); padding: 18px; }
     }
 
     @media print {
-      .navbar,
-      .qr-controls,
-      .footer {
-        display: none !important;
-      }
-
-      body {
-        background: #fff !important;
-      }
-
-      .qr-page {
-        padding: 0;
-      }
-
-      .qr-poster {
-        box-shadow: none;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .navbar, .expo-toolbar, .footer { display: none !important; }
+      body { background: #fff !important; background-image: none !important; }
+      .expo-page { padding: 0; }
+      .poster { box-shadow: none; max-width: 100%; }
+      .poster, .ticket, .lead-photo img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -126,53 +380,117 @@
         <span class="brand-icon">🧭</span>
         <span>
           JogjaJelajah
-          <span class="brand-sub">Poster QR Stand Expo</span>
+          <span class="brand-sub">Poster Stand Expo</span>
         </span>
       </a>
       <a href="index.html" class="btn btn-outline btn-sm">← Kembali ke Web</a>
     </div>
   </header>
 
-  <main class="qr-page container">
-    <div class="qr-controls">
+  <main class="expo-page container">
+    <div class="expo-toolbar">
       <div class="field">
-        <label for="qrUrlInput">URL Web Live untuk QR Code</label>
-        <input
-          type="url"
-          id="qrUrlInput"
-          class="input"
-          value="https://25523045-dev.github.io/Expo-kelompok-4-DIY/"
-        />
+        <label for="qrUrlInput">Link web untuk QR</label>
+        <input type="url" id="qrUrlInput" class="input" value="https://25523045-dev.github.io/Expo-kelompok-4-DIY/" />
       </div>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <button type="button" id="printQrBtn" class="btn btn-primary" style="flex: 1;">🖨️ Cetak / Simpan PDF Poster</button>
-        <a id="downloadQrBtn" class="btn btn-outline" target="_blank" rel="noopener" style="flex: 1;">⬇️ Buka Gambar QR HD</a>
+      <div class="expo-toolbar-btns">
+        <a id="downloadQrBtn" class="btn btn-outline" target="_blank" rel="noopener">Unduh QR</a>
+        <button type="button" id="printQrBtn" class="btn btn-primary">Cetak / Simpan PDF</button>
       </div>
     </div>
 
-    <section class="qr-poster" aria-label="Poster QR Code JogjaJelajah">
-      <div class="qr-poster-inner">
-        <span class="hero-eyebrow" style="margin-bottom: 12px;">✨ Expo Proyek Web • Kelompok 4 (Haswa Kost)</span>
-        <h1 style="font-size: 2rem; font-weight: 800; line-height: 1.15; margin-bottom: 8px;">Scan &amp; Coba JogjaJelajah</h1>
-        <p style="font-size: 0.94rem; color: rgba(255,255,255,0.88);">
-          Temukan rekomendasi destinasi wisata <strong>Yogyakarta &amp; Sleman</strong> sesuai minat, anggaran, dan waktumu langsung dari HP!
-        </p>
+    <article class="poster" aria-label="Poster Expo JogjaJelajah">
+      <div class="masthead">
+        <span>JogjaJelajah &mdash; <b>Edisi Expo</b></span>
+        <span>Kelompok 4 &middot; Haswa Kost &middot; Kelas B</span>
+      </div>
 
-        <div class="qr-box">
-          <img id="qrImage" alt="QR Code JogjaJelajah" />
+      <h1 class="headline">Jogja itu luas.<br /><em>Jangan cuma</em> ke Malioboro.</h1>
+      <p class="standfirst">
+        Kami bikin web kecil yang bantu kamu milih tempat wisata di Kota Jogja dan Sleman
+        sesuai minat, isi dompet, dan waktu yang kamu punya.
+      </p>
+
+      <figure class="lead-photo">
+        <img src="../assets/images/bukit-klangon.jpg" alt="Bukit Klangon, Cangkringan" onerror="this.src='../assets/images/hero-jogja.jpg'" />
+        <div class="hand-note">
+          sepi, adem,<br />Merapi kelihatan jelas!
+          <svg width="60" height="34" viewBox="0 0 60 34" fill="none"><path d="M4 4 C 18 26, 34 30, 52 24" stroke="#fff7e8" stroke-width="2.4" stroke-linecap="round"/><path d="M44 18 L53 24 L44 29" stroke="#fff7e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <figcaption>Bukit Klangon, Cangkringan &mdash; salah satu dari 14 tempat di daftar kami yang jarang ramai.</figcaption>
+      </figure>
+
+      <div class="body-grid">
+        <div class="article">
+          <p>
+            Tiap akhir pekan, wisatawan numpuk di titik yang itu-itu saja. Padahal di Sleman dan
+            kampung-kampung di tengah kota masih banyak tempat bagus yang murah dan tenang,
+            cuma jarang dibahas.
+          </p>
+          <p>
+            JogjaJelajah merangkum 25 destinasi lengkap dengan harga, jam buka, foto, dan ulasan,
+            lalu menghitung mana yang paling cocok buat kamu. Hitungannya terbuka, jadi kamu tahu
+            kenapa sebuah tempat direkomendasikan.
+          </p>
+
+          <h3>Cara pakainya</h3>
+          <ol class="how-list">
+            <li>Pilih minat: alam, budaya, kuliner, edukasi, keluarga, atau kampung wisata.</li>
+            <li>Isi budget dan berapa jam waktu luangmu.</li>
+            <li>Dapat 5 tempat teratas lengkap dengan skor, alasan, peta, dan foto aslinya.</li>
+          </ol>
         </div>
 
-        <div>
-          <div class="qr-url-badge" id="qrUrlLabel">https://25523045-dev.github.io/Expo-kelompok-4-DIY/</div>
-        </div>
-
-        <div class="qr-features">
-          <div class="qr-feat">🎯 Skor Kecocokan Transparan</div>
-          <div class="qr-feat">✨ 14 Alternatif Hidden Gem</div>
-          <div class="qr-feat">🤖 Asisten Pintar JogjaAI</div>
+        <div class="receipt" aria-label="Contoh hasil rekomendasi">
+          <div class="receipt-head">
+            <strong>HASIL REKOMENDASI</strong>
+            alam &middot; Rp35.000 &middot; 2 jam
+          </div>
+          <span class="stamp">TEMPAT SEPI</span>
+          <div style="font-weight:800; margin-bottom:6px;">#1 Bukit Klangon</div>
+          <div class="receipt-row"><span>Minat cocok</span><span>45/45</span></div>
+          <div class="receipt-row"><span>Masuk budget</span><span>30/30</span></div>
+          <div class="receipt-row"><span>Pas durasi</span><span>25/25</span></div>
+          <div class="receipt-row"><span>Bonus tempat sepi</span><span>+5</span></div>
+          <div class="receipt-total"><span>KECOCOKAN</span><span>100%</span></div>
+          <div class="receipt-foot">
+            Estimasi biaya Rp25.000 &middot; buka 05.00&ndash;17.00<br />
+            Dihitung otomatis dari 25 destinasi.
+          </div>
         </div>
       </div>
-    </section>
+
+      <div class="polaroids">
+        <figure class="polaroid">
+          <img src="../assets/images/tebing-breksi.jpg" alt="Tebing Breksi" />
+          <span>Tebing Breksi</span>
+        </figure>
+        <figure class="polaroid">
+          <img src="../assets/images/kampung-kauman.jpg" alt="Kampung Kauman" />
+          <span>Kampung Kauman</span>
+        </figure>
+        <figure class="polaroid">
+          <img src="../assets/images/ledok-sambi.jpg" alt="Ledok Sambi" />
+          <span>Ledok Sambi</span>
+        </figure>
+      </div>
+
+      <section class="ticket">
+        <div class="ticket-main">
+          <div class="ticket-kicker">Coba sekarang, gratis</div>
+          <div class="ticket-title">Scan, jawab 3 pertanyaan, dapat 5 tempat.</div>
+          <div class="ticket-url" id="qrUrlLabel">https://25523045-dev.github.io/Expo-kelompok-4-DIY/</div>
+          <div class="ticket-team">
+            Fathin Dhaifullah &middot; Syahla Nadia Khoirunnisa &middot;
+            Nasywan Musyaffa' Kuswanto Putra &middot; Dhaffa Arya Wiguna
+          </div>
+        </div>
+        <div class="ticket-stub">
+          <img id="qrImage" alt="QR Code JogjaJelajah" />
+          <small>arahkan kamera ke sini</small>
+        </div>
+      </section>
+    </article>
   </main>
 
   <footer class="footer">
@@ -190,10 +508,10 @@
 
     function updateQR() {
       const target = input.value.trim() || 'https://25523045-dev.github.io/Expo-kelompok-4-DIY/';
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&color=3b2313&bgcolor=ffffff&data=${encodeURIComponent(target)}`;
-      qrImg.src = qrSrc;
+      const src = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=0&ecc=M&color=2a1a10&bgcolor=ffffff&data=${encodeURIComponent(target)}`;
+      qrImg.src = src;
       urlLabel.textContent = target;
-      dlBtn.href = qrSrc;
+      dlBtn.href = src;
     }
 
     input.addEventListener('input', updateQR);

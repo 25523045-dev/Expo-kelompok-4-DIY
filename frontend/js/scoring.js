@@ -67,7 +67,7 @@ window.RecommendationEngine = (() => {
     const bonusAlternatif = prioritas_alternatif && isAlternatif ? 5 : 0;
 
     if (isAlternatif) {
-      alasan.push('Destinasi alternatif yang lebih tenang (Hidden Gem)');
+      alasan.push('Tempat tersembunyi yang lebih tenang dan belum terlalu ramai');
     }
 
     const skorDasar = skorMinat + skorAnggaran + skorDurasi;

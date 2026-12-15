@@ -27,8 +27,11 @@
 
         $q = trim((string) ($_GET['q'] ?? ''));
         if ($q !== '') {
-            $conditions[] = '(d.nama LIKE :q OR d.kecamatan LIKE :q OR d.deskripsi LIKE :q)';
-            $params[':q'] = '%' . $q . '%';
+            $conditions[]  = '(d.nama LIKE :q1 OR d.kecamatan LIKE :q2 OR d.deskripsi LIKE :q3)';
+            $likeQ         = '%' . $q . '%';
+            $params[':q1'] = $likeQ;
+            $params[':q2'] = $likeQ;
+            $params[':q3'] = $likeQ;
         }
 
         $katFilter = trim((string) ($_GET['kategori'] ?? ''));

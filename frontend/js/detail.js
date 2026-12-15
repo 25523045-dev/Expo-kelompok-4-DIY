@@ -167,6 +167,53 @@
     .map((f) => f.trim())
     .filter(Boolean);
 
+  function getFacilityIcon(label) {
+    const t = String(label || '').toLowerCase();
+    if (/parkir/.test(t)) return '🅿️';
+    if (/mushola|masjid/.test(t)) return '🕌';
+    if (/toilet|wc/.test(t)) return '🚻';
+    if (/warung|kafe|kuliner|makan|resto|kopi|jajanan/.test(t)) return '🍽️';
+    if (/pemandu|tour|guide|rute/.test(t)) return '🧭';
+    if (/spot|foto|gardu|pandang/.test(t)) return '📸';
+    if (/museum|pendopo|sanggar|workshop|galeri|batik|seni/.test(t)) return '🏛️';
+    if (/kolam|sungai|air|piknik|taman|kebun/.test(t)) return '🌿';
+    if (/tikar|camp|tenda|homestay|saung/.test(t)) return '⛺';
+    if (/wahana|anak|outbound|panggung|satwa|zoo/.test(t)) return '🎡';
+    if (/wifi|internet/.test(t)) return '📶';
+    return '✓';
+  }
+
+  function buildCostBreakdownNote(d) {
+    const tiket = Number(d.harga_tiket || 0);
+    const est = Number(d.estimasi_biaya || 0);
+    if (tiket === 0 && est === 0) return 'Gratis masuk';
+    if (tiket === 0) return `Gratis masuk · parkir & jajan sekitar ${AppUtils.formatEstimasi(est)}`;
+    if (est > tiket) {
+      return `Tiket ${AppUtils.formatRupiah(tiket)} · sisanya buat parkir & jajan`;
+    }
+    return `Sudah termasuk tiket ${AppUtils.formatRupiah(tiket)}`;
+  }
+
+  function buildBestTimeTip(d) {
+    const jam = String(d.jam_buka || '');
+    const isAlt = d.status_popularitas === 'alternatif';
+    if (/^0[56]:/.test(jam)) {
+      return 'Datang pagi sekitar pukul 06:00–08:30 saat udara paling sejuk, cahaya bagus untuk foto, dan belum ramai.';
+    }
+    if (d.kategori === 'Kuliner') {
+      return 'Datang lebih awal di jam sarapan atau sebelum jam makan siang agar tidak antre panjang di akhir pekan.';
+    }
+    if (d.kategori === 'Alam') {
+      return isAlt
+        ? 'Suasananya cenderung tenang — pagi hari atau sore menjelang senja adalah waktu paling nyaman untuk bersantai.'
+        : 'Datang pagi atau sore menjelang sunset agar cuaca lebih teduh dan pemandangan lebih maksimal.';
+    }
+    if (!isAlt) {
+      return `Datang lebih awal di jam buka (${jam}) pada hari kerja atau pagi akhir pekan agar lebih leluasa menikmati lokasi.`;
+    }
+    return `Termasuk alternatif yang lebih tenang — nyaman dikunjungi kapan saja di jam operasional (${jam}).`;
+  }
+
   const mapsQuery = encodeURIComponent(`${dest.nama}, ${dest.alamat}`);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 
@@ -181,6 +228,11 @@
     })
     .slice(0, 3);
 
+  const nearbyCompanion =
+    destinations.find((item) => item.id !== dest.id && item.kecamatan === dest.kecamatan) ||
+    destinations.find((item) => item.id !== dest.id && item.kabupaten_kota === dest.kabupaten_kota) ||
+    relatedList[0];
+
   const altSuggestion = relatedList.find((r) => r.status_popularitas === 'alternatif');
 
   const altCalloutHtml =
@@ -190,7 +242,7 @@
           <h3>✨ Ingin suasana yang lebih tenang?</h3>
           <p>
             <strong>${h(dest.nama)}</strong> termasuk destinasi populer yang sering ramai saat akhir pekan.
-            Coba alternatif Hidden Gem serupa: <strong>${h(altSuggestion.nama)}</strong>
+            Coba tempat tersembunyi serupa: <strong>${h(altSuggestion.nama)}</strong>
             (${AppUtils.formatEstimasi(altSuggestion.estimasi_biaya)}, ${AppUtils.formatDurasi(altSuggestion.durasi_menit)}).
           </p>
           <a href="detail.html?id=${altSuggestion.id}" class="btn btn-primary btn-sm">Lihat Alternatif Ini →</a>
@@ -210,6 +262,8 @@
       `;
 
   const initialSummary = window.ReviewsStore ? ReviewsStore.getSummary(dest) : { avg: 4.8, count: 0 };
+  const isAltDest = dest.status_popularitas === 'alternatif';
+  const isFavInitial = window.AuthStore && AuthStore.isFavorite(dest.id);
 
   detailContainer.innerHTML = `
     <div class="detail-grid">
@@ -217,24 +271,89 @@
         ${galleryHtml}
 
         <div class="detail-main-body">
-          <div class="card-location">📍 Kecamatan ${h(dest.kecamatan)}, ${h(dest.kabupaten_kota)}</div>
+          <div class="detail-top-meta">
+            <span class="card-location">📍 Kecamatan ${h(dest.kecamatan)}, ${h(dest.kabupaten_kota)}</span>
+            <span class="detail-open-pill">● Buka ${h(dest.jam_buka)}</span>
+          </div>
           <h1>${h(dest.nama)}</h1>
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.9rem;">
+          <div class="detail-rating-row">
             <strong id="heroRatingAvg">${initialSummary.avg.toFixed(1)}</strong>
             <span class="rating-stars-inline" id="heroRatingStars">${window.ReviewsStore ? ReviewsStore.renderStars(initialSummary.avg) : '★★★★★'}</span>
-            <a href="#ulasanSection" id="heroRatingCount" style="color: var(--primary); font-weight: 700; text-decoration: underline;">
+            <a href="#ulasanSection" id="heroRatingCount" class="detail-rating-link">
               (${initialSummary.count} ulasan pengunjung)
             </a>
           </div>
           <p class="detail-address">${h(dest.alamat)}</p>
 
-          <h2 class="detail-section-title">Tentang Destinasi</h2>
-          <p>${h(dest.deskripsi)}</p>
-
-          <h2 class="detail-section-title">Fasilitas Tersedia</h2>
-          <div class="facility-chips">
-            ${facilities.map((f) => `<span class="facility-chip">✓ ${h(f)}</span>`).join('')}
+          <!-- 4 Highlight Pilar Cepat -->
+          <div class="detail-quick-strip">
+            <div class="quick-stat-tile">
+              <span class="quick-stat-lbl">💰 Estimasi Biaya</span>
+              <strong class="quick-stat-val">${AppUtils.formatEstimasi(dest.estimasi_biaya)}</strong>
+            </div>
+            <div class="quick-stat-tile">
+              <span class="quick-stat-lbl">⏱️ Durasi Ideal</span>
+              <strong class="quick-stat-val">${AppUtils.formatDurasi(dest.durasi_menit)}</strong>
+            </div>
+            <div class="quick-stat-tile">
+              <span class="quick-stat-lbl">🕒 Jam Buka</span>
+              <strong class="quick-stat-val">${h(dest.jam_buka)}</strong>
+            </div>
+            <div class="quick-stat-tile">
+              <span class="quick-stat-lbl">🏷️ Status</span>
+              <strong class="quick-stat-val">${isAltDest ? 'Tempat Tersembunyi' : 'Populer'}</strong>
+            </div>
           </div>
+
+          <!-- Tentang Destinasi + Tips Lokal -->
+          <section class="detail-story-box">
+            <div class="detail-story-head">
+              <h2 class="detail-section-title" style="margin: 0;">Tentang Destinasi</h2>
+              <span class="detail-story-tag">${h(dest.kategori)} • ${h(dest.kabupaten_kota)}</span>
+            </div>
+            <p class="detail-story-quote">${h(dest.deskripsi)}</p>
+
+            <div class="detail-tips-grid">
+              <div class="detail-tip-item">
+                <div class="detail-tip-title">☀️ Waktu Terbaik Berkunjung</div>
+                <p>${h(buildBestTimeTip(dest))}</p>
+              </div>
+              ${
+                nearbyCompanion
+                  ? `
+                <div class="detail-tip-item">
+                  <div class="detail-tip-title">🚶 Cocok Sekalian Mampir</div>
+                  <p>
+                    Satu wilayah di <strong>${h(nearbyCompanion.kabupaten_kota)}</strong>:
+                    <a href="detail.html?id=${nearbyCompanion.id}" class="detail-tip-link">${h(nearbyCompanion.nama)}</a>
+                    (${AppUtils.formatEstimasi(nearbyCompanion.estimasi_biaya)} • ${AppUtils.formatDurasi(nearbyCompanion.durasi_menit)}).
+                  </p>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          </section>
+
+          <!-- Fasilitas Tersedia Berikon -->
+          <section class="detail-facilities-box">
+            <div class="detail-story-head" style="margin-bottom: 12px;">
+              <h2 class="detail-section-title" style="margin: 0;">Fasilitas Tersedia</h2>
+              <span class="detail-story-tag">${facilities.length} fasilitas</span>
+            </div>
+            <div class="facility-grid-rich">
+              ${facilities
+                .map(
+                  (f) => `
+                <div class="facility-tile">
+                  <span class="facility-tile-icon" aria-hidden="true">${getFacilityIcon(f)}</span>
+                  <span class="facility-tile-label">${h(f)}</span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
 
           <h2 class="detail-section-title">Peta Lokasi</h2>
           <iframe
@@ -248,49 +367,59 @@
       </article>
 
       <aside class="detail-sidebar">
-        <div class="info-card">
-          <h2>Informasi Kunjungan</h2>
-          <div class="spec-list">
-            <div class="spec-row">
-              <span class="spec-label">Harga Tiket Masuk</span>
-              <span class="spec-val">${AppUtils.formatRupiah(dest.harga_tiket)}</span>
+        <div class="info-card info-card-luxe">
+          <div class="info-luxe-head">
+            <div class="info-luxe-top">
+              <span>Kisaran biaya</span>
             </div>
-            <div class="spec-row">
-              <span class="spec-label">Estimasi Biaya Total</span>
-              <span class="spec-val">${AppUtils.formatEstimasi(dest.estimasi_biaya)}</span>
+            <div class="info-luxe-price">
+              ${AppUtils.formatEstimasi(dest.estimasi_biaya)}
+              <span class="info-luxe-unit">/ orang</span>
             </div>
-            <div class="spec-row">
-              <span class="spec-label">Durasi Ideal</span>
-              <span class="spec-val">${AppUtils.formatDurasi(dest.durasi_menit)}</span>
-            </div>
-            <div class="spec-row">
-              <span class="spec-label">Jam Operasional</span>
-              <span class="spec-val">${h(dest.jam_buka)}</span>
-            </div>
-            <div class="spec-row">
-              <span class="spec-label">Wilayah</span>
-              <span class="spec-val">${h(dest.kabupaten_kota)}</span>
-            </div>
+            <div class="info-luxe-sub">${h(buildCostBreakdownNote(dest))}</div>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
-            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              🗺️ Buka Lokasi di Google Maps
-            </a>
-            <a href="rekomendasi.html?minat=${encodeURIComponent(dest.kategori)}" class="btn btn-outline">
-              ✨ Cari Rekomendasi Kategori ${h(dest.kategori)}
-            </a>
-            <button type="button" id="favDestBtn" class="btn btn-outline">
-              ${window.AuthStore && AuthStore.isFavorite(dest.id) ? '★ Tersimpan di Favorit' : '☆ Simpan ke Favorit'}
-            </button>
-            <button type="button" id="shareDestBtn" class="btn btn-outline">
-              🔗 Salin Link Destinasi
-            </button>
-            ${
-              isStaffUser
-                ? `<a href="admin.html?edit=${dest.id}" class="btn btn-accent">🏛️ Mode Staf: Edit Destinasi</a>`
-                : ''
-            }
+          <div class="info-luxe-body">
+            <div class="info-luxe-grid">
+              <div class="info-luxe-cell">
+                <span>Durasi</span>
+                <strong>${AppUtils.formatDurasi(dest.durasi_menit)}</strong>
+              </div>
+              <div class="info-luxe-cell">
+                <span>Jam Buka</span>
+                <strong>${h(dest.jam_buka)}</strong>
+              </div>
+              <div class="info-luxe-cell">
+                <span>Wilayah</span>
+                <strong>${h(dest.kabupaten_kota)}</strong>
+              </div>
+              <div class="info-luxe-cell">
+                <span>Kategori</span>
+                <strong>${h(dest.kategori)}</strong>
+              </div>
+            </div>
+
+            <div class="info-luxe-actions">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;">
+                Buka di Google Maps
+              </a>
+              <div class="info-luxe-pair">
+                <button type="button" id="favDestBtn" data-detail-fav="${dest.id}" class="btn btn-outline btn-sm ${isFavInitial ? 'is-saved' : ''}">
+                  ${isFavInitial ? '★ Favorit' : '☆ Favorit'}
+                </button>
+                <button type="button" id="shareDestBtn" class="btn btn-outline btn-sm">
+                  Bagikan
+                </button>
+              </div>
+              <a href="rekomendasi.html?minat=${encodeURIComponent(dest.kategori)}" class="btn btn-outline" style="width: 100%;">
+                Cari wisata ${h(dest.kategori)} lainnya
+              </a>
+              ${
+                isStaffUser
+                  ? `<a href="admin.html?edit=${dest.id}" class="btn btn-accent" style="width: 100%;">Edit Data Destinasi (Staf)</a>`
+                  : ''
+              }
+            </div>
           </div>
         </div>
 
@@ -420,7 +549,8 @@
   if (favBtn && window.AuthStore) {
     favBtn.addEventListener('click', () => {
       const saved = AuthStore.toggleFavorite(dest.id);
-      favBtn.textContent = saved ? '★ Tersimpan di Favorit' : '☆ Simpan ke Favorit';
+      favBtn.textContent = saved ? '★ Favorit' : '☆ Favorit';
+      favBtn.classList.toggle('is-saved', saved);
       if (AppUtils.refreshAccountBar) AppUtils.refreshAccountBar();
       AppUtils.showToast(saved ? '⭐ Disimpan ke Destinasi Favorit!' : 'Dihapus dari Destinasi Favorit.');
     });
@@ -443,9 +573,34 @@
     });
   }
 
-  // ---------- 4. Ulasan & Komentar Pengunjung ala Google Maps ----------
+  // ---------- 4. Ulasan & Komentar Pengunjung (Gaya 1 · Grid 2 Kolom ala Airbnb) ----------
   const ulasanSection = document.getElementById('ulasanSection');
   let activeReviewFilter = 'semua';
+  let isReviewFormOpen = false;
+  let draftRating = 5;
+  let draftTipe = 'Teman';
+  let draftNama = (window.AuthStore && AuthStore.getUser()?.nama) || '';
+  let draftKomentar = '';
+
+  const RATING_TEXT = {
+    5: 'Luar biasa! Sangat direkomendasikan',
+    4: 'Bagus & menyenangkan',
+    3: 'Cukup oke untuk dikunjungi',
+    2: 'Kurang sesuai ekspektasi',
+    1: 'Perlu banyak perbaikan'
+  };
+
+  function buildPositiveTags(d) {
+    const tags = [];
+    if (d.status_popularitas === 'alternatif') tags.push('✨ Suasana Tenang');
+    else tags.push('🏛️ Ikonik Jogja');
+    if (Number(d.estimasi_biaya || 0) <= 35000) tags.push('💰 Terjangkau');
+    if (d.kategori === 'Alam') tags.push('🌿 Udara Sejuk');
+    else if (d.kategori === 'Kuliner') tags.push('🍜 Rasa Autentik');
+    else if (d.kategori === 'Kampung Wisata') tags.push('🤝 Ramah Warga');
+    else tags.push('📸 Spot Foto');
+    return tags.slice(0, 3);
+  }
 
   function renderReviewsSection(errorMsg = '') {
     if (!window.ReviewsStore || !ulasanSection) return;
@@ -480,9 +635,11 @@
       })
       .join('');
 
+    const positiveTags = buildPositiveTags(dest);
+
     const reviewCardsHtml =
       visibleReviews.length === 0
-        ? `<div class="empty-state" style="padding: 28px 18px;">
+        ? `<div class="empty-state rev-grid-full" style="padding: 28px 18px;">
             <p style="margin-bottom: 10px;">Belum ada ulasan dengan filter ini.</p>
             <button type="button" class="btn btn-outline btn-sm" data-rfilter="semua">Tampilkan Semua Ulasan</button>
           </div>`
@@ -491,24 +648,28 @@
               const color = ReviewsStore.getAvatarColor(r.nama);
               const initials = ReviewsStore.getInitials(r.nama);
               return `
-                <article class="review-item">
-                  <div class="review-user-row">
-                    <div class="review-avatar" style="background: ${color};" aria-hidden="true">${h(initials)}</div>
-                    <div>
-                      <div class="review-author">${h(r.nama)}</div>
-                      <div class="review-submeta">
-                        <span>${h(r.badge)}</span>
-                        <span>•</span>
-                        <span>${h(r.tanggal)}</span>
+                <article class="review-item review-card-airbnb">
+                  <div>
+                    <div class="review-airbnb-head">
+                      <div class="review-user-row">
+                        <div class="review-avatar" style="background: ${color};" aria-hidden="true">${h(initials)}</div>
+                        <div>
+                          <div class="review-author">${h(r.nama)}</div>
+                          <div class="review-submeta">
+                            <span>${h(r.badge)}</span>
+                            <span>•</span>
+                            <span>${h(r.tanggal)}</span>
+                          </div>
+                        </div>
                       </div>
+                      <span class="review-visit-tag">${h(r.tipe)}</span>
                     </div>
+                    <div class="review-rating-line">
+                      <span class="rating-stars-inline" aria-label="Rating ${r.rating} dari 5">${ReviewsStore.renderStars(r.rating)}</span>
+                    </div>
+                    <p class="review-text">${h(r.komentar)}</p>
                   </div>
-                  <div class="review-rating-line">
-                    <span class="rating-stars-inline" aria-label="Rating ${r.rating} dari 5">${ReviewsStore.renderStars(r.rating)}</span>
-                    <span class="review-visit-tag">${h(r.tipe)}</span>
-                  </div>
-                  <p class="review-text">${h(r.komentar)}</p>
-                  <div class="review-actions-row">
+                  <div class="review-actions-row review-airbnb-foot">
                     <button
                       type="button"
                       class="review-helpful-btn ${r.liked ? 'liked' : ''}"
@@ -527,78 +688,150 @@
             })
             .join('');
 
+    const composerHtml = isReviewFormOpen
+      ? `
+        <div class="rev-composer-panel" id="revComposerPanel">
+          <div class="rev-composer-head">
+            <div>
+              <h3>✍️ Bagikan Pengalamanmu di ${h(dest.nama)}</h3>
+              <p>Ulasanmu langsung tampil dan membantu wisatawan lain memilih tempat terbaik.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="closeRevFormBtn">✕ Tutup</button>
+          </div>
+
+          ${errorMsg ? `<div class="review-error" style="margin-bottom: 12px;">${h(errorMsg)}</div>` : ''}
+
+          <form class="review-form" id="reviewForm" novalidate>
+            <div class="rev-composer-top-grid">
+              <div class="field">
+                <label>Beri Rating Bintang</label>
+                <div class="rev-star-btns" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
+                  ${[1, 2, 3, 4, 5]
+                    .map(
+                      (n) => `
+                    <button type="button" class="rev-star-btn ${n <= draftRating ? 'lit' : ''}" data-pick-star="${n}" aria-label="${n} bintang">★</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+                <div class="rev-rating-caption">${RATING_TEXT[draftRating]}</div>
+              </div>
+
+              <div class="field">
+                <label>Berkunjung Bersama</label>
+                <div class="rev-tipe-pills">
+                  ${['Teman', 'Keluarga', 'Pasangan', 'Solo']
+                    .map(
+                      (t) => `
+                    <button type="button" class="rev-tipe-pill ${draftTipe === t ? 'active' : ''}" data-pick-tipe="${t}">${t}</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="rev-composer-inputs">
+              <div class="field">
+                <label for="revNama">Nama Kamu</label>
+                <input type="text" id="revNama" class="input" maxlength="50" value="${h(draftNama)}" placeholder="Misal: Nasywan / Rina" required />
+              </div>
+
+              <div class="field">
+                <label for="revKomentar">Komentar &amp; Tips</label>
+                <textarea id="revKomentar" class="textarea" rows="2" maxlength="400" placeholder="Ceritakan suasana, spot foto, harga, atau tips jam datang..." required>${h(draftKomentar)}</textarea>
+              </div>
+            </div>
+
+            <div class="rev-composer-foot">
+              <button type="submit" class="btn btn-primary">💬 Kirim Ulasan Sekarang</button>
+            </div>
+          </form>
+        </div>
+      `
+      : '';
+
     ulasanSection.innerHTML = `
       <div class="reviews-top-header">
         <h2>⭐ Ulasan &amp; Komentar Pengunjung</h2>
         <span class="badge badge-alternatif">${summary.count} Ulasan • Rata-rata ${summary.avg.toFixed(1)}/5</span>
       </div>
 
-      <div class="reviews-overview">
-        <div class="rating-score-col">
+      <!-- Ringkasan Skor 3-Kolom + Tag Positif + Tombol Tulis Ulasan -->
+      <div class="rev-airbnb-summary">
+        <div class="rating-score-col rev-airbnb-score">
           <div class="rating-big-num">${summary.avg.toFixed(1)}</div>
           <div class="rating-stars">${ReviewsStore.renderStars(summary.avg)}</div>
-          <div class="rating-count-text">${summary.count} ulasan</div>
+          <div class="rating-count-text">Dari ${summary.count} ulasan</div>
         </div>
+
         <div class="rating-bars">${barsHtml}</div>
-      </div>
 
-      <div class="reviews-body-grid">
-        <div>
-          <div class="review-filters" role="group" aria-label="Filter komentar">
-            <button type="button" class="chip ${activeReviewFilter === 'semua' ? 'active' : ''}" data-rfilter="semua">Semua (${allReviews.length})</button>
-            <button type="button" class="chip ${activeReviewFilter === '5' ? 'active' : ''}" data-rfilter="5">5 ★ (${summary.dist[5]})</button>
-            <button type="button" class="chip ${activeReviewFilter === '4' ? 'active' : ''}" data-rfilter="4">4 ★ (${summary.dist[4]})</button>
-            <button type="button" class="chip ${activeReviewFilter === 'tertinggi' ? 'active' : ''}" data-rfilter="tertinggi">Rating Tertinggi</button>
+        <div class="rev-airbnb-cta-col">
+          <div class="rev-pos-tags">
+            ${positiveTags.map((t) => `<span class="rev-pos-tag">${h(t)}</span>`).join('')}
           </div>
-          <div class="review-list">${reviewCardsHtml}</div>
-        </div>
-
-        <div class="review-form-box">
-          <h3>✍️ Tulis Ulasan &amp; Pengalamanmu</h3>
-          <p class="form-sub">Bagikan kesan kunjunganmu di ${h(dest.nama)} untuk membantu wisatawan lain.</p>
-          ${errorMsg ? `<div class="review-error" style="margin-bottom: 12px;">${h(errorMsg)}</div>` : ''}
-          <form class="review-form" id="reviewForm" novalidate>
-            <div class="field">
-              <label for="revNama">Nama Kamu</label>
-              <input type="text" id="revNama" class="input" maxlength="50" value="${h((window.AuthStore && AuthStore.getUser()?.nama) || '')}" placeholder="Misal: Nasywan / Rina" required />
-            </div>
-
-            <div class="field">
-              <label for="revTipe">Berkunjung Bersama</label>
-              <select id="revTipe" class="select">
-                <option value="Teman">Teman</option>
-                <option value="Keluarga">Keluarga</option>
-                <option value="Pasangan">Pasangan</option>
-                <option value="Solo">Solo Traveling</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>Beri Rating Bintang</label>
-              <div class="star-picker" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
-                ${[5, 4, 3, 2, 1]
-                  .map(
-                    (n) => `
-                  <input type="radio" name="revRating" id="revStar${n}" value="${n}" ${n === 5 ? 'checked' : ''} />
-                  <label for="revStar${n}" title="${n} bintang">★</label>
-                `
-                  )
-                  .join('')}
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="revKomentar">Komentar</label>
-              <textarea id="revKomentar" class="textarea" maxlength="400" placeholder="Ceritakan suasana, spot foto, harga, atau tips berkunjung..." required></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;">
-              💬 Kirim Komentar
-            </button>
-          </form>
+          <button type="button" id="toggleRevFormBtn" class="btn btn-primary" style="width: 100%;">
+            ${isReviewFormOpen ? '✕ Tutup Form Ulasan' : '✍️ Tulis Pengalamanmu'}
+          </button>
         </div>
       </div>
+
+      ${composerHtml}
+
+      <div class="rev-airbnb-toolbar">
+        <div class="review-filters" style="margin-bottom: 0;" role="group" aria-label="Filter komentar">
+          <button type="button" class="chip ${activeReviewFilter === 'semua' ? 'active' : ''}" data-rfilter="semua">Semua (${allReviews.length})</button>
+          <button type="button" class="chip ${activeReviewFilter === '5' ? 'active' : ''}" data-rfilter="5">5 ★ (${summary.dist[5]})</button>
+          <button type="button" class="chip ${activeReviewFilter === '4' ? 'active' : ''}" data-rfilter="4">4 ★ (${summary.dist[4]})</button>
+          <button type="button" class="chip ${activeReviewFilter === 'tertinggi' ? 'active' : ''}" data-rfilter="tertinggi">Rating Tertinggi</button>
+        </div>
+      </div>
+
+      <div class="review-grid-2col">${reviewCardsHtml}</div>
     `;
+
+    // Toggle form tulis ulasan
+    const toggleBtn = document.getElementById('toggleRevFormBtn');
+    const closeFormBtn = document.getElementById('closeRevFormBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        isReviewFormOpen = !isReviewFormOpen;
+        renderReviewsSection();
+        if (isReviewFormOpen) {
+          const panel = document.getElementById('revComposerPanel');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+    if (closeFormBtn) {
+      closeFormBtn.addEventListener('click', () => {
+        isReviewFormOpen = false;
+        renderReviewsSection();
+      });
+    }
+
+    // Simpan draft sementara saat user mengetik
+    const revNamaEl = document.getElementById('revNama');
+    const revKomentarEl = document.getElementById('revKomentar');
+    if (revNamaEl) revNamaEl.addEventListener('input', () => (draftNama = revNamaEl.value));
+    if (revKomentarEl) revKomentarEl.addEventListener('input', () => (draftKomentar = revKomentarEl.value));
+
+    // Pilih bintang interaktif
+    ulasanSection.querySelectorAll('[data-pick-star]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftRating = Number(btn.dataset.pickStar) || 5;
+        renderReviewsSection();
+      });
+    });
+
+    // Pilih tipe kunjungan 1 klik
+    ulasanSection.querySelectorAll('[data-pick-tipe]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftTipe = btn.dataset.pickTipe;
+        renderReviewsSection();
+      });
+    });
 
     // Filter chips
     ulasanSection.querySelectorAll('[data-rfilter]').forEach((btn) => {
@@ -632,10 +865,10 @@
     if (reviewForm) {
       reviewForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const nama = document.getElementById('revNama').value.trim();
-        const tipe = document.getElementById('revTipe').value;
-        const komentar = document.getElementById('revKomentar').value.trim();
-        const ratingRadio = ulasanSection.querySelector('input[name="revRating"]:checked');
+        const nama = (document.getElementById('revNama')?.value || '').trim();
+        const komentar = (document.getElementById('revKomentar')?.value || '').trim();
+        draftNama = nama;
+        draftKomentar = komentar;
 
         if (!nama) {
           renderReviewsSection('Mohon isi namamu terlebih dahulu.');
@@ -648,10 +881,13 @@
 
         ReviewsStore.addReview(dest.id, {
           nama,
-          tipe,
-          rating: ratingRadio ? Number(ratingRadio.value) : 5,
+          tipe: draftTipe,
+          rating: draftRating,
           komentar
         });
+        draftKomentar = '';
+        draftRating = 5;
+        isReviewFormOpen = false;
         activeReviewFilter = 'semua';
         renderReviewsSection();
         AppUtils.showToast('✅ Terima kasih! Komentarmu sudah tampil.');
@@ -666,7 +902,7 @@
     relatedSection.hidden = false;
     relatedTitle.textContent =
       dest.status_popularitas === 'populer'
-        ? `✨ Alternatif Hidden Gem & Serupa untuk ${dest.kategori}`
+        ? `Tempat Tersembunyi & Serupa untuk ${dest.kategori}`
         : `Destinasi Serupa Lainnya`;
     relatedGrid.innerHTML = relatedList.map((item) => AppUtils.renderDestinationCard(item)).join('');
     AppUtils.attachImageFallback(relatedGrid, destinationsById);

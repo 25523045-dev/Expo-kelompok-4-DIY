@@ -14,7 +14,7 @@
 
   const QUICK_PROMPTS = [
     { label: '🌿 Alam sepi 35rb', text: 'Cari wisata alam yang sepi di Sleman budget 35rb untuk 2 jam' },
-    { label: '🏡 Hidden gem Jogja', text: 'Rekomendasikan destinasi hidden gem dan kampung wisata yang tenang' },
+    { label: '🏡 Tempat tersembunyi', text: 'Rekomendasikan tempat tersembunyi dan kampung wisata yang tenang' },
     { label: '🍜 Kuliner hemat', text: 'Cari tempat kuliner khas Jogja atau Sleman yang hemat' },
     { label: '🗺️ Itinerary 4 jam', text: 'Buatkan itinerary wisata 4 jam dengan budget 70rb' },
     { label: '🏛️ Alternatif Malioboro', text: 'Ada alternatif wisata selain Malioboro yang tidak terlalu ramai?' }
@@ -112,7 +112,7 @@
     }
 
     // 5. Deteksi preferensi hidden gem / sepi
-    const wantsHiddenGem = /\b(hidden gem|hiddengem|alternatif|sepi|tenang|tidak ramai|gak rame|nggak rame|anti macet|non mainstream|jarang diketahui)\b/.test(text);
+    const wantsHiddenGem = /\b(hidden gem|hiddengem|tempat tersembunyi|tersembunyi|alternatif|sepi|tenang|tidak ramai|gak rame|nggak rame|anti macet|non mainstream|jarang diketahui)\b/.test(text);
     const wantsPopular = /\b(populer|terkenal|ikonik|wajib|hits|mainstream)\b/.test(text) && !wantsHiddenGem;
 
     // 6. Deteksi destinasi spesifik yang disebut
@@ -154,7 +154,7 @@
             const scoreBadge =
               typeof item.skorPersen === 'number'
                 ? `<span class="ai-mini-score">${item.skorPersen}% cocok</span>`
-                : `<span class="ai-mini-score">${d.status_popularitas === 'alternatif' ? '✨ Hidden Gem' : '🔥 Populer'}</span>`;
+                : `<span class="ai-mini-score">${d.status_popularitas === 'alternatif' ? 'Tempat Tersembunyi' : 'Populer'}</span>`;
             const reason = item.alasan && item.alasan.length ? item.alasan.slice(0, 2).join(' • ') : d.deskripsi;
 
             return `
@@ -208,7 +208,7 @@
         .slice(0, 3);
 
       return `
-        Supaya terhindar dari keramaian di <strong>${h(target.nama)}</strong>, ini 3 <strong>Alternatif Hidden Gem</strong> yang lebih tenang dengan nuansa serupa (${h(target.kategori)}):
+        Supaya terhindar dari keramaian di <strong>${h(target.nama)}</strong>, ini 3 <strong>Tempat Tersembunyi</strong> yang lebih tenang dengan nuansa serupa (${h(target.kategori)}):
         ${renderMiniCards(alts)}
       `;
     }
@@ -216,7 +216,7 @@
     // 3. Tanya detail destinasi spesifik
     if (q.mentionedDest && !q.isItinerary) {
       const d = q.mentionedDest;
-      const statusTxt = d.status_popularitas === 'alternatif' ? '✨ Alternatif Hidden Gem (lebih tenang)' : '🔥 Destinasi Populer';
+      const statusTxt = d.status_popularitas === 'alternatif' ? 'Tempat Tersembunyi (lebih tenang)' : 'Destinasi Populer';
       return `
         Ini informasi lengkap <strong>${h(d.nama)}</strong>:
         <div class="ai-parsed-tags">
@@ -308,7 +308,7 @@
       `Waktu: ${preferensi.lama_kunjungan_jam} jam`
     ];
     if (q.wilayah) tags.push(`Wilayah: ${q.wilayah}`);
-    if (preferensi.prioritas_alternatif) tags.push('✨ Prioritas Hidden Gem');
+    if (preferensi.prioritas_alternatif) tags.push('Prioritas Tempat Tersembunyi');
 
     const recoParams = new URLSearchParams({
       minat: preferensi.minat,
@@ -327,21 +327,17 @@
   }
 
   // ---------- Render Floating Widget ----------
-  function createAiLogoSvg(gradId, size = 22) {
+  function createAiLogoSvg(gradId, size = 20) {
     return `
       <svg class="ai-logo-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="${gradId}" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fff9eb" />
-            <stop offset="52%" stop-color="#ffd98a" />
-            <stop offset="100%" stop-color="#f2a649" />
+          <linearGradient id="${gradId}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff8e8" />
+            <stop offset="100%" stop-color="#f3c57b" />
           </linearGradient>
         </defs>
-        <path class="ai-star-main" d="M12 2.2C12.45 7.85 16.15 11.55 21.8 12C16.15 12.45 12.45 16.15 12 21.8C11.55 16.15 7.85 12.45 2.2 12C7.85 11.55 11.55 7.85 12 2.2Z" fill="url(#${gradId})" />
-        <circle cx="12" cy="12" r="2.2" fill="#462611" />
-        <circle cx="12" cy="12" r="1.05" fill="#fff7e2" />
-        <path class="ai-star-mini" d="M18.6 3.1L19.25 4.95L21.1 5.6L19.25 6.25L18.6 8.1L17.95 6.25L16.1 5.6L17.95 4.95L18.6 3.1Z" fill="#fff4d2" />
-        <circle cx="5.4" cy="18.3" r="1.15" fill="#ffe19e" opacity="0.9" />
+        <path d="M5.5 4.5h13A2.5 2.5 0 0 1 21 7v8.2a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.1c-.45.33-1.05.01-1.05-.55V17.7A2.5 2.5 0 0 1 3 15.2V7a2.5 2.5 0 0 1 2.5-2.5Z" stroke="url(#${gradId})" stroke-width="1.9" stroke-linejoin="round" fill="rgba(255, 244, 218, 0.1)" />
+        <path class="ai-star-mini" d="M12 7.8c.26 1.75 1.35 2.84 3.1 3.1-1.75.26-2.84 1.35-3.1 3.1-.26-1.75-1.35-2.84-3.1-3.1 1.75-.26 2.84-1.35 3.1-3.1Z" fill="url(#${gradId})" />
       </svg>
     `;
   }
@@ -392,7 +388,7 @@
           type="text"
           id="aiInput"
           class="ai-input"
-          placeholder="Tanya wisata, budget, atau hidden gem..."
+          placeholder="Tanya wisata, budget, atau tempat sepi..."
           autocomplete="off"
           maxlength="200"
         />
