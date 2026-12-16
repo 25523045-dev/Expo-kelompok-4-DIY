@@ -54,12 +54,13 @@
   }
 
   const h = AppUtils.escapeHtml;
+  const tr = AppUtils.t;
   document.title = `${dest.nama} — JogjaJelajah`;
 
   breadcrumb.innerHTML = `
-    <a href="index.html">Beranda</a>
+    <a href="index.html">${tr('Beranda', 'Home')}</a>
     <span>/</span>
-    <span>${h(dest.kategori)}</span>
+    <span>${h(AppUtils.tCategory(dest.kategori))}</span>
     <span>/</span>
     <strong>${h(dest.nama)}</strong>
   `;
@@ -147,17 +148,17 @@
     <div class="gmaps-gallery ${layoutClass}" aria-label="Galeri foto ${h(dest.nama)}">
       <div class="card-badges-top">
         ${AppUtils.renderStatusBadge(dest.status_popularitas)}
-        <span class="badge badge-kategori">${h(dest.kategori)}</span>
+        <span class="badge badge-kategori">${h(AppUtils.tCategory(dest.kategori))}</span>
       </div>
 
-      <button type="button" class="gallery-main-btn" data-open-gallery="0" aria-label="Perbesar foto utama ${h(dest.nama)}">
+      <button type="button" class="gallery-main-btn" data-open-gallery="0" aria-label="${tr('Perbesar foto utama', 'Expand main photo')} ${h(dest.nama)}">
         <img src="${galleryItems[0].src}" data-dest-id="${galleryItems[0].destId}" alt="${h(dest.nama)}" />
       </button>
 
       ${sideGridHtml}
 
       <button type="button" class="gallery-count-pill" data-open-gallery="0">
-        📷 ${totalPhotos > 1 ? `${totalPhotos} Foto` : 'Perbesar Foto'}
+        📷 ${totalPhotos > 1 ? `${totalPhotos} ${tr('Foto', 'Photos')}` : tr('Perbesar Foto', 'Expand Photo')}
       </button>
     </div>
   `;
@@ -186,32 +187,61 @@
   function buildCostBreakdownNote(d) {
     const tiket = Number(d.harga_tiket || 0);
     const est = Number(d.estimasi_biaya || 0);
-    if (tiket === 0 && est === 0) return 'Gratis masuk';
-    if (tiket === 0) return `Gratis masuk · parkir & jajan sekitar ${AppUtils.formatEstimasi(est)}`;
-    if (est > tiket) {
-      return `Tiket ${AppUtils.formatRupiah(tiket)} · sisanya buat parkir & jajan`;
+    if (tiket === 0 && est === 0) return tr('Gratis masuk', 'Free entry');
+    if (tiket === 0) {
+      return tr(
+        `Gratis masuk · parkir & jajan sekitar ${AppUtils.formatEstimasi(est)}`,
+        `Free entry · parking & snacks around ${AppUtils.formatEstimasi(est)}`
+      );
     }
-    return `Sudah termasuk tiket ${AppUtils.formatRupiah(tiket)}`;
+    if (est > tiket) {
+      return tr(
+        `Tiket ${AppUtils.formatRupiah(tiket)} · sisanya buat parkir & jajan`,
+        `Ticket ${AppUtils.formatRupiah(tiket)} · rest for parking & snacks`
+      );
+    }
+    return tr(
+      `Sudah termasuk tiket ${AppUtils.formatRupiah(tiket)}`,
+      `Includes entry ticket (${AppUtils.formatRupiah(tiket)})`
+    );
   }
 
   function buildBestTimeTip(d) {
     const jam = String(d.jam_buka || '');
     const isAlt = d.status_popularitas === 'alternatif';
     if (/^0[56]:/.test(jam)) {
-      return 'Datang pagi sekitar pukul 06:00–08:30 saat udara paling sejuk, cahaya bagus untuk foto, dan belum ramai.';
+      return tr(
+        'Datang pagi sekitar pukul 06:00–08:30 saat udara paling sejuk, cahaya bagus untuk foto, dan belum ramai.',
+        'Arrive early around 06:00–08:30 AM for cool air, soft morning light for photos, and fewer crowds.'
+      );
     }
     if (d.kategori === 'Kuliner') {
-      return 'Datang lebih awal di jam sarapan atau sebelum jam makan siang agar tidak antre panjang di akhir pekan.';
+      return tr(
+        'Datang lebih awal di jam sarapan atau sebelum jam makan siang agar tidak antre panjang di akhir pekan.',
+        'Come early for breakfast or before peak lunch hours to avoid long weekend queues.'
+      );
     }
     if (d.kategori === 'Alam') {
       return isAlt
-        ? 'Suasananya cenderung tenang — pagi hari atau sore menjelang senja adalah waktu paling nyaman untuk bersantai.'
-        : 'Datang pagi atau sore menjelang sunset agar cuaca lebih teduh dan pemandangan lebih maksimal.';
+        ? tr(
+            'Suasananya cenderung tenang — pagi hari atau sore menjelang senja adalah waktu paling nyaman untuk bersantai.',
+            'Generally peaceful — morning or late afternoon before sunset is the most comfortable time to unwind.'
+          )
+        : tr(
+            'Datang pagi atau sore menjelang sunset agar cuaca lebih teduh dan pemandangan lebih maksimal.',
+            'Visit in the morning or late afternoon near sunset for cooler weather and the best views.'
+          );
     }
     if (!isAlt) {
-      return `Datang lebih awal di jam buka (${jam}) pada hari kerja atau pagi akhir pekan agar lebih leluasa menikmati lokasi.`;
+      return tr(
+        `Datang lebih awal di jam buka (${jam}) pada hari kerja atau pagi akhir pekan agar lebih leluasa menikmati lokasi.`,
+        `Visit near opening time (${AppUtils.tHours(jam)}) on weekdays or early weekends for a more relaxed experience.`
+      );
     }
-    return `Termasuk alternatif yang lebih tenang — nyaman dikunjungi kapan saja di jam operasional (${jam}).`;
+    return tr(
+      `Termasuk alternatif yang lebih tenang — nyaman dikunjungi kapan saja di jam operasional (${jam}).`,
+      `A calmer off-the-beaten-path spot — comfortable to visit anytime during opening hours (${AppUtils.tHours(jam)}).`
+    );
   }
 
   const mapsQuery = encodeURIComponent(`${dest.nama}, ${dest.alamat}`);
@@ -239,24 +269,27 @@
     dest.status_popularitas === 'populer' && altSuggestion
       ? `
         <div class="alt-callout">
-          <h3>✨ Ingin suasana yang lebih tenang?</h3>
+          <h3>✨ ${tr('Ingin suasana yang lebih tenang?', 'Looking for a quieter vibe?')}</h3>
           <p>
-            <strong>${h(dest.nama)}</strong> termasuk destinasi populer yang sering ramai saat akhir pekan.
-            Coba tempat tersembunyi serupa: <strong>${h(altSuggestion.nama)}</strong>
-            (${AppUtils.formatEstimasi(altSuggestion.estimasi_biaya)}, ${AppUtils.formatDurasi(altSuggestion.durasi_menit)}).
+            ${tr(
+              `<strong>${h(dest.nama)}</strong> termasuk destinasi populer yang sering ramai saat akhir pekan. Coba tempat tersembunyi serupa: <strong>${h(altSuggestion.nama)}</strong> (${AppUtils.formatEstimasi(altSuggestion.estimasi_biaya)}, ${AppUtils.formatDurasi(altSuggestion.durasi_menit)}).`,
+              `<strong>${h(dest.nama)}</strong> is a popular spot that gets busy on weekends. Try a quieter hidden spot nearby: <strong>${h(altSuggestion.nama)}</strong> (${AppUtils.formatEstimasi(altSuggestion.estimasi_biaya)}, ${AppUtils.formatDurasi(altSuggestion.durasi_menit)}).`
+            )}
           </p>
-          <a href="detail.html?id=${altSuggestion.id}" class="btn btn-primary btn-sm">Lihat Alternatif Ini →</a>
+          <a href="detail.html?id=${altSuggestion.id}" class="btn btn-primary btn-sm">${tr('Lihat Alternatif Ini →', 'Explore This Alternative →')}</a>
         </div>
       `
       : `
         <div class="alt-callout">
-          <h3>🌿 Pilihan Wisata Merata</h3>
+          <h3>🌿 ${tr('Pilihan Wisata Merata', 'Balanced Tourism Pick')}</h3>
           <p>
-            Dengan mengunjungi destinasi alternatif atau kampung wisata, kamu ikut mendukung ekonomi warga lokal dan
-            mengurangi penumpukan wisatawan di pusat kota.
+            ${tr(
+              'Dengan mengunjungi destinasi alternatif atau kampung wisata, kamu ikut mendukung ekonomi warga lokal dan mengurangi penumpukan wisatawan di pusat kota.',
+              'By visiting hidden spots and local villages, you directly support local communities and help reduce overcrowding in the city center.'
+            )}
           </p>
           <a href="rekomendasi.html?minat=${encodeURIComponent(dest.kategori)}" class="btn btn-primary btn-sm">
-            Hitung Skor Kecocokan →
+            ${tr('Hitung Skor Kecocokan →', 'Calculate Match Score →')}
           </a>
         </div>
       `;
@@ -272,15 +305,15 @@
 
         <div class="detail-main-body">
           <div class="detail-top-meta">
-            <span class="card-location">📍 Kecamatan ${h(dest.kecamatan)}, ${h(dest.kabupaten_kota)}</span>
-            <span class="detail-open-pill">● Buka ${h(dest.jam_buka)}</span>
+            <span class="card-location">📍 ${tr('Kecamatan', 'District')} ${h(dest.kecamatan)}, ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
+            <span class="detail-open-pill">● ${tr('Buka', 'Open')} ${h(AppUtils.tHours(dest.jam_buka))}</span>
           </div>
           <h1>${h(dest.nama)}</h1>
           <div class="detail-rating-row">
             <strong id="heroRatingAvg">${initialSummary.avg.toFixed(1)}</strong>
             <span class="rating-stars-inline" id="heroRatingStars">${window.ReviewsStore ? ReviewsStore.renderStars(initialSummary.avg) : '★★★★★'}</span>
             <a href="#ulasanSection" id="heroRatingCount" class="detail-rating-link">
-              (${initialSummary.count} ulasan pengunjung)
+              (${initialSummary.count} ${tr('ulasan pengunjung', 'visitor reviews')})
             </a>
           </div>
           <p class="detail-address">${h(dest.alamat)}</p>
@@ -288,43 +321,43 @@
           <!-- 4 Highlight Pilar Cepat -->
           <div class="detail-quick-strip">
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">💰 Estimasi Biaya</span>
+              <span class="quick-stat-lbl">💰 ${tr('Estimasi Biaya', 'Estimated Cost')}</span>
               <strong class="quick-stat-val">${AppUtils.formatEstimasi(dest.estimasi_biaya)}</strong>
             </div>
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">⏱️ Durasi Ideal</span>
+              <span class="quick-stat-lbl">⏱️ ${tr('Durasi Ideal', 'Ideal Duration')}</span>
               <strong class="quick-stat-val">${AppUtils.formatDurasi(dest.durasi_menit)}</strong>
             </div>
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">🕒 Jam Buka</span>
-              <strong class="quick-stat-val">${h(dest.jam_buka)}</strong>
+              <span class="quick-stat-lbl">🕒 ${tr('Jam Buka', 'Opening Hours')}</span>
+              <strong class="quick-stat-val">${h(AppUtils.tHours(dest.jam_buka))}</strong>
             </div>
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">🏷️ Status</span>
-              <strong class="quick-stat-val">${isAltDest ? 'Tempat Tersembunyi' : 'Populer'}</strong>
+              <span class="quick-stat-lbl">🏷️ ${tr('Status', 'Type')}</span>
+              <strong class="quick-stat-val">${AppUtils.tStatus(dest.status_popularitas)}</strong>
             </div>
           </div>
 
           <!-- Tentang Destinasi + Tips Lokal -->
           <section class="detail-story-box">
             <div class="detail-story-head">
-              <h2 class="detail-section-title" style="margin: 0;">Tentang Destinasi</h2>
-              <span class="detail-story-tag">${h(dest.kategori)} • ${h(dest.kabupaten_kota)}</span>
+              <h2 class="detail-section-title" style="margin: 0;">${tr('Tentang Destinasi', 'About This Place')}</h2>
+              <span class="detail-story-tag">${h(AppUtils.tCategory(dest.kategori))} • ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
             </div>
-            <p class="detail-story-quote">${h(dest.deskripsi)}</p>
+            <p class="detail-story-quote">${h(AppUtils.tDesc(dest))}</p>
 
             <div class="detail-tips-grid">
               <div class="detail-tip-item">
-                <div class="detail-tip-title">☀️ Waktu Terbaik Berkunjung</div>
+                <div class="detail-tip-title">☀️ ${tr('Waktu Terbaik Berkunjung', 'Best Time to Visit')}</div>
                 <p>${h(buildBestTimeTip(dest))}</p>
               </div>
               ${
                 nearbyCompanion
                   ? `
                 <div class="detail-tip-item">
-                  <div class="detail-tip-title">🚶 Cocok Sekalian Mampir</div>
+                  <div class="detail-tip-title">🚶 ${tr('Cocok Sekalian Mampir', 'Great Nearby Stop')}</div>
                   <p>
-                    Satu wilayah di <strong>${h(nearbyCompanion.kabupaten_kota)}</strong>:
+                    ${tr('Satu wilayah di', 'In the same area:')} <strong>${h(AppUtils.tRegion(nearbyCompanion.kabupaten_kota))}</strong>:
                     <a href="detail.html?id=${nearbyCompanion.id}" class="detail-tip-link">${h(nearbyCompanion.nama)}</a>
                     (${AppUtils.formatEstimasi(nearbyCompanion.estimasi_biaya)} • ${AppUtils.formatDurasi(nearbyCompanion.durasi_menit)}).
                   </p>
@@ -338,8 +371,8 @@
           <!-- Fasilitas Tersedia Berikon -->
           <section class="detail-facilities-box">
             <div class="detail-story-head" style="margin-bottom: 12px;">
-              <h2 class="detail-section-title" style="margin: 0;">Fasilitas Tersedia</h2>
-              <span class="detail-story-tag">${facilities.length} fasilitas</span>
+              <h2 class="detail-section-title" style="margin: 0;">${tr('Fasilitas Tersedia', 'Available Facilities')}</h2>
+              <span class="detail-story-tag">${facilities.length} ${tr('fasilitas', 'amenities')}</span>
             </div>
             <div class="facility-grid-rich">
               ${facilities
@@ -347,7 +380,7 @@
                   (f) => `
                 <div class="facility-tile">
                   <span class="facility-tile-icon" aria-hidden="true">${getFacilityIcon(f)}</span>
-                  <span class="facility-tile-label">${h(f)}</span>
+                  <span class="facility-tile-label">${h(AppUtils.tFacility(f))}</span>
                 </div>
               `
                 )
@@ -355,10 +388,10 @@
             </div>
           </section>
 
-          <h2 class="detail-section-title">Peta Lokasi</h2>
+          <h2 class="detail-section-title">${tr('Peta Lokasi', 'Location Map')}</h2>
           <iframe
             class="map-embed"
-            title="Peta lokasi ${h(dest.nama)}"
+            title="${tr('Peta lokasi', 'Location map')} ${h(dest.nama)}"
             src="https://maps.google.com/maps?q=${mapsQuery}&z=14&output=embed"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
@@ -370,11 +403,11 @@
         <div class="info-card info-card-luxe">
           <div class="info-luxe-head">
             <div class="info-luxe-top">
-              <span>Kisaran biaya</span>
+              <span>${tr('Kisaran biaya', 'Estimated cost')}</span>
             </div>
             <div class="info-luxe-price">
               ${AppUtils.formatEstimasi(dest.estimasi_biaya)}
-              <span class="info-luxe-unit">/ orang</span>
+              <span class="info-luxe-unit">${tr('/ orang', '/ person')}</span>
             </div>
             <div class="info-luxe-sub">${h(buildCostBreakdownNote(dest))}</div>
           </div>
@@ -382,41 +415,41 @@
           <div class="info-luxe-body">
             <div class="info-luxe-grid">
               <div class="info-luxe-cell">
-                <span>Durasi</span>
+                <span>${tr('Durasi', 'Duration')}</span>
                 <strong>${AppUtils.formatDurasi(dest.durasi_menit)}</strong>
               </div>
               <div class="info-luxe-cell">
-                <span>Jam Buka</span>
-                <strong>${h(dest.jam_buka)}</strong>
+                <span>${tr('Jam Buka', 'Hours')}</span>
+                <strong>${h(AppUtils.tHours(dest.jam_buka))}</strong>
               </div>
               <div class="info-luxe-cell">
-                <span>Wilayah</span>
-                <strong>${h(dest.kabupaten_kota)}</strong>
+                <span>${tr('Wilayah', 'Region')}</span>
+                <strong>${h(AppUtils.tRegion(dest.kabupaten_kota))}</strong>
               </div>
               <div class="info-luxe-cell">
-                <span>Kategori</span>
-                <strong>${h(dest.kategori)}</strong>
+                <span>${tr('Kategori', 'Category')}</span>
+                <strong>${h(AppUtils.tCategory(dest.kategori))}</strong>
               </div>
             </div>
 
             <div class="info-luxe-actions">
               <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;">
-                Buka di Google Maps
+                ${tr('Buka di Google Maps', 'Open in Google Maps')}
               </a>
               <div class="info-luxe-pair">
                 <button type="button" id="favDestBtn" data-detail-fav="${dest.id}" class="btn btn-outline btn-sm ${isFavInitial ? 'is-saved' : ''}">
-                  ${isFavInitial ? '★ Favorit' : '☆ Favorit'}
+                  ${isFavInitial ? tr('★ Favorit', '★ Saved') : tr('☆ Favorit', '☆ Save')}
                 </button>
                 <button type="button" id="shareDestBtn" class="btn btn-outline btn-sm">
-                  Bagikan
+                  ${tr('Bagikan', 'Share')}
                 </button>
               </div>
               <a href="rekomendasi.html?minat=${encodeURIComponent(dest.kategori)}" class="btn btn-outline" style="width: 100%;">
-                Cari wisata ${h(dest.kategori)} lainnya
+                ${tr(`Cari wisata ${h(dest.kategori)} lainnya`, `Find more ${h(AppUtils.tCategory(dest.kategori))} places`)}
               </a>
               ${
                 isStaffUser
-                  ? `<a href="admin.html?edit=${dest.id}" class="btn btn-accent" style="width: 100%;">Edit Data Destinasi (Staf)</a>`
+                  ? `<a href="admin.html?edit=${dest.id}" class="btn btn-accent" style="width: 100%;">${tr('Edit Data Destinasi (Staf)', 'Edit Destination (Staff)')}</a>`
                   : ''
               }
             </div>
@@ -583,22 +616,22 @@
   let draftKomentar = '';
 
   const RATING_TEXT = {
-    5: 'Luar biasa! Sangat direkomendasikan',
-    4: 'Bagus & menyenangkan',
-    3: 'Cukup oke untuk dikunjungi',
-    2: 'Kurang sesuai ekspektasi',
-    1: 'Perlu banyak perbaikan'
+    5: tr('Luar biasa! Sangat direkomendasikan', 'Amazing! Highly recommended'),
+    4: tr('Bagus & menyenangkan', 'Great & enjoyable'),
+    3: tr('Cukup oke untuk dikunjungi', 'Decent place to visit'),
+    2: tr('Kurang sesuai ekspektasi', 'Below expectations'),
+    1: tr('Perlu banyak perbaikan', 'Needs improvement')
   };
 
   function buildPositiveTags(d) {
     const tags = [];
-    if (d.status_popularitas === 'alternatif') tags.push('✨ Suasana Tenang');
-    else tags.push('🏛️ Ikonik Jogja');
-    if (Number(d.estimasi_biaya || 0) <= 35000) tags.push('💰 Terjangkau');
-    if (d.kategori === 'Alam') tags.push('🌿 Udara Sejuk');
-    else if (d.kategori === 'Kuliner') tags.push('🍜 Rasa Autentik');
-    else if (d.kategori === 'Kampung Wisata') tags.push('🤝 Ramah Warga');
-    else tags.push('📸 Spot Foto');
+    if (d.status_popularitas === 'alternatif') tags.push(tr('✨ Suasana Tenang', '✨ Quiet Vibe'));
+    else tags.push(tr('🏛️ Ikonik Jogja', '🏛️ Jogja Icon'));
+    if (Number(d.estimasi_biaya || 0) <= 35000) tags.push(tr('💰 Terjangkau', '💰 Budget-Friendly'));
+    if (d.kategori === 'Alam') tags.push(tr('🌿 Udara Sejuk', '🌿 Fresh Air'));
+    else if (d.kategori === 'Kuliner') tags.push(tr('🍜 Rasa Autentik', '🍜 Authentic Taste'));
+    else if (d.kategori === 'Kampung Wisata') tags.push(tr('🤝 Ramah Warga', '🤝 Welcoming Locals'));
+    else tags.push(tr('📸 Spot Foto', '📸 Photo Spots'));
     return tags.slice(0, 3);
   }
 
@@ -614,7 +647,7 @@
     const heroCount = document.getElementById('heroRatingCount');
     if (heroAvg) heroAvg.textContent = summary.avg.toFixed(1);
     if (heroStars) heroStars.textContent = ReviewsStore.renderStars(summary.avg);
-    if (heroCount) heroCount.textContent = `(${summary.count} ulasan pengunjung)`;
+    if (heroCount) heroCount.textContent = `(${summary.count} ${tr('ulasan pengunjung', 'visitor reviews')})`;
 
     let visibleReviews = allReviews.slice();
     if (activeReviewFilter === '5') visibleReviews = visibleReviews.filter((r) => r.rating === 5);
@@ -675,11 +708,11 @@
                       class="review-helpful-btn ${r.liked ? 'liked' : ''}"
                       data-helpful-id="${h(r.id)}"
                     >
-                      👍 Membantu (${r.helpfulCount})
+                      👍 ${tr('Membantu', 'Helpful')} (${r.helpfulCount})
                     </button>
                     ${
                       isStaffUser
-                        ? `<button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="Hapus ulasan ini (Khusus Staf Dinas)">🗑️ Hapus (Staf)</button>`
+                        ? `<button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="${tr('Hapus ulasan ini (Khusus Staf Dinas)', 'Delete review (Staff only)')}">🗑️ ${tr('Hapus (Staf)', 'Delete (Staff)')}</button>`
                         : ''
                     }
                   </div>
@@ -693,10 +726,10 @@
         <div class="rev-composer-panel" id="revComposerPanel">
           <div class="rev-composer-head">
             <div>
-              <h3>✍️ Bagikan Pengalamanmu di ${h(dest.nama)}</h3>
-              <p>Ulasanmu langsung tampil dan membantu wisatawan lain memilih tempat terbaik.</p>
+              <h3>✍️ ${tr('Bagikan Pengalamanmu di', 'Share Your Experience at')} ${h(dest.nama)}</h3>
+              <p>${tr('Ulasanmu langsung tampil dan membantu wisatawan lain memilih tempat terbaik.', 'Your review appears immediately and helps other travelers decide.')}</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" id="closeRevFormBtn">✕ Tutup</button>
+            <button type="button" class="btn btn-outline btn-sm" id="closeRevFormBtn">✕ ${tr('Tutup', 'Close')}</button>
           </div>
 
           ${errorMsg ? `<div class="review-error" style="margin-bottom: 12px;">${h(errorMsg)}</div>` : ''}
@@ -704,12 +737,12 @@
           <form class="review-form" id="reviewForm" novalidate>
             <div class="rev-composer-top-grid">
               <div class="field">
-                <label>Beri Rating Bintang</label>
+                <label>${tr('Beri Rating Bintang', 'Star Rating')}</label>
                 <div class="rev-star-btns" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
                   ${[1, 2, 3, 4, 5]
                     .map(
                       (n) => `
-                    <button type="button" class="rev-star-btn ${n <= draftRating ? 'lit' : ''}" data-pick-star="${n}" aria-label="${n} bintang">★</button>
+                    <button type="button" class="rev-star-btn ${n <= draftRating ? 'lit' : ''}" data-pick-star="${n}" aria-label="${n} star">★</button>
                   `
                     )
                     .join('')}
@@ -718,12 +751,17 @@
               </div>
 
               <div class="field">
-                <label>Berkunjung Bersama</label>
+                <label>${tr('Berkunjung Bersama', 'Visited With')}</label>
                 <div class="rev-tipe-pills">
-                  ${['Teman', 'Keluarga', 'Pasangan', 'Solo']
+                  ${[
+                    ['Teman', tr('Teman', 'Friends')],
+                    ['Keluarga', tr('Keluarga', 'Family')],
+                    ['Pasangan', tr('Pasangan', 'Couple')],
+                    ['Solo', 'Solo']
+                  ]
                     .map(
-                      (t) => `
-                    <button type="button" class="rev-tipe-pill ${draftTipe === t ? 'active' : ''}" data-pick-tipe="${t}">${t}</button>
+                      ([val, lbl]) => `
+                    <button type="button" class="rev-tipe-pill ${draftTipe === val ? 'active' : ''}" data-pick-tipe="${val}">${lbl}</button>
                   `
                     )
                     .join('')}
@@ -733,18 +771,18 @@
 
             <div class="rev-composer-inputs">
               <div class="field">
-                <label for="revNama">Nama Kamu</label>
-                <input type="text" id="revNama" class="input" maxlength="50" value="${h(draftNama)}" placeholder="Misal: Nasywan / Rina" required />
+                <label for="revNama">${tr('Nama Kamu', 'Your Name')}</label>
+                <input type="text" id="revNama" class="input" maxlength="50" value="${h(draftNama)}" placeholder="${tr('Misal: Nasywan / Rina', 'e.g. Alex / Maya')}" required />
               </div>
 
               <div class="field">
-                <label for="revKomentar">Komentar &amp; Tips</label>
-                <textarea id="revKomentar" class="textarea" rows="2" maxlength="400" placeholder="Ceritakan suasana, spot foto, harga, atau tips jam datang..." required>${h(draftKomentar)}</textarea>
+                <label for="revKomentar">${tr('Komentar & Tips', 'Comment & Tips')}</label>
+                <textarea id="revKomentar" class="textarea" rows="2" maxlength="400" placeholder="${tr('Ceritakan suasana, spot foto, harga, atau tips jam datang...', 'Share the vibe, photo spots, prices, or best time to go...')}" required>${h(draftKomentar)}</textarea>
               </div>
             </div>
 
             <div class="rev-composer-foot">
-              <button type="submit" class="btn btn-primary">💬 Kirim Ulasan Sekarang</button>
+              <button type="submit" class="btn btn-primary">💬 ${tr('Kirim Ulasan Sekarang', 'Post Review')}</button>
             </div>
           </form>
         </div>
@@ -753,8 +791,8 @@
 
     ulasanSection.innerHTML = `
       <div class="reviews-top-header">
-        <h2>⭐ Ulasan &amp; Komentar Pengunjung</h2>
-        <span class="badge badge-alternatif">${summary.count} Ulasan • Rata-rata ${summary.avg.toFixed(1)}/5</span>
+        <h2>⭐ ${tr('Ulasan & Komentar Pengunjung', 'Visitor Reviews & Ratings')}</h2>
+        <span class="badge badge-alternatif">${summary.count} ${tr('Ulasan', 'Reviews')} • ${tr('Rata-rata', 'Avg')} ${summary.avg.toFixed(1)}/5</span>
       </div>
 
       <!-- Ringkasan Skor 3-Kolom + Tag Positif + Tombol Tulis Ulasan -->
@@ -762,7 +800,7 @@
         <div class="rating-score-col rev-airbnb-score">
           <div class="rating-big-num">${summary.avg.toFixed(1)}</div>
           <div class="rating-stars">${ReviewsStore.renderStars(summary.avg)}</div>
-          <div class="rating-count-text">Dari ${summary.count} ulasan</div>
+          <div class="rating-count-text">${tr('Dari', 'From')} ${summary.count} ${tr('ulasan', 'reviews')}</div>
         </div>
 
         <div class="rating-bars">${barsHtml}</div>
@@ -772,7 +810,7 @@
             ${positiveTags.map((t) => `<span class="rev-pos-tag">${h(t)}</span>`).join('')}
           </div>
           <button type="button" id="toggleRevFormBtn" class="btn btn-primary" style="width: 100%;">
-            ${isReviewFormOpen ? '✕ Tutup Form Ulasan' : '✍️ Tulis Pengalamanmu'}
+            ${isReviewFormOpen ? tr('✕ Tutup Form Ulasan', '✕ Close Review Form') : tr('✍️ Tulis Pengalamanmu', '✍️ Write a Review')}
           </button>
         </div>
       </div>
@@ -781,10 +819,10 @@
 
       <div class="rev-airbnb-toolbar">
         <div class="review-filters" style="margin-bottom: 0;" role="group" aria-label="Filter komentar">
-          <button type="button" class="chip ${activeReviewFilter === 'semua' ? 'active' : ''}" data-rfilter="semua">Semua (${allReviews.length})</button>
+          <button type="button" class="chip ${activeReviewFilter === 'semua' ? 'active' : ''}" data-rfilter="semua">${tr('Semua', 'All')} (${allReviews.length})</button>
           <button type="button" class="chip ${activeReviewFilter === '5' ? 'active' : ''}" data-rfilter="5">5 ★ (${summary.dist[5]})</button>
           <button type="button" class="chip ${activeReviewFilter === '4' ? 'active' : ''}" data-rfilter="4">4 ★ (${summary.dist[4]})</button>
-          <button type="button" class="chip ${activeReviewFilter === 'tertinggi' ? 'active' : ''}" data-rfilter="tertinggi">Rating Tertinggi</button>
+          <button type="button" class="chip ${activeReviewFilter === 'tertinggi' ? 'active' : ''}" data-rfilter="tertinggi">${tr('Rating Tertinggi', 'Highest Rated')}</button>
         </div>
       </div>
 
@@ -902,9 +940,17 @@
     relatedSection.hidden = false;
     relatedTitle.textContent =
       dest.status_popularitas === 'populer'
-        ? `Tempat Tersembunyi & Serupa untuk ${dest.kategori}`
-        : `Destinasi Serupa Lainnya`;
+        ? tr(
+            `Tempat Tersembunyi & Serupa untuk ${dest.kategori}`,
+            `Hidden Spots & Similar ${AppUtils.tCategory(dest.kategori)} Places`
+          )
+        : tr('Destinasi Serupa Lainnya', 'More Similar Destinations');
     relatedGrid.innerHTML = relatedList.map((item) => AppUtils.renderDestinationCard(item)).join('');
     AppUtils.attachImageFallback(relatedGrid, destinationsById);
   }
+
+  // Muat ulang detail bersih saat bahasa diganti (ID <-> EN)
+  window.addEventListener('jj:langchange', () => {
+    window.location.reload();
+  });
 })();

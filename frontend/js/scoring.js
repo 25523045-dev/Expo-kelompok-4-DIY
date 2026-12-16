@@ -18,15 +18,17 @@ window.RecommendationEngine = (() => {
     const durasi = Number(destinasi.durasi_menit);
 
     const alasan = [];
+    const isEn = window.AppUtils && typeof AppUtils.isEn === 'function' && AppUtils.isEn();
+    const catLabel = isEn && AppUtils.tCategory ? AppUtils.tCategory(destinasi.kategori) : destinasi.kategori;
 
     // 1. Skor Minat / Kategori (maks. 45)
     let skorMinat = 0;
     if (minat === destinasi.kategori) {
       skorMinat = 45;
-      alasan.push(`Sesuai minat ${destinasi.kategori}`);
+      alasan.push(isEn ? `Matches ${catLabel} interest` : `Sesuai minat ${destinasi.kategori}`);
     } else if (minat === 'Semua') {
       skorMinat = 35;
-      alasan.push(`Pilihan lintas kategori (${destinasi.kategori})`);
+      alasan.push(isEn ? `Cross-category pick (${catLabel})` : `Pilihan lintas kategori (${destinasi.kategori})`);
     }
 
     // 2. Skor Anggaran (maks. 30)
@@ -34,18 +36,18 @@ window.RecommendationEngine = (() => {
     if (budget === 0) {
       if (biaya === 0) {
         skorAnggaran = 30;
-        alasan.push('Gratis, sesuai anggaran Rp0');
+        alasan.push(isEn ? 'Free entry, fits Rp0 budget' : 'Gratis, sesuai anggaran Rp0');
       } else if (biaya <= 10000) {
         skorAnggaran = 10;
-        alasan.push(`Opsi hemat (${AppUtils.formatEstimasi(biaya)})`);
+        alasan.push(isEn ? `Low-cost option (${AppUtils.formatEstimasi(biaya)})` : `Opsi hemat (${AppUtils.formatEstimasi(biaya)})`);
       }
     } else {
       if (biaya <= budget) {
         skorAnggaran = 30;
-        alasan.push(`Masuk anggaran (estimasi ${AppUtils.formatEstimasi(biaya)})`);
+        alasan.push(isEn ? `Within budget (est. ${AppUtils.formatEstimasi(biaya)})` : `Masuk anggaran (estimasi ${AppUtils.formatEstimasi(biaya)})`);
       } else if (biaya <= budget * 1.2) {
         skorAnggaran = 15;
-        alasan.push(`Sedikit di atas anggaran (${AppUtils.formatEstimasi(biaya)})`);
+        alasan.push(isEn ? `Slightly above budget (${AppUtils.formatEstimasi(biaya)})` : `Sedikit di atas anggaran (${AppUtils.formatEstimasi(biaya)})`);
       }
     }
 
@@ -53,13 +55,13 @@ window.RecommendationEngine = (() => {
     let skorDurasi = 0;
     if (durasi <= waktuMenit && durasi >= 0.5 * waktuMenit) {
       skorDurasi = 25;
-      alasan.push(`Pas untuk waktu ${lama_kunjungan_jam} jam (${durasi} menit)`);
+      alasan.push(isEn ? `Great fit for ${lama_kunjungan_jam} hr visit (${durasi} min)` : `Pas untuk waktu ${lama_kunjungan_jam} jam (${durasi} menit)`);
     } else if (durasi < 0.5 * waktuMenit) {
       skorDurasi = 15;
-      alasan.push(`Kunjungan singkat (${durasi} menit)`);
+      alasan.push(isEn ? `Quick visit (${durasi} min)` : `Kunjungan singkat (${durasi} menit)`);
     } else if (durasi > waktuMenit && durasi <= waktuMenit + 30) {
       skorDurasi = 10;
-      alasan.push(`Durasi sedikit melebihi waktu (${durasi} menit)`);
+      alasan.push(isEn ? `Slightly longer visit (${durasi} min)` : `Durasi sedikit melebihi waktu (${durasi} menit)`);
     }
 
     // 4. Fitur Pembeda: Bonus Pemerataan Destinasi Alternatif (+5)
@@ -67,7 +69,11 @@ window.RecommendationEngine = (() => {
     const bonusAlternatif = prioritas_alternatif && isAlternatif ? 5 : 0;
 
     if (isAlternatif) {
-      alasan.push('Tempat tersembunyi yang lebih tenang dan belum terlalu ramai');
+      alasan.push(
+        isEn
+          ? 'Quieter hidden spot away from crowds'
+          : 'Tempat tersembunyi yang lebih tenang dan belum terlalu ramai'
+      );
     }
 
     const skorDasar = skorMinat + skorAnggaran + skorDurasi;

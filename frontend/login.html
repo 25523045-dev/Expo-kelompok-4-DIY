@@ -307,27 +307,36 @@
         if (googleLoginBtnEl) googleLoginBtnEl.hidden = activeRole === 'staf';
 
         if (isRegisterMode) {
-          authTitle.textContent = 'Buat Akun Wisatawan';
-          authSubtitle.textContent = 'Daftar gratis dalam 10 detik untuk menyimpan destinasi favorit & komentar.';
-          switchModeWrap.innerHTML = 'Sudah punya akun? <button type="button" id="switchModeBtn" class="auth-link-btn">Masuk Sekarang</button>';
+          authTitle.textContent = AppUtils.t('Buat Akun Wisatawan', 'Create Traveler Account');
+          authSubtitle.textContent = AppUtils.t('Daftar gratis dalam 10 detik untuk menyimpan destinasi favorit & komentar.', 'Sign up free in 10 seconds to save favorites & write reviews.');
+          switchModeWrap.innerHTML = AppUtils.t(
+            'Sudah punya akun? <button type="button" id="switchModeBtn" class="auth-link-btn">Masuk Sekarang</button>',
+            'Already have an account? <button type="button" id="switchModeBtn" class="auth-link-btn">Sign In</button>'
+          );
         } else if (activeRole === 'staf') {
-          authTitle.textContent = 'Portal Dinas Pariwisata';
-          authSubtitle.textContent = 'Khusus Staf Dinas Pariwisata & Administrator Sistem (K-09).';
-          loginIdLabel.textContent = 'Username Staf / Admin';
-          loginId.placeholder = 'staf_dinpar atau admin';
-          loginSubmitBtn.textContent = 'Masuk sebagai Staf Dinas →';
-          switchModeWrap.innerHTML = 'Bukan staf? <button type="button" id="goWisatawanBtn" class="auth-link-btn">Masuk sebagai Wisatawan</button>';
+          authTitle.textContent = AppUtils.t('Portal Dinas Pariwisata', 'Tourism Staff Portal');
+          authSubtitle.textContent = AppUtils.t('Khusus Staf Dinas Pariwisata & Administrator Sistem (K-09).', 'For Tourism Office Staff & System Administrators (K-09).');
+          loginIdLabel.textContent = AppUtils.t('Username Staf / Admin', 'Staff / Admin Username');
+          loginId.placeholder = AppUtils.t('staf_dinpar atau admin', 'staf_dinpar or admin');
+          loginSubmitBtn.textContent = AppUtils.t('Masuk sebagai Staf Dinas →', 'Sign in as Tourism Staff →');
+          switchModeWrap.innerHTML = AppUtils.t(
+            'Bukan staf? <button type="button" id="goWisatawanBtn" class="auth-link-btn">Masuk sebagai Wisatawan</button>',
+            'Not staff? <button type="button" id="goWisatawanBtn" class="auth-link-btn">Sign in as Traveler</button>'
+          );
           document.getElementById('goWisatawanBtn').addEventListener('click', () => {
             activeRole = 'wisatawan';
             syncView();
           });
         } else {
-          authTitle.textContent = 'Selamat Datang Kembali';
-          authSubtitle.textContent = 'Masuk dengan akun wisatawan untuk menyimpan favorit & ulasanmu.';
-          loginIdLabel.textContent = 'Email atau Username';
+          authTitle.textContent = AppUtils.t('Selamat Datang Kembali', 'Welcome Back');
+          authSubtitle.textContent = AppUtils.t('Masuk dengan akun wisatawan untuk menyimpan favorit & ulasanmu.', 'Sign in as a traveler to save favorites & write reviews.');
+          loginIdLabel.textContent = AppUtils.t('Email atau Username', 'Email or Username');
           loginId.placeholder = 'wisatawan@jogja.id';
-          loginSubmitBtn.textContent = 'Masuk sebagai Wisatawan →';
-          switchModeWrap.innerHTML = 'Belum punya akun? <button type="button" id="switchModeBtn" class="auth-link-btn">Daftar Gratis</button>';
+          loginSubmitBtn.textContent = AppUtils.t('Masuk sebagai Wisatawan →', 'Sign in as Traveler →');
+          switchModeWrap.innerHTML = AppUtils.t(
+            'Belum punya akun? <button type="button" id="switchModeBtn" class="auth-link-btn">Daftar Gratis</button>',
+            'Don\'t have an account? <button type="button" id="switchModeBtn" class="auth-link-btn">Sign Up Free</button>'
+          );
         }
 
         const switchBtn = document.getElementById('switchModeBtn');
@@ -496,10 +505,11 @@
         startRealGoogleSignIn(cid);
       });
 
+      window.addEventListener('jj:langchange', syncView);
       syncView();
 
       if (params.get('logged_out') === '1') {
-        showAlert('👋 Kamu berhasil keluar dari akun. Silakan masuk kembali atau lanjut tanpa login.', false);
+        showAlert(AppUtils.t('👋 Kamu berhasil keluar dari akun. Silakan masuk kembali atau lanjut tanpa login.', '👋 You have signed out. Sign in again or continue as a guest.'), false);
       }
     })();
   </script>

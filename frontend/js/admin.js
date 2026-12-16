@@ -1047,6 +1047,10 @@
     reloadData();
   });
 
+  window.addEventListener('jj:langchange', () => {
+    renderAll();
+  });
+
   await reloadData();
 
   // Jika datang dari tombol "Edit Destinasi" di halaman Detail (admin.html?edit=12)

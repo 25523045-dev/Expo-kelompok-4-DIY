@@ -43,7 +43,7 @@
 
     const val = Number(inputAnggaran.value) || 0;
     if (budgetValueLabel) {
-      budgetValueLabel.textContent = val === 0 ? 'Gratis (Rp0)' : AppUtils.formatEstimasi(val);
+      budgetValueLabel.textContent = val === 0 ? AppUtils.t('Gratis (Rp0)', 'Free (Rp0)') : AppUtils.formatEstimasi(val);
     }
     budgetPresetBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.budget) === val));
   }
@@ -69,7 +69,7 @@
         const fullDest = destinationsById.get(Number(row.id)) || row;
         const localBreakdown = RecommendationEngine.hitungSkorDestinasi(fullDest, preferensi);
         const alasanArr =
-          typeof row.alasan === 'string' && row.alasan.trim()
+          !AppUtils.isEn() && typeof row.alasan === 'string' && row.alasan.trim()
             ? row.alasan.split(' • ').filter(Boolean)
             : localBreakdown.alasan;
 
@@ -110,10 +110,23 @@
       : RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
 
     const h = AppUtils.escapeHtml;
-    recoHeading.textContent = `Top ${topResults.length} Rekomendasi Untukmu`;
+    const isEn = AppUtils.isEn();
+    recoHeading.textContent = AppUtils.t(
+      `Top ${topResults.length} Rekomendasi Untukmu`,
+      `Top ${topResults.length} Picks for You`
+    );
+    const durTxt = isEn
+      ? `${preferensi.lama_kunjungan_jam} hr${preferensi.lama_kunjungan_jam > 1 ? 's' : ''}`
+      : `${String(preferensi.lama_kunjungan_jam).replace('.', ',')} jam`;
+    const budTxt =
+      preferensi.anggaran === 0 ? AppUtils.t('Gratis', 'Free') : AppUtils.formatEstimasi(preferensi.anggaran);
     recoSubheading.textContent =
-      `Minat: ${preferensi.minat} · Budget: ${preferensi.anggaran === 0 ? 'Gratis' : AppUtils.formatEstimasi(preferensi.anggaran)} · Waktu: ${String(preferensi.lama_kunjungan_jam).replace('.', ',')} jam` +
-      (preferensi.prioritas_alternatif ? ' · Utamakan tempat tersembunyi' : '') +
+      (isEn
+        ? `Interest: ${AppUtils.tCategory(preferensi.minat)} · Budget: ${budTxt} · Time: ${durTxt}`
+        : `Minat: ${preferensi.minat} · Budget: ${budTxt} · Waktu: ${durTxt}`) +
+      (preferensi.prioritas_alternatif
+        ? AppUtils.t(' · Utamakan tempat tersembunyi', ' · Prioritize hidden spots')
+        : '') +
       (usingBackend ? ' · 🟢 Live MySQL API' : '');
 
     recoList.innerHTML = topResults
@@ -124,30 +137,33 @@
         const alasanKalimat =
           item.alasan.length > 0
             ? item.alasan.join(' · ')
-            : 'Opsi terdekat berdasarkan preferensi yang dipilih.';
+            : AppUtils.t(
+                'Opsi terdekat berdasarkan preferensi yang dipilih.',
+                'Closest option based on your selected preferences.'
+              );
 
         const rincianParts = [
-          `Minat ${item.skorMinat}/45`,
-          `Biaya ${item.skorAnggaran}/30`,
-          `Durasi ${item.skorDurasi}/25`
+          `${AppUtils.t('Minat', 'Interest')} ${item.skorMinat}/45`,
+          `${AppUtils.t('Biaya', 'Cost')} ${item.skorAnggaran}/30`,
+          `${AppUtils.t('Durasi', 'Time')} ${item.skorDurasi}/25`
         ];
         if (item.bonusAlternatif > 0) rincianParts.push(`Bonus +${item.bonusAlternatif}`);
 
         return `
           <article class="reco-clean-card ${rank === 1 ? 'is-top' : ''}" data-href="detail.html?id=${d.id}">
-            <a href="detail.html?id=${d.id}" class="reco-clean-media" aria-label="Lihat detail ${h(d.nama)}">
+            <a href="detail.html?id=${d.id}" class="reco-clean-media" aria-label="${AppUtils.t('Lihat detail', 'View details')} ${h(d.nama)}">
               <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${h(d.nama)}" loading="lazy" />
-              <span class="rank-pill ${rank === 1 ? 'rank-pill-top' : ''}">#${rank}${rank === 1 ? ' Terbaik' : ''}</span>
+              <span class="rank-pill ${rank === 1 ? 'rank-pill-top' : ''}">#${rank}${rank === 1 ? AppUtils.t(' Terbaik', ' Best') : ''}</span>
             </a>
 
             <div class="reco-clean-body">
               <div>
                 <div class="reco-clean-meta">
-                  <span class="reco-status-txt ${isAlt ? 'is-alt' : 'is-pop'}">${isAlt ? 'Tempat Tersembunyi' : 'Populer'}</span>
+                  <span class="reco-status-txt ${isAlt ? 'is-alt' : 'is-pop'}">${AppUtils.tStatus(d.status_popularitas)}</span>
                   <span>·</span>
-                  <span>${h(d.kategori)}</span>
+                  <span>${h(AppUtils.tCategory(d.kategori))}</span>
                   <span>·</span>
-                  <span>${h(d.kecamatan)}, ${h(d.kabupaten_kota)}</span>
+                  <span>${h(d.kecamatan)}, ${h(AppUtils.tRegion(d.kabupaten_kota))}</span>
                 </div>
 
                 <h3 class="reco-clean-title">
@@ -163,18 +179,18 @@
                   <span>·</span>
                   <span>${AppUtils.formatDurasi(d.durasi_menit)}</span>
                   <span>·</span>
-                  <span>${h(d.jam_buka)}</span>
+                  <span>${h(AppUtils.tHours(d.jam_buka))}</span>
                 </div>
                 <div class="reco-clean-breakdown">${rincianParts.join(' · ')}</div>
               </div>
             </div>
 
             <div class="reco-clean-score-col">
-              <div class="reco-clean-score-wrap" title="Skor mentah: ${item.skorTotal} poin">
+              <div class="reco-clean-score-wrap" title="${AppUtils.t('Skor mentah:', 'Raw score:')} ${item.skorTotal}">
                 <div class="reco-clean-pct">${item.skorPersen}%</div>
-                <div class="reco-clean-pct-lbl">Cocok</div>
+                <div class="reco-clean-pct-lbl">${AppUtils.t('Cocok', 'Match')}</div>
               </div>
-              <a href="detail.html?id=${d.id}" class="btn btn-primary btn-sm reco-clean-btn">Lihat →</a>
+              <a href="detail.html?id=${d.id}" class="btn btn-primary btn-sm reco-clean-btn">${AppUtils.t('Lihat →', 'View →')}</a>
             </div>
           </article>
         `;
@@ -199,7 +215,11 @@
     btn.addEventListener('click', () => {
       clearActiveScenario();
       selectedMinat = btn.dataset.minat;
-      renderResults();
+      window.addEventListener('jj:langchange', () => {
+    renderResults();
+  });
+
+  renderResults();
     });
   });
 
@@ -208,14 +228,22 @@
     btn.addEventListener('click', () => {
       clearActiveScenario();
       selectedDurasi = btn.dataset.durasi;
-      renderResults();
+      window.addEventListener('jj:langchange', () => {
+    renderResults();
+  });
+
+  renderResults();
     });
   });
 
   // Slider budget
   inputAnggaran.addEventListener('input', () => {
     clearActiveScenario();
+    window.addEventListener('jj:langchange', () => {
     renderResults();
+  });
+
+  renderResults();
   });
 
   // Preset budget cepat
@@ -223,14 +251,22 @@
     btn.addEventListener('click', () => {
       clearActiveScenario();
       inputAnggaran.value = btn.dataset.budget;
-      renderResults();
+      window.addEventListener('jj:langchange', () => {
+    renderResults();
+  });
+
+  renderResults();
     });
   });
 
   // Toggle Hidden Gem
   inputPrioritasAlt.addEventListener('change', () => {
     clearActiveScenario();
+    window.addEventListener('jj:langchange', () => {
     renderResults();
+  });
+
+  renderResults();
   });
 
   // Skenario cepat demo Expo
@@ -244,7 +280,11 @@
       inputAnggaran.value = String(sc.anggaran);
       selectedDurasi = sc.durasi;
       inputPrioritasAlt.checked = sc.alt;
-      renderResults();
+      window.addEventListener('jj:langchange', () => {
+    renderResults();
+  });
+
+  renderResults();
       if (window.innerWidth <= 760 && recoResultsEl) {
         recoResultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -253,7 +293,11 @@
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    window.addEventListener('jj:langchange', () => {
     renderResults();
+  });
+
+  renderResults();
   });
 
   // Cek query string dari halaman Detail atau JogjaAI
@@ -277,6 +321,10 @@
     );
     if (bestBtn) selectedDurasi = bestBtn.dataset.durasi;
   }
+
+  window.addEventListener('jj:langchange', () => {
+    renderResults();
+  });
 
   renderResults();
 })();

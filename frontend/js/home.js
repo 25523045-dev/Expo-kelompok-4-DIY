@@ -44,7 +44,7 @@
           class="chip ${kat === activeKategori ? 'active' : ''}"
           data-kategori="${AppUtils.escapeHtml(kat)}"
         >
-          ${AppUtils.escapeHtml(kat)}
+          ${AppUtils.escapeHtml(AppUtils.tCategory(kat))}
         </button>
       `
       )
@@ -102,7 +102,10 @@
       filtered.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
     }
 
-    resultsCount.textContent = `Menampilkan ${filtered.length} dari ${destinations.length} destinasi`;
+    resultsCount.textContent = AppUtils.t(
+      `Menampilkan ${filtered.length} dari ${destinations.length} destinasi`,
+      `Showing ${filtered.length} of ${destinations.length} destinations`
+    );
 
     if (filtered.length === 0) {
       destinationsGrid.innerHTML = '';
@@ -134,6 +137,11 @@
   if (sortSelect) sortSelect.addEventListener('change', applyFilters);
   resetFilterBtn.addEventListener('click', resetAllFilters);
   emptyResetBtn.addEventListener('click', resetAllFilters);
+
+  window.addEventListener('jj:langchange', () => {
+    renderCategoryChips();
+    applyFilters();
+  });
 
   renderCategoryChips();
   applyFilters();

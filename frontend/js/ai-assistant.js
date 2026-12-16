@@ -12,7 +12,7 @@
   const destinations = dataset.destinasi || [];
   const h = AppUtils.escapeHtml;
 
-  const QUICK_PROMPTS = [
+  const QUICK_PROMPTS_ID = [
     { label: '🌿 Alam sepi 35rb', text: 'Cari wisata alam yang sepi di Sleman budget 35rb untuk 2 jam' },
     { label: '🏡 Tempat tersembunyi', text: 'Rekomendasikan tempat tersembunyi dan kampung wisata yang tenang' },
     { label: '🍜 Kuliner hemat', text: 'Cari tempat kuliner khas Jogja atau Sleman yang hemat' },
@@ -20,13 +20,25 @@
     { label: '🏛️ Alternatif Malioboro', text: 'Ada alternatif wisata selain Malioboro yang tidak terlalu ramai?' }
   ];
 
+  const QUICK_PROMPTS_EN = [
+    { label: '🌿 Quiet nature 35k', text: 'Find quiet nature spots in Sleman under 35k for 2 hours' },
+    { label: '🏡 Hidden spots', text: 'Recommend hidden spots and calm tourism villages' },
+    { label: '🍜 Budget food', text: 'Find affordable local culinary spots in Jogja or Sleman' },
+    { label: '🗺️ 4-hr itinerary', text: 'Plan a 4 hour itinerary with a 70k budget' },
+    { label: '🏛️ Instead of Malioboro', text: 'Any quieter alternatives besides Malioboro?' }
+  ];
+
+  function getQuickPrompts() {
+    return AppUtils.isEn() ? QUICK_PROMPTS_EN : QUICK_PROMPTS_ID;
+  }
+
   const CATEGORY_KEYWORDS = [
-    { kategori: 'Kampung Wisata', words: ['kampung', 'desa wisata', 'desa', 'batik', 'gamelan', 'sawah', 'warga lokal', 'tradisional'] },
-    { kategori: 'Alam', words: ['alam', 'gunung', 'merapi', 'sungai', 'air', 'piknik', 'sunset', 'pemandangan', 'sejuk', 'adem', 'berenang', 'bukit', 'tebing', 'outdoor'] },
-    { kategori: 'Budaya & Sejarah', words: ['budaya', 'sejarah', 'candi', 'keraton', 'heritage', 'kerajaan', 'wayang', 'pusaka', 'situs', 'klasik'] },
-    { kategori: 'Edukasi', words: ['edukasi', 'museum', 'belajar', 'sains', 'pelajar', 'sekolah', 'ilmu', 'pengetahuan', 'vulkanologi', 'sandi', 'biologi'] },
-    { kategori: 'Keluarga', words: ['keluarga', 'anak', 'bocil', 'kebun binatang', 'zoo', 'satwa', 'wahana', 'bianglala', 'waterpark', 'outbound', 'family'] },
-    { kategori: 'Kuliner', words: ['kuliner', 'makan', 'jajan', 'kopi', 'lapar', 'sarapan', 'jajanan', 'resto', 'warung', 'gudeg', 'jamur', 'pasar'] }
+    { kategori: 'Kampung Wisata', words: ['kampung', 'desa wisata', 'desa', 'batik', 'gamelan', 'sawah', 'warga lokal', 'tradisional', 'village', 'rural'] },
+    { kategori: 'Alam', words: ['alam', 'gunung', 'merapi', 'sungai', 'air', 'piknik', 'sunset', 'pemandangan', 'sejuk', 'adem', 'berenang', 'bukit', 'tebing', 'outdoor', 'nature', 'hill', 'mountain', 'river', 'cliff', 'spring'] },
+    { kategori: 'Budaya & Sejarah', words: ['budaya', 'sejarah', 'candi', 'keraton', 'heritage', 'kerajaan', 'wayang', 'pusaka', 'situs', 'klasik', 'culture', 'history', 'temple', 'palace'] },
+    { kategori: 'Edukasi', words: ['edukasi', 'museum', 'belajar', 'sains', 'pelajar', 'sekolah', 'ilmu', 'pengetahuan', 'vulkanologi', 'sandi', 'biologi', 'education', 'science', 'learn'] },
+    { kategori: 'Keluarga', words: ['keluarga', 'anak', 'bocil', 'kebun binatang', 'zoo', 'satwa', 'wahana', 'bianglala', 'waterpark', 'outbound', 'family', 'kids', 'children'] },
+    { kategori: 'Kuliner', words: ['kuliner', 'makan', 'jajan', 'kopi', 'lapar', 'sarapan', 'jajanan', 'resto', 'warung', 'gudeg', 'jamur', 'pasar', 'food', 'culinary', 'eat', 'coffee', 'snack', 'market'] }
   ];
 
   const DEST_ALIASES = [
@@ -84,22 +96,22 @@
         anggaran = parseInt(rpMatch[1].replace(/[.,]/g, ''), 10);
       } else if (plainNum) {
         anggaran = parseInt(plainNum[1], 10);
-      } else if (/\b(murah|hemat|terjangkau|low budget|irit)\b/.test(text)) {
+      } else if (/\b(murah|hemat|terjangkau|low budget|irit|cheap|affordable)\b/.test(text)) {
         anggaran = 25000;
       }
     }
 
     // 3. Deteksi durasi
     let durasiJam = null;
-    const jamMatch = text.match(/(\d+(?:[.,]\d+)?)\s*jam\b/);
-    const menitMatch = text.match(/(\d+)\s*(?:menit|mnt)\b/);
+    const jamMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:jam|hr|hrs|hour|hours)\b/);
+    const menitMatch = text.match(/(\d+)\s*(?:menit|mnt|min|mins|minutes)\b/);
     if (jamMatch) {
       durasiJam = parseFloat(jamMatch[1].replace(',', '.'));
     } else if (menitMatch) {
       durasiJam = Math.max(0.5, Math.round((parseInt(menitMatch[1], 10) / 60) * 2) / 2);
-    } else if (/\b(setengah hari|seharian|full day)\b/.test(text)) {
+    } else if (/\b(setengah hari|seharian|full day|half day)\b/.test(text)) {
       durasiJam = 4;
-    } else if (/\b(singkat|sebentar|cepat|kilat)\b/.test(text)) {
+    } else if (/\b(singkat|sebentar|cepat|kilat|short|quick)\b/.test(text)) {
       durasiJam = 1;
     }
 
@@ -107,13 +119,13 @@
     let wilayah = null;
     if (/\b(sleman|pakem|kaliurang|cangkringan|prambanan|mlati|ngemplak)\b/.test(text)) {
       wilayah = 'Sleman';
-    } else if (/\b(kota yogyakarta|kota jogja|dalam kota|pusat kota|kraton|gondomanan|mergangsan|kotagede|kotabaru|gedongtengen)\b/.test(text)) {
+    } else if (/\b(kota yogyakarta|kota jogja|yogyakarta city|city center|dalam kota|pusat kota|kraton|gondomanan|mergangsan|kotagede|kotabaru|gedongtengen)\b/.test(text)) {
       wilayah = 'Kota Yogyakarta';
     }
 
-    // 5. Deteksi preferensi hidden gem / sepi
-    const wantsHiddenGem = /\b(hidden gem|hiddengem|tempat tersembunyi|tersembunyi|alternatif|sepi|tenang|tidak ramai|gak rame|nggak rame|anti macet|non mainstream|jarang diketahui)\b/.test(text);
-    const wantsPopular = /\b(populer|terkenal|ikonik|wajib|hits|mainstream)\b/.test(text) && !wantsHiddenGem;
+    // 5. Deteksi preferensi tempat tersembunyi / sepi
+    const wantsHiddenGem = /\b(hidden gem|hiddengem|hidden|tempat tersembunyi|tersembunyi|alternatif|sepi|tenang|quiet|calm|peaceful|less crowded|tidak ramai|gak rame|nggak rame|anti macet|non mainstream|jarang diketahui)\b/.test(text);
+    const wantsPopular = /\b(populer|popular|famous|iconic|terkenal|ikonik|wajib|hits|mainstream)\b/.test(text) && !wantsHiddenGem;
 
     // 6. Deteksi destinasi spesifik yang disebut
     let mentionedDest = null;
@@ -124,9 +136,9 @@
       }
     }
 
-    const isItinerary = /\b(itinerary|rute|jadwal|rencana|jalan-jalan|trip|keliling)\b/.test(text);
-    const isAlternativeRequest = /\b(alternatif|selain|pengganti|mirip|ganti)\b/.test(text);
-    const isGreeting = /^(halo|hai|hi|hello|p|permisi|pagi|siang|sore|malam|assalamualaikum)\b/.test(text) && text.length < 32;
+    const isItinerary = /\b(itinerary|rute|jadwal|rencana|jalan-jalan|trip|keliling|plan|route|schedule)\b/.test(text);
+    const isAlternativeRequest = /\b(alternatif|alternative|alternatives|instead|besides|selain|pengganti|mirip|ganti)\b/.test(text);
+    const isGreeting = /^(halo|hai|hi|hello|hey|p|permisi|pagi|siang|sore|malam|assalamualaikum)\b/.test(text) && text.length < 32;
     const isHelp = /\b(bisa apa|cara pakai|bantuan|help|kamu siapa|fitur)\b/.test(text);
 
     return {
@@ -153,9 +165,9 @@
             const d = item.destinasi || item;
             const scoreBadge =
               typeof item.skorPersen === 'number'
-                ? `<span class="ai-mini-score">${item.skorPersen}% cocok</span>`
-                : `<span class="ai-mini-score">${d.status_popularitas === 'alternatif' ? 'Tempat Tersembunyi' : 'Populer'}</span>`;
-            const reason = item.alasan && item.alasan.length ? item.alasan.slice(0, 2).join(' • ') : d.deskripsi;
+                ? `<span class="ai-mini-score">${item.skorPersen}% ${AppUtils.t('cocok', 'match')}</span>`
+                : `<span class="ai-mini-score">${AppUtils.tStatus(d.status_popularitas)}</span>`;
+            const reason = item.alasan && item.alasan.length ? item.alasan.slice(0, 2).join(' • ') : AppUtils.tDesc(d);
 
             return `
               <a href="detail.html?id=${d.id}" class="ai-mini-card">
@@ -164,7 +176,7 @@
                   ${scoreBadge}
                 </div>
                 <div class="ai-mini-meta">
-                  📍 ${h(d.kecamatan)}, ${h(d.kabupaten_kota)} • 💰 ${AppUtils.formatEstimasi(d.estimasi_biaya)} • ⏱️ ${AppUtils.formatDurasi(d.durasi_menit)}
+                  📍 ${h(d.kecamatan)}, ${h(AppUtils.tRegion(d.kabupaten_kota))} • 💰 ${AppUtils.formatEstimasi(d.estimasi_biaya)} • ⏱️ ${AppUtils.formatDurasi(d.durasi_menit)}
                 </div>
                 <div class="ai-mini-reason">${h(reason)}</div>
               </a>
@@ -177,9 +189,23 @@
 
   function generateAIReply(userText) {
     const q = parseQuery(userText);
+    const en = AppUtils.isEn();
 
     // 1. Sapaan / Bantuan
     if (q.isGreeting || q.isHelp) {
+      if (en) {
+        return `
+          Hello! I'm <strong>JogjaAI</strong>, your smart travel guide for <strong>Yogyakarta City &amp; Sleman</strong>.
+          <br /><br />
+          Ask me naturally, for example:
+          <ul style="margin: 6px 0 0 18px; font-size: 0.83rem;">
+            <li><em>"Find quiet nature spots in Sleman under 35k for 2 hours"</em></li>
+            <li><em>"Ticket price and hours for Candi Ijo?"</em></li>
+            <li><em>"Quieter alternatives besides Malioboro"</em></li>
+            <li><em>"Plan a 4-hour itinerary with a 70k budget"</em></li>
+          </ul>
+        `;
+      }
       return `
         Halo! Saya <strong>JogjaAI</strong>, asisten wisata pintar untuk <strong>Kota Yogyakarta &amp; Sleman</strong>.
         <br /><br />
@@ -207,29 +233,30 @@
         })
         .slice(0, 3);
 
-      return `
-        Supaya terhindar dari keramaian di <strong>${h(target.nama)}</strong>, ini 3 <strong>Tempat Tersembunyi</strong> yang lebih tenang dengan nuansa serupa (${h(target.kategori)}):
-        ${renderMiniCards(alts)}
-      `;
+      return en
+        ? `To avoid crowds at <strong>${h(target.nama)}</strong>, here are 3 quieter <strong>Hidden Spots</strong> with a similar vibe (${h(AppUtils.tCategory(target.kategori))}): ${renderMiniCards(alts)}`
+        : `Supaya terhindar dari keramaian di <strong>${h(target.nama)}</strong>, ini 3 <strong>Tempat Tersembunyi</strong> yang lebih tenang dengan nuansa serupa (${h(target.kategori)}): ${renderMiniCards(alts)}`;
     }
 
     // 3. Tanya detail destinasi spesifik
     if (q.mentionedDest && !q.isItinerary) {
       const d = q.mentionedDest;
-      const statusTxt = d.status_popularitas === 'alternatif' ? 'Tempat Tersembunyi (lebih tenang)' : 'Destinasi Populer';
+      const statusTxt = d.status_popularitas === 'alternatif'
+        ? AppUtils.t('Tempat Tersembunyi (lebih tenang)', 'Hidden Spot (quieter)')
+        : AppUtils.t('Destinasi Populer', 'Popular Spot');
       return `
-        Ini informasi lengkap <strong>${h(d.nama)}</strong>:
+        ${AppUtils.t('Ini informasi lengkap', 'Here are the details for')} <strong>${h(d.nama)}</strong>:
         <div class="ai-parsed-tags">
-          <span class="ai-tag">${h(d.kategori)}</span>
+          <span class="ai-tag">${h(AppUtils.tCategory(d.kategori))}</span>
           <span class="ai-tag">${statusTxt}</span>
         </div>
         <div style="font-size: 0.83rem; display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
-          <div>📍 <strong>Lokasi:</strong> ${h(d.alamat)}</div>
-          <div>🎟️ <strong>Tiket Masuk:</strong> ${AppUtils.formatRupiah(d.harga_tiket)} (estimasi total <strong>${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>)</div>
-          <div>🕒 <strong>Jam Buka:</strong> ${h(d.jam_buka)} • ⏱️ <strong>Durasi ideal:</strong> ${AppUtils.formatDurasi(d.durasi_menit)}</div>
-          <div>🛎️ <strong>Fasilitas:</strong> ${h(d.fasilitas)}</div>
+          <div>📍 <strong>${AppUtils.t('Lokasi:', 'Address:')}</strong> ${h(d.alamat)}</div>
+          <div>🎟️ <strong>${AppUtils.t('Tiket Masuk:', 'Ticket:')}</strong> ${AppUtils.formatRupiah(d.harga_tiket)} (${AppUtils.t('estimasi total', 'est. total')} <strong>${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>)</div>
+          <div>🕒 <strong>${AppUtils.t('Jam Buka:', 'Hours:')}</strong> ${h(AppUtils.tHours(d.jam_buka))} • ⏱️ <strong>${AppUtils.t('Durasi ideal:', 'Ideal stay:')}</strong> ${AppUtils.formatDurasi(d.durasi_menit)}</div>
+          <div>🛎️ <strong>${AppUtils.t('Fasilitas:', 'Facilities:')}</strong> ${h(d.fasilitas)}</div>
         </div>
-        <a href="detail.html?id=${d.id}" class="ai-action-link">Buka Detail &amp; Peta Lokasi →</a>
+        <a href="detail.html?id=${d.id}" class="ai-action-link">${AppUtils.t('Buka Detail & Peta Lokasi →', 'Open Details & Map →')}</a>
       `;
     }
 
@@ -242,7 +269,6 @@
       let pool = destinations.slice();
       if (q.wilayah) pool = pool.filter((d) => d.kabupaten_kota === q.wilayah);
 
-      // Urutkan: utamakan sesuai minat & alternatif, lalu hemat
       pool.sort((a, b) => {
         const aCat = q.minat !== 'Semua' && a.kategori === q.minat ? 2 : 0;
         const bCat = q.minat !== 'Semua' && b.kategori === q.minat ? 2 : 0;
@@ -266,20 +292,19 @@
       }
 
       if (chosen.length === 0) {
-        return `
-          Anggaran <strong>${AppUtils.formatEstimasi(totalBudget)}</strong> atau waktu <strong>${totalHours} jam</strong> agak terlalu ketat untuk rute beberapa tempat.
-          Coba naikkan anggaran jadi minimal <strong>Rp40.000</strong> atau waktu <strong>3 jam</strong> ya!
-        `;
+        return en
+          ? `A budget of <strong>${AppUtils.formatEstimasi(totalBudget)}</strong> or <strong>${totalHours} hrs</strong> is a bit tight for a multi-stop route. Try raising your budget to at least <strong>Rp40.000</strong> or <strong>3 hrs</strong>!`
+          : `Anggaran <strong>${AppUtils.formatEstimasi(totalBudget)}</strong> atau waktu <strong>${totalHours} jam</strong> agak terlalu ketat untuk rute beberapa tempat. Coba naikkan anggaran jadi minimal <strong>Rp40.000</strong> atau waktu <strong>3 jam</strong> ya!`;
       }
 
       return `
-        Berikut usulan <strong>Itinerary ${chosen.length} Destinasi</strong>${q.wilayah ? ` di <strong>${h(q.wilayah)}</strong>` : ''} sesuai kebutuhanmu:
+        ${en ? `Here's a suggested <strong>${chosen.length}-Stop Itinerary</strong>` : `Berikut usulan <strong>Itinerary ${chosen.length} Destinasi</strong>`}${q.wilayah ? ` ${en ? 'in' : 'di'} <strong>${h(AppUtils.tRegion(q.wilayah))}</strong>` : ''}:
         <div class="ai-parsed-tags">
           <span class="ai-tag">💰 Total ${AppUtils.formatEstimasi(usedCost)} / ${AppUtils.formatEstimasi(totalBudget)}</span>
-          <span class="ai-tag">⏱️ ±${AppUtils.formatDurasi(usedMin)} (termasuk perjalanan)</span>
+          <span class="ai-tag">⏱️ ±${AppUtils.formatDurasi(usedMin)} (${en ? 'incl. travel' : 'termasuk perjalanan'})</span>
         </div>
         ${renderMiniCards(chosen)}
-        <a href="rekomendasi.html" class="ai-action-link">Atur Skor Lengkap di Halaman Rekomendasi →</a>
+        <a href="rekomendasi.html" class="ai-action-link">${en ? 'Adjust Full Match Scores →' : 'Atur Skor Lengkap di Halaman Rekomendasi →'}</a>
       `;
     }
 
@@ -303,12 +328,12 @@
     const top3 = RecommendationEngine.getRekomendasi(pool, preferensi, 3);
 
     const tags = [
-      `Minat: ${preferensi.minat}`,
+      `${en ? 'Interest' : 'Minat'}: ${AppUtils.tCategory(preferensi.minat)}`,
       `Budget: ≤ ${AppUtils.formatEstimasi(preferensi.anggaran)}`,
-      `Waktu: ${preferensi.lama_kunjungan_jam} jam`
+      `${en ? 'Time' : 'Waktu'}: ${preferensi.lama_kunjungan_jam} ${en ? 'hrs' : 'jam'}`
     ];
-    if (q.wilayah) tags.push(`Wilayah: ${q.wilayah}`);
-    if (preferensi.prioritas_alternatif) tags.push('Prioritas Tempat Tersembunyi');
+    if (q.wilayah) tags.push(`${en ? 'Region' : 'Wilayah'}: ${AppUtils.tRegion(q.wilayah)}`);
+    if (preferensi.prioritas_alternatif) tags.push(en ? 'Prioritize Hidden Spots' : 'Prioritas Tempat Tersembunyi');
 
     const recoParams = new URLSearchParams({
       minat: preferensi.minat,
@@ -317,12 +342,12 @@
     });
 
     return `
-      Saya sudah analisis preferensimu dan menghitung <strong>Skor Kecocokan</strong> dari 25 destinasi Jogja &amp; Sleman:
+      ${en ? 'I analyzed your preferences and scored all 25 destinations across Yogyakarta &amp; Sleman:' : 'Saya sudah analisis preferensimu dan menghitung <strong>Skor Kecocokan</strong> dari 25 destinasi Jogja &amp; Sleman:'}
       <div class="ai-parsed-tags">
         ${tags.map((t) => `<span class="ai-tag">${h(t)}</span>`).join('')}
       </div>
       ${renderMiniCards(top3)}
-      <a href="rekomendasi.html?${recoParams.toString()}" class="ai-action-link">Lihat Rincian Skor Lengkap →</a>
+      <a href="rekomendasi.html?${recoParams.toString()}" class="ai-action-link">${en ? 'View Full Score Breakdown →' : 'Lihat Rincian Skor Lengkap →'}</a>
     `;
   }
 
@@ -353,7 +378,7 @@
       </span>
       <span class="ai-fab-copy">
         <span class="ai-fab-label">JogjaAI</span>
-        <span class="ai-fab-sub">Asisten Wisata</span>
+        <span class="ai-fab-sub" id="aiFabSub">${AppUtils.t('Asisten Wisata', 'Travel Assistant')}</span>
       </span>
     </button>
 
@@ -366,19 +391,19 @@
           </div>
           <div>
             <div class="ai-title">JogjaAI <span class="ai-badge-pill">AI</span></div>
-            <div class="ai-subtitle">Asisten Wisata Pintar • Jogja &amp; Sleman</div>
+            <div class="ai-subtitle" id="aiSubtitle">${AppUtils.t('Asisten Wisata Pintar • Jogja & Sleman', 'Smart Travel Guide • Jogja & Sleman')}</div>
           </div>
         </div>
         <div class="ai-header-actions">
-          <button type="button" class="ai-icon-btn" id="aiResetBtn" title="Mulai chat baru" aria-label="Reset percakapan">↻</button>
-          <button type="button" class="ai-icon-btn" id="aiCloseBtn" title="Tutup" aria-label="Tutup JogjaAI">✕</button>
+          <button type="button" class="ai-icon-btn" id="aiResetBtn" title="Reset" aria-label="Reset">↻</button>
+          <button type="button" class="ai-icon-btn" id="aiCloseBtn" title="Close" aria-label="Close JogjaAI">✕</button>
         </div>
       </header>
 
       <div class="ai-messages" id="aiMessages"></div>
 
-      <div class="ai-prompts" id="aiPrompts" aria-label="Pertanyaan cepat">
-        ${QUICK_PROMPTS.map(
+      <div class="ai-prompts" id="aiPrompts" aria-label="Quick prompts">
+        ${getQuickPrompts().map(
           (p) => `<button type="button" class="ai-prompt-chip" data-prompt="${h(p.text)}">${h(p.label)}</button>`
         ).join('')}
       </div>
@@ -388,7 +413,7 @@
           type="text"
           id="aiInput"
           class="ai-input"
-          placeholder="Tanya wisata, budget, atau tempat sepi..."
+          placeholder="${AppUtils.t('Tanya wisata, budget, atau tempat sepi...', 'Ask about places, budget, or hidden spots...')}"
           autocomplete="off"
           maxlength="200"
         />
@@ -418,13 +443,32 @@
     return div;
   }
 
+  function syncAiLanguage() {
+    const sub = document.getElementById('aiFabSub');
+    const hdrSub = document.getElementById('aiSubtitle');
+    const promptsEl = document.getElementById('aiPrompts');
+    if (sub) sub.textContent = AppUtils.t('Asisten Wisata', 'Travel Assistant');
+    if (hdrSub) hdrSub.textContent = AppUtils.t('Asisten Wisata Pintar • Jogja & Sleman', 'Smart Travel Guide • Jogja & Sleman');
+    if (input) input.placeholder = AppUtils.t('Tanya wisata, budget, atau tempat sepi...', 'Ask about places, budget, or hidden spots...');
+    if (promptsEl) {
+      promptsEl.innerHTML = getQuickPrompts()
+        .map((p) => `<button type="button" class="ai-prompt-chip" data-prompt="${h(p.text)}">${h(p.label)}</button>`)
+        .join('');
+    }
+    showWelcome();
+  }
+
   function showWelcome() {
     messagesBox.innerHTML = '';
     appendMessage(
       'bot',
-      `Halo! 👋 Saya <strong>JogjaAI</strong>. Bingung mau liburan ke mana di Jogja atau Sleman?<br /><br />Tulis saja minat, budget, dan waktumu — atau klik salah satu pertanyaan cepat di bawah!`
+      AppUtils.isEn()
+        ? `Hi! 👋 I'm <strong>JogjaAI</strong>. Looking for places to visit in Yogyakarta or Sleman?<br /><br />Tell me your interest, budget, and time — or tap one of the quick prompts below!`
+        : `Halo! 👋 Saya <strong>JogjaAI</strong>. Bingung mau liburan ke mana di Jogja atau Sleman?<br /><br />Tulis saja minat, budget, dan waktumu — atau klik salah satu pertanyaan cepat di bawah!`
     );
   }
+
+  window.addEventListener('jj:langchange', syncAiLanguage);
 
   function setPanelOpen(open) {
     panel.classList.toggle('open', open);
@@ -463,9 +507,13 @@
     }
   });
 
-  document.querySelectorAll('.ai-prompt-chip').forEach((chip) => {
-    chip.addEventListener('click', () => handleUserMessage(chip.dataset.prompt));
-  });
+  const promptsBox = document.getElementById('aiPrompts');
+  if (promptsBox) {
+    promptsBox.addEventListener('click', (e) => {
+      const chip = e.target.closest('.ai-prompt-chip');
+      if (chip) handleUserMessage(chip.dataset.prompt);
+    });
+  }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();

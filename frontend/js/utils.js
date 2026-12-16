@@ -126,8 +126,416 @@ window.AppUtils = (() => {
     return applyOverrides(window.FALLBACK_DATASET);
   }
 
+  const LANG_KEY = "jj_lang";
+
+  const CATEGORY_EN = {
+    Semua: "All",
+    Alam: "Nature",
+    "Budaya & Sejarah": "Culture & Heritage",
+    Edukasi: "Education",
+    Keluarga: "Family",
+    Kuliner: "Culinary",
+    "Kampung Wisata": "Tourism Village",
+  };
+
+  const REGION_EN = {
+    "Kota Yogyakarta": "Yogyakarta City",
+    Sleman: "Sleman Regency",
+  };
+
+  const EN_DEST_DESC = {
+    1: "The official royal palace of the Yogyakarta Sultanate, home to historic heirlooms, Javanese architecture, and traditional cultural performances.",
+    2: "The historic royal water castle and gardens of the Yogyakarta Palace, famed for its bathing pools, underground passages, and iconic Sumur Gumuling.",
+    3: "A Javanese history and culture museum showcasing shadow puppets, keris daggers, batik, traditional masks, and evening wayang kulit performances.",
+    4: "An interactive science and technology education park for students and families, featuring hands-on experiment zones and a planetarium.",
+    5: "A unique museum dedicated to Indonesian cryptography and secret codes, displaying historic cipher machines from the independence era.",
+    6: "A biological education museum housing hundreds of preserved flora and fauna specimens alongside animal skeletons from across the archipelago.",
+    7: "Yogyakarta's largest zoological park with hundreds of animal species, a reptile zone, bird park, boat rides, and a sightseeing train.",
+    8: "Yogyakarta's iconic shopping and street-food corridor lined with angkringan stalls, gudeg, bakpia pastries, and local souvenir markets.",
+    9: "A traditional morning market near Taman Sari renowned for classic Javanese snacks like apem, jenang, carang gesing, and local soto.",
+    10: "A lively urban cultural village offering hands-on batik workshops, gamelan lessons, traditional Javanese homes, and local home-cooked treats.",
+    11: "A historic neighborhood west of the North Square featuring heritage alleys, the Great Mosque of Kauman, and traditional treats like kipo and sate kere.",
+    12: "A former breccia limestone quarry transformed into a dramatic carved-cliff geo-park with sweeping sunset views over Yogyakarta.",
+    13: "A natural hilltop viewpoint on the slopes of Mount Merapi offering one of the closest, unobstructed views of the volcano's summit.",
+    14: "A lush green riverside valley with clear shallow streams, ideal for relaxed picnics, wading in the river, and dining by the water.",
+    15: "A refreshing turquoise-blue natural spring pool surrounded by quiet village trees in Sleman, perfect for swimming and unwinding.",
+    16: "Indonesia's largest Hindu temple compound and a UNESCO World Heritage Site featuring towering 9th-century stone architecture.",
+    17: "A tranquil 9th-century temple perched on the highest hill in the Prambanan area, beloved for peaceful vibes and golden sunset panoramas.",
+    18: "A volcanology museum in Kaliurang presenting scale models of Mount Merapi, eruption archives, and volcano-monitoring exhibits.",
+    19: "A family amusement park in Sleman featuring the giant Cakra Manggilingan Ferris wheel, waterpark, and rides for all ages.",
+    20: "An educational farm and hydroponic park paired with the themed Langlang Buana photo area, great for families and kids.",
+    21: "An interactive mini zoo where visitors can feed friendly animals, try horseback riding, fish, and enjoy family outbound activities.",
+    22: "A beloved Sleman culinary destination serving creative mushroom-based dishes including mushroom satay, rendang, and tongseng.",
+    23: "A legendary rural eatery overlooking rice fields and Mount Merapi, famous for Javanese buffet dishes, hot fried bananas, and traditional klotok coffee.",
+    24: "An award-winning sustainable tourism village on Merapi's slopes offering rice-field plowing, fishing, gamelan, and local coffee roasting.",
+    25: "An agrarian tourism village preserving historic limasan and joglo houses, offering rice-planting experiences, batik making, and rural cuisine.",
+  };
+
+  function getLang() {
+    try {
+      return localStorage.getItem(LANG_KEY) === "en" ? "en" : "id";
+    } catch (_e) {
+      return "id";
+    }
+  }
+
+  function isEn() {
+    return getLang() === "en";
+  }
+
+  function t(idText, enText) {
+    return isEn() ? enText : idText;
+  }
+
+  function tCategory(kat) {
+    if (!isEn()) return kat;
+    return CATEGORY_EN[kat] || kat;
+  }
+
+  function tRegion(wil) {
+    if (!isEn()) return wil;
+    return REGION_EN[wil] || wil;
+  }
+
+  function tStatus(status) {
+    return status === "alternatif"
+      ? t("Tempat Tersembunyi", "Hidden Spot")
+      : t("Populer", "Popular");
+  }
+
+  function tHours(jam) {
+    if (!isEn()) return String(jam || "");
+    return String(jam || "").replace(/\b24\s*Jam\b/i, "24 Hours");
+  }
+
+  function tDesc(dest) {
+    if (!dest) return "";
+    if (isEn() && EN_DEST_DESC[Number(dest.id)]) return EN_DEST_DESC[Number(dest.id)];
+    return dest.deskripsi || "";
+  }
+
+  function tFacility(fac) {
+    const raw = String(fac || "").trim();
+    if (!isEn() || !raw) return raw;
+    const lower = raw.toLowerCase();
+    const map = [
+      ["pemandu wisata", "Tour guide"],
+      ["pemandu lokal", "Local guide"],
+      ["pemandu museum", "Museum guide"],
+      ["ruang pamer ber-ac", "Air-conditioned galleries"],
+      ["ruang interaktif", "Interactive hall"],
+      ["zona peraga sains", "Science exhibits"],
+      ["planetarium", "Planetarium"],
+      ["food court", "Food court"],
+      ["toilet umum", "Public restrooms"],
+      ["toilet", "Restrooms"],
+      ["mushola", "Prayer room"],
+      ["parkir gratis", "Free parking"],
+      ["parkir luas", "Spacious parking"],
+      ["parkir motor dan mobil", "Car & bike parking"],
+      ["parkir kendaraan", "Vehicle parking"],
+      ["area parkir", "Parking area"],
+      ["parkir", "Parking"],
+      ["spot foto tematik", "Themed photo spots"],
+      ["spot foto", "Photo spots"],
+      ["museum prambanan", "Prambanan Museum"],
+      ["museum", "Museum"],
+      ["ruang koleksi flora dan fauna", "Flora & fauna collection hall"],
+      ["transportasi internal", "Internal shuttle"],
+      ["area makan", "Dining area"],
+      ["ruang laktasi", "Nursing room"],
+      ["jalur pedestrian", "Pedestrian walkway"],
+      ["pusat kuliner", "Culinary center"],
+      ["halte transjogja", "TransJogja bus stop"],
+      ["area kuliner", "Food stalls"],
+      ["sanggar seni", "Art studio"],
+      ["sanggar budaya", "Cultural studio"],
+      ["workshop batik", "Batik workshop"],
+      ["homestay", "Homestay"],
+      ["masjid gedhe", "Great Mosque"],
+      ["rute walking tour", "Walking tour route"],
+      ["jajanan tradisional", "Traditional snacks"],
+      ["panggung terbuka", "Open-air stage"],
+      ["warung makan", "Local eateries"],
+      ["warung kopi", "Coffee stalls"],
+      ["warung lokal", "Local stalls"],
+      ["gardu pandang", "Viewing deck"],
+      ["camping ground", "Camping ground"],
+      ["area piknik", "Picnic area"],
+      ["sewa tikar/tenda", "Mat & tent rental"],
+      ["kafe tepi sungai", "Riverside café"],
+      ["kafe", "Café"],
+      ["kamar bilas", "Shower rooms"],
+      ["sewa ban/pelampung", "Floatie rental"],
+      ["gazebo", "Gazebos"],
+      ["shuttle/kereta wisata", "Shuttle train"],
+      ["mini teater", "Mini theater"],
+      ["peraga gunung api", "Volcano exhibits"],
+      ["wahana permainan", "Amusement rides"],
+      ["waterpark", "Waterpark"],
+      ["area satwa jinak", "Petting zoo area"],
+      ["area interaksi satwa", "Animal feeding area"],
+      ["kolam renang anak", "Kids pool"],
+      ["pendopo makan", "Dining pavilion"],
+      ["pendopo joglo", "Joglo pavilion"],
+      ["kebun edukasi jamur", "Mushroom garden"],
+      ["toko oleh-oleh", "Souvenir shop"],
+      ["area saung sawah", "Rice-field gazebos"],
+      ["joglo pertemuan", "Meeting joglo"],
+      ["jalur trekking", "Trekking trail"],
+      ["rumah limasan", "Traditional limasan houses"],
+      ["area persawahan", "Rice fields"],
+    ];
+    for (const [k, v] of map) {
+      if (lower === k) return v;
+    }
+    return raw;
+  }
+
+  function trEl(sel, enVal, mode = "text") {
+    const el = typeof sel === "string" ? document.querySelector(sel) : sel;
+    if (!el) return;
+    const key = mode === "html" ? "i18nOrigHtml" : mode === "placeholder" ? "i18nOrigPh" : "i18nOrigTxt";
+    if (el.dataset[key] === undefined) {
+      el.dataset[key] = mode === "html" ? el.innerHTML : mode === "placeholder" ? el.placeholder : el.textContent;
+    }
+    const val = isEn() ? enVal : el.dataset[key];
+    if (mode === "html") el.innerHTML = val;
+    else if (mode === "placeholder") el.placeholder = val;
+    else el.textContent = val;
+  }
+
+  function applyStaticTranslations() {
+    document.documentElement.lang = getLang();
+
+    // Sync tombol switch bahasa
+    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      const active = btn.dataset.setLang === getLang();
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    // Navbar links
+    document.querySelectorAll("#navLinks a").forEach((a) => {
+      const href = (a.getAttribute("href") || "").toLowerCase();
+      const titleEl = a.querySelector(".nav-item-title");
+      const subEl = a.querySelector(".nav-item-sub");
+      if (href.includes("index.html")) {
+        trEl(titleEl, "Home");
+        trEl(subEl, "Explore 25 destinations");
+      } else if (href.includes("rekomendasi.html")) {
+        trEl(titleEl, "Recommend");
+        trEl(subEl, "Match score finder");
+      } else if (href.includes("admin.html")) {
+        trEl(titleEl, "Dashboard");
+        trEl(subEl, "Manage data & reviews");
+      } else if (href.includes("qr-expo.html")) {
+        trEl(titleEl, "Expo QR Code");
+        trEl(subEl, "Scan & print booth poster");
+      }
+    });
+
+    // Footer (semua halaman)
+    const footerDivs = document.querySelectorAll(".footer-inner > div");
+    if (footerDivs[0]) {
+      trEl(footerDivs[0], "<strong>JogjaJelajah</strong> — Yogyakarta &amp; Sleman Tourism Recommendation System", "html");
+    }
+    if (footerDivs[1]) {
+      trEl(footerDivs[1], "Group 4 (Haswa Kost) • Class B • Web Project Expo");
+    }
+
+    // Halaman Beranda (index.html)
+    if (document.getElementById("destinationsGrid")) {
+      trEl(".hero-eyebrow", "🌿 Group 4 (Haswa Kost) • Balanced DIY Tourism");
+      trEl(".hero h1", "Discover Yogyakarta & Sleman by Interest, Budget & Time");
+      trEl(
+        ".hero p",
+        "Skip the endless tabs and avoid overcrowded spots. Explore iconic landmarks alongside <strong>Hidden Spots</strong> &amp; local tourism villages with clear budgets and durations.",
+        "html",
+      );
+      trEl('.hero-actions a[href="rekomendasi.html"]', "✨ Get Personalized Picks");
+      trEl('.hero-actions a[href="#jelajah"]', "Browse All Destinations ↓");
+
+      const statLbls = document.querySelectorAll(".hero-stats .stat-label");
+      if (statLbls[0]) trEl(statLbls[0], "Curated Destinations");
+      if (statLbls[1]) trEl(statLbls[1], "Hidden Spots");
+      if (statLbls[2]) trEl(statLbls[2], "Travel Categories");
+      if (statLbls[3]) trEl(statLbls[3], "Regions: Jogja City & Sleman");
+
+      trEl('label[for="searchInput"]', "Search Destination");
+      trEl("#searchInput", "Place name, district, or activity...", "placeholder");
+      trEl('label[for="filterWilayah"]', "Region / Area");
+      trEl('#filterWilayah option[value="Semua"]', "All Regions");
+      trEl('#filterWilayah option[value="Kota Yogyakarta"]', "Yogyakarta City");
+      trEl('#filterWilayah option[value="Sleman"]', "Sleman Regency");
+      trEl('label[for="filterHarga"]', "Estimated Cost");
+      trEl('#filterHarga option[value="Semua"]', "All Budgets");
+      trEl('#filterHarga option[value="25000"]', "Budget (≤ Rp25,000)");
+      trEl('#filterHarga option[value="40000"]', "Moderate (≤ Rp40,000)");
+      trEl('#filterHarga option[value="60000"]', "≤ Rp60,000");
+      trEl('#filterHarga option[value="60001"]', "> Rp60,000");
+      trEl('label[for="filterStatus"]', "Place Type");
+      trEl('#filterStatus option[value="Semua"]', "All (Popular & Hidden)");
+      trEl('#filterStatus option[value="alternatif"]', "Hidden Spots");
+      trEl('#filterStatus option[value="populer"]', "Popular Spots");
+      trEl("#resetFilterBtn", "Reset");
+
+      trEl(".results-header h2", "Explore Destinations");
+      trEl('#sortSelect option[value="default"]', "Sort: Default");
+      trEl('#sortSelect option[value="alternatif"]', "Hidden Spots First");
+      trEl('#sortSelect option[value="harga-asc"]', "💰 Lowest Cost");
+      trEl('#sortSelect option[value="durasi-asc"]', "⏱️ Shortest Time");
+      trEl('#sortSelect option[value="nama-asc"]', "🔤 Name A–Z");
+      trEl('.results-actions a[href="rekomendasi.html"]', "🎯 Match Score Finder →");
+
+      trEl("#emptyState h3", "No destinations found");
+      trEl(
+        "#emptyState p",
+        "No destinations match your current search or filters. Try loosening the budget, region, or keyword.",
+      );
+      trEl("#emptyResetBtn", "Show All Destinations");
+    }
+
+    // Halaman Rekomendasi (rekomendasi.html)
+    if (document.getElementById("prefForm")) {
+      trEl(".page-header h1", "Find Destinations That Fit You");
+      trEl(
+        ".page-header p",
+        "Pick an interest, slide your budget limit, and choose your available time. We rank the <strong>top 5 matching places</strong> with clear scores and reasons.",
+        "html",
+      );
+      document.querySelectorAll("#minatPills [data-minat]").forEach((btn) => {
+        trEl(btn, tCategory(btn.dataset.minat));
+      });
+      trEl(".reco-alt-switch span", "Prioritize hidden spots (+5)");
+      trEl('label[for="inputAnggaran"]', "Budget Limit");
+      document.querySelectorAll(".reco-mini-presets [data-budget]").forEach((btn) => {
+        const b = Number(btn.dataset.budget);
+        trEl(btn, b === 0 ? "Free" : `${Math.round(b / 1000)}k`);
+      });
+      const durHead = document.querySelector(".reco-dur-col .reco-col-head");
+      if (durHead) {
+        const spans = durHead.querySelectorAll("span");
+        if (spans[0]) trEl(spans[0], "Available Visit Time");
+        if (spans[1]) trEl(spans[1], "Click to switch");
+      }
+      document.querySelectorAll("#durasiPills [data-durasi]").forEach((btn) => {
+        const d = btn.dataset.durasi;
+        trEl(btn, d === "1" ? "1 Hr" : `${d} Hrs`);
+      });
+      trEl(".reco-sc-label", "Quick try:");
+      trEl('[data-scenario="alam"]', "Nature · Rp35k · 2 Hrs");
+      trEl('[data-scenario="edukasi"]', "Education · Rp20k · 1.5 Hrs");
+      trEl('[data-scenario="kampung"]', "Tourism Village · Rp40k · 2.5 Hrs");
+      trEl('[data-scenario="keluarga"]', "Family · Rp60k · 2.5 Hrs");
+      trEl(".reco-clean-bar .badge", "Weights: Interest 45 · Cost 30 · Time 25");
+    }
+
+    // Halaman Detail (detail.html)
+    if (document.getElementById("detailContainer")) {
+      trEl('#relatedSection a[href="index.html"]', "← Back to Home");
+    }
+
+    // Halaman Login (login.html)
+    if (document.getElementById("loginForm")) {
+      trEl(".auth-visual .hero-eyebrow", "✨ Group 4 (Haswa Kost) • Balanced DIY Tourism");
+      trEl(".auth-visual h1", "Explore Jogja & Sleman More Personally");
+      trEl(
+        ".auth-visual p",
+        "Sign in to save your favorite places, write reviews under your profile, and get personalized picks matched to your interest, budget, and time.",
+      );
+      const authStats = document.querySelectorAll(".auth-mini-stats .stat-label");
+      if (authStats[0]) trEl(authStats[0], "Curated Destinations");
+      if (authStats[1]) trEl(authStats[1], "Hidden Spots");
+      trEl(
+        ".auth-visual-note span:last-child",
+        "Connected directly to <strong>JogjaAI</strong> &amp; <strong>Transparent Match Scoring</strong>",
+        "html",
+      );
+      trEl("#tabWisatawan", "🎒 Traveler");
+      trEl("#tabStaf", "🏛️ Tourism Staff / Admin");
+      trEl('label[for="loginPass"]', "Password");
+      trEl("#loginPass", "Enter password", "placeholder");
+      trEl(".auth-remember span", "Remember me on this device");
+      trEl('label[for="regNama"]', "Full Name");
+      trEl("#regNama", "e.g. Alex Pratama", "placeholder");
+      trEl('label[for="regPass"]', "Create Password (min. 6 chars)");
+      trEl("#regPass", "Minimum 6 characters", "placeholder");
+      trEl('#registerForm button[type="submit"]', "✨ Create Account & Sign In");
+      trEl("#demoBox > span", "⚡ 1-click demo:");
+      trEl('[data-quick-role="wisatawan"]', "🎒 Traveler");
+      trEl('[data-quick-role="staf"]', "🏛️ Tourism Staff");
+      trEl("#googleDivider span", "or");
+      trEl("#googleLoginBtn span", "Continue with Google");
+      trEl('.auth-form-inner a[href="index.html"]', "🧭 Continue as Guest");
+    }
+
+    // Halaman Dashboard Staf (admin.html)
+    if (document.getElementById("adminDashboard")) {
+      trEl("#staffGuard h1", "Tourism Staff & Admin Only");
+      trEl('#staffGuard a[href*="login.html"]', "🏛️ Sign in as Tourism Staff");
+      trEl("#quickStaffDemoBtn", "⚡ 1-Click Staff Demo");
+      trEl('#staffGuard a[href="index.html"]', "← Back to Home");
+
+      trEl(".admin-hero h1", "DIY Tourism Management Dashboard");
+      trEl(
+        "#staffWelcomeSub",
+        "Manage destinations, set Hidden Spot priorities to distribute visitor flow, and moderate visitor reviews.",
+      );
+      trEl("#openAddDestBtn", "+ Add Destination");
+      trEl('.admin-hero-actions a[href="qr-expo.html"]', "📱 Expo Booth QR");
+      trEl("#resetDataBtn", "↺ Reset 25 Default Items");
+
+      trEl('#adminSearchInput', "Search destination or district...", "placeholder");
+      trEl('#adminFilterKat option[value="Semua"]', "All Categories");
+      trEl('#adminFilterKat option[value="Alam"]', "Nature");
+      trEl('#adminFilterKat option[value="Budaya & Sejarah"]', "Culture & Heritage");
+      trEl('#adminFilterKat option[value="Edukasi"]', "Education");
+      trEl('#adminFilterKat option[value="Keluarga"]', "Family");
+      trEl('#adminFilterKat option[value="Kuliner"]', "Culinary");
+      trEl('#adminFilterKat option[value="Kampung Wisata"]', "Tourism Village");
+      trEl('#adminFilterWilayah option[value="Semua"]', "All Regions");
+      trEl('#adminFilterWilayah option[value="Kota Yogyakarta"]', "Yogyakarta City");
+      trEl('#adminFilterStatus option[value="Semua"]', "Popular & Hidden Spots");
+      trEl('#adminFilterStatus option[value="alternatif"]', "Hidden Spot");
+      trEl('#adminFilterStatus option[value="populer"]', "Popular");
+      trEl(
+        ".admin-table-hint > span:first-child",
+        "💡 Click the <strong>Hidden Spot / Popular</strong> pill to toggle a destination's balance status instantly.",
+        "html",
+      );
+      const ths = document.querySelectorAll(".admin-table th");
+      if (ths[0]) trEl(ths[0], "Destination");
+      if (ths[1]) trEl(ths[1], "Category");
+      if (ths[2]) trEl(ths[2], "Cost & Time");
+      if (ths[3]) trEl(ths[3], "Status");
+      if (ths[4]) trEl(ths[4], "Actions");
+
+      trEl("#revSearchInput", "Search destination, reviewer, or comment keyword...", "placeholder");
+      trEl('[data-rev-filter="all"]', "All");
+      trEl('[data-rev-filter="low"]', "Rating 1–3");
+      trEl('[data-rev-filter="user"]', "New Reviews");
+      trEl(".mod-side-head > span:first-child", "Destinations");
+      trEl("#revPaneDetailLink", "Open page →");
+    }
+  }
+
+  function setLang(nextLang, silent = false) {
+    const clean = nextLang === "en" ? "en" : "id";
+    try {
+      localStorage.setItem(LANG_KEY, clean);
+    } catch (_e) {}
+    applyStaticTranslations();
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    renderAccountBar();
+    window.dispatchEvent(new CustomEvent("jj:langchange", { detail: { lang: clean } }));
+    if (!silent) {
+      showToast(clean === "en" ? "🌐 Switched to English" : "🌐 Bahasa diubah ke Indonesia");
+    }
+  }
+
   function formatRupiah(amount) {
-    if (amount === 0) return "Gratis";
+    if (amount === 0) return t("Gratis", "Free");
     return "Rp" + Number(amount).toLocaleString("id-ID");
   }
 
@@ -136,6 +544,12 @@ window.AppUtils = (() => {
   }
 
   function formatDurasi(menit) {
+    if (isEn()) {
+      if (menit < 60) return `${menit} min`;
+      const jam = Math.floor(menit / 60);
+      const sisa = menit % 60;
+      return sisa === 0 ? `${jam} hr${jam > 1 ? "s" : ""}` : `${jam}h ${sisa}m`;
+    }
     if (menit < 60) return `${menit} menit`;
     const jam = Math.floor(menit / 60);
     const sisa = menit % 60;
@@ -213,27 +627,28 @@ window.AppUtils = (() => {
 
   function renderStatusBadge(status) {
     if (status === "alternatif") {
-      return '<span class="badge badge-alternatif">Tempat Tersembunyi</span>';
+      return `<span class="badge badge-alternatif">${t("Tempat Tersembunyi", "Hidden Spot")}</span>`;
     }
-    return '<span class="badge badge-populer">Populer</span>';
+    return `<span class="badge badge-populer">${t("Populer", "Popular")}</span>`;
   }
 
   function renderDestinationCard(d) {
     const ratingText = window.ReviewsStore
       ? (() => {
           const s = ReviewsStore.getSummary(d);
-          return `<span class="cine-rating" title="Rating dari ${s.count} ulasan"><span class="cine-star">★</span> ${s.avg.toFixed(1)}</span>`;
+          return `<span class="cine-rating" title="${t(`Rating dari ${s.count} ulasan`, `Rated from ${s.count} reviews`)}"><span class="cine-star">★</span> ${s.avg.toFixed(1)}</span>`;
         })()
       : "";
 
     const isFav = window.AuthStore ? AuthStore.isFavorite(d.id) : false;
     const isAlt = d.status_popularitas === "alternatif";
+    const catLabel = escapeHtml(tCategory(d.kategori));
     const topPill = isAlt
-      ? '<span class="cine-pill cine-pill-alt">Tempat Tersembunyi</span>'
-      : `<span class="cine-pill cine-pill-cat">${escapeHtml(d.kategori)}</span>`;
+      ? `<span class="cine-pill cine-pill-alt">${t("Tempat Tersembunyi", "Hidden Spot")}</span>`
+      : `<span class="cine-pill cine-pill-cat">${catLabel}</span>`;
     const subTag = isAlt
-      ? `<span class="cine-pill cine-pill-sub">${escapeHtml(d.kategori)}</span>`
-      : '<span class="cine-pill cine-pill-sub">Populer</span>';
+      ? `<span class="cine-pill cine-pill-sub">${catLabel}</span>`
+      : `<span class="cine-pill cine-pill-sub">${t("Populer", "Popular")}</span>`;
 
     return `
       <article class="card card-cine" data-href="detail.html?id=${d.id}">
@@ -249,9 +664,9 @@ window.AppUtils = (() => {
             type="button"
             class="card-fav-btn cine-fav-btn ${isFav ? "active" : ""}"
             data-card-fav="${d.id}"
-            aria-label="${isFav ? "Hapus dari favorit" : "Simpan ke favorit"}"
+            aria-label="${isFav ? t("Hapus dari favorit", "Remove from favorites") : t("Simpan ke favorit", "Save to favorites")}"
             aria-pressed="${isFav ? "true" : "false"}"
-            title="${isFav ? "Tersimpan di Favorit" : "Simpan ke Favorit"}"
+            title="${isFav ? t("Tersimpan di Favorit", "Saved in Favorites") : t("Simpan ke Favorit", "Save to Favorites")}"
           >
             ${isFav ? "★" : "☆"}
           </button>
@@ -259,7 +674,7 @@ window.AppUtils = (() => {
 
         <div class="cine-bottom">
           <div class="cine-meta-row">
-            <span class="cine-loc">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)}</span>
+            <span class="cine-loc">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(tRegion(d.kabupaten_kota))}</span>
             ${ratingText}
           </div>
           <h3 class="cine-title">
@@ -270,11 +685,11 @@ window.AppUtils = (() => {
               <strong>${formatEstimasi(d.estimasi_biaya)}</strong>
               <span class="cine-dur">• ${formatDurasi(d.durasi_menit)}</span>
             </span>
-            <a href="detail.html?id=${d.id}" class="cine-cta">Buka <span class="cine-cta-arrow" aria-hidden="true">→</span></a>
+            <a href="detail.html?id=${d.id}" class="cine-cta">${t("Buka", "View")} <span class="cine-cta-arrow" aria-hidden="true">→</span></a>
           </div>
           <div class="cine-reveal">
-            <p class="cine-desc">${escapeHtml(d.deskripsi)}</p>
-            <span class="cine-hours">🕒 ${escapeHtml(d.jam_buka)}</span>
+            <p class="cine-desc">${escapeHtml(tDesc(d))}</p>
+            <span class="cine-hours">🕒 ${escapeHtml(tHours(d.jam_buka))}</span>
           </div>
         </div>
       </article>
@@ -309,10 +724,10 @@ window.AppUtils = (() => {
     const btn = document.getElementById("themeToggleBtn");
     if (btn) {
       btn.innerHTML = isDark
-        ? '<span aria-hidden="true">☀️</span><span class="theme-toggle-label">Terang</span>'
-        : '<span aria-hidden="true">🌙</span><span class="theme-toggle-label">Gelap</span>';
-      btn.setAttribute("aria-label", isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
-      btn.title = isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap";
+        ? `<span aria-hidden="true">☀️</span><span class="theme-toggle-label">${t("Terang", "Light")}</span>`
+        : `<span aria-hidden="true">🌙</span><span class="theme-toggle-label">${t("Gelap", "Dark")}</span>`;
+      btn.setAttribute("aria-label", isDark ? t("Ganti ke mode terang", "Switch to light mode") : t("Ganti ke mode gelap", "Switch to dark mode"));
+      btn.title = isDark ? t("Ganti ke mode terang", "Switch to light mode") : t("Ganti ke mode gelap", "Switch to dark mode");
     }
   }
 
@@ -326,6 +741,21 @@ window.AppUtils = (() => {
     const navbarInner = document.querySelector(".navbar-inner");
     const navToggle = document.getElementById("navToggle");
     if (navbarInner && !document.getElementById("themeToggleBtn")) {
+      const langWrap = document.createElement("div");
+      langWrap.id = "langSwitch";
+      langWrap.className = "lang-switch";
+      langWrap.setAttribute("role", "group");
+      langWrap.setAttribute("aria-label", "Pilih bahasa / Switch language");
+      langWrap.innerHTML = `
+        <button type="button" class="lang-btn ${!isEn() ? "active" : ""}" data-set-lang="id" aria-pressed="${!isEn()}">ID</button>
+        <button type="button" class="lang-btn ${isEn() ? "active" : ""}" data-set-lang="en" aria-pressed="${isEn()}">EN</button>
+      `;
+      langWrap.querySelectorAll("[data-set-lang]").forEach((lb) => {
+        lb.addEventListener("click", () => {
+          if (lb.dataset.setLang !== getLang()) setLang(lb.dataset.setLang);
+        });
+      });
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.id = "themeToggleBtn";
@@ -333,13 +763,14 @@ window.AppUtils = (() => {
       btn.addEventListener("click", () => {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         applyTheme(next);
-        showToast(next === "dark" ? "🌙 Mode Gelap aktif" : "☀️ Mode Terang aktif");
+        showToast(next === "dark" ? t("🌙 Mode Gelap aktif", "🌙 Dark mode on") : t("☀️ Mode Terang aktif", "☀️ Light mode on"));
       });
 
       const rightWrap = document.createElement("div");
       rightWrap.className = "navbar-right";
       const navEl = navbarInner.querySelector("nav");
       if (navEl) rightWrap.appendChild(navEl);
+      rightWrap.appendChild(langWrap);
       rightWrap.appendChild(btn);
 
       const accountBar = document.createElement("div");
@@ -365,7 +796,7 @@ window.AppUtils = (() => {
       backdrop.innerHTML = `
         <div class="fav-modal-card" role="dialog" aria-modal="true" aria-label="Destinasi Favorit">
           <div class="fav-modal-head">
-            <h3>⭐ Destinasi Favorit Saya</h3>
+            <h3 id="favModalTitle">⭐ Destinasi Favorit Saya</h3>
             <button type="button" class="btn btn-outline btn-sm" id="closeFavModal">✕</button>
           </div>
           <div class="fav-modal-body" id="favModalBody"></div>
@@ -380,6 +811,9 @@ window.AppUtils = (() => {
       });
     }
 
+    const titleEl = document.getElementById("favModalTitle");
+    if (titleEl) titleEl.textContent = t("⭐ Destinasi Favorit Saya", "⭐ My Saved Places");
+
     const body = document.getElementById("favModalBody");
     const dataset = await loadDataset();
     const byId = new Map((dataset.destinasi || []).map((d) => [d.id, d]));
@@ -390,7 +824,10 @@ window.AppUtils = (() => {
         body.innerHTML = `
           <div style="text-align:center; padding: 24px 10px; color: var(--text-muted); font-size: 0.9rem;">
             <div style="font-size: 2rem; margin-bottom: 8px;">⭐</div>
-            Belum ada destinasi yang disimpan.<br />Buka halaman detail destinasi lalu klik <strong>Simpan ke Favorit</strong>!
+            ${t(
+              "Belum ada destinasi yang disimpan.<br />Buka halaman detail destinasi lalu klik <strong>Simpan ke Favorit</strong>!",
+              "No saved destinations yet.<br />Tap the star on any place to save it here!",
+            )}
           </div>
         `;
         return;
@@ -403,9 +840,9 @@ window.AppUtils = (() => {
           <div class="fav-item-row">
             <a href="detail.html?id=${d.id}" class="fav-item-link">
               <div class="fav-item-title">${escapeHtml(d.nama)}</div>
-              <div class="fav-item-sub">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(d.kabupaten_kota)} • ${formatEstimasi(d.estimasi_biaya)}</div>
+              <div class="fav-item-sub">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(tRegion(d.kabupaten_kota))} • ${formatEstimasi(d.estimasi_biaya)}</div>
             </a>
-            <button type="button" class="btn btn-outline btn-sm" data-unfav="${d.id}" title="Hapus dari favorit">Hapus</button>
+            <button type="button" class="btn btn-outline btn-sm" data-unfav="${d.id}" title="${t("Hapus dari favorit", "Remove from favorites")}">${t("Hapus", "Remove")}</button>
           </div>
         `,
         )
@@ -418,7 +855,7 @@ window.AppUtils = (() => {
           syncCardFavButtons(id, false);
           drawFavs();
           renderAccountBar();
-          showToast("Dihapus dari daftar favorit.");
+          showToast(t("Dihapus dari daftar favorit.", "Removed from favorites."));
         });
       });
     }
@@ -463,7 +900,7 @@ window.AppUtils = (() => {
       const nextUrl = encodeURIComponent(
         (window.location.pathname.split("/").pop() || "index.html") + window.location.search,
       );
-      bar.innerHTML = `<a href="login.html?next=${nextUrl}" class="nav-login-pill">👤 Masuk</a>`;
+      bar.innerHTML = `<a href="login.html?next=${nextUrl}" class="nav-login-pill">👤 ${t("Masuk", "Sign In")}</a>`;
       return;
     }
 
@@ -475,12 +912,12 @@ window.AppUtils = (() => {
       : `<span>${initials}</span>`;
 
     bar.innerHTML = `
-      <button type="button" class="nav-fav-btn" id="navFavBtn" title="Destinasi Favorit (${favCount})" aria-label="Destinasi Favorit">
+      <button type="button" class="nav-fav-btn" id="navFavBtn" title="${t("Destinasi Favorit", "Saved Places")} (${favCount})" aria-label="${t("Destinasi Favorit", "Saved Places")}">
         <span>${favCount > 0 ? "★" : "☆"}</span>
         ${favCount > 0 ? `<span class="nav-fav-count">${favCount}</span>` : ""}
       </button>
 
-      <button type="button" class="profile-avatar-btn ${isStaff ? "is-staff" : ""}" id="profileAvatarBtn" aria-label="Menu akun ${escapeHtml(user.nama)}" aria-expanded="false" title="${escapeHtml(user.nama)}${isStaff ? " • Staf Dinas" : ""}">
+      <button type="button" class="profile-avatar-btn ${isStaff ? "is-staff" : ""}" id="profileAvatarBtn" aria-label="${t("Menu akun", "Account menu")} ${escapeHtml(user.nama)}" aria-expanded="false" title="${escapeHtml(user.nama)}${isStaff ? t(" • Staf Dinas", " • Tourism Staff") : ""}">
         ${avatarInner}
         <span class="profile-online-dot" aria-hidden="true"></span>
       </button>
@@ -491,17 +928,17 @@ window.AppUtils = (() => {
           <div style="min-width:0;">
             <div class="profile-drop-name">${escapeHtml(user.nama)}</div>
             <div class="profile-drop-email">${escapeHtml(user.email || user.username)}</div>
-            <span class="badge ${isStaff ? "badge-staff" : "badge-alternatif"}" style="margin-top:4px; font-size:0.68rem;">${isStaff ? "🏛️ " : ""}${escapeHtml(user.roleLabel || "Wisatawan")}</span>
+            <span class="badge ${isStaff ? "badge-staff" : "badge-alternatif"}" style="margin-top:4px; font-size:0.68rem;">${isStaff ? "🏛️ " : ""}${escapeHtml(user.roleLabel || t("Wisatawan", "Traveler"))}</span>
           </div>
         </div>
         <div class="profile-menu-list">
-          ${isStaff ? '<a href="admin.html" class="profile-menu-item staff-highlight">🏛️ Dashboard Staf Dinas</a>' : ""}
-          <button type="button" class="profile-menu-item" id="changeAvatarBtn">📷 Ganti Foto Profil</button>
+          ${isStaff ? `<a href="admin.html" class="profile-menu-item staff-highlight">🏛️ ${t("Dashboard Staf Dinas", "Tourism Staff Dashboard")}</a>` : ""}
+          <button type="button" class="profile-menu-item" id="changeAvatarBtn">📷 ${t("Ganti Foto Profil", "Change Profile Photo")}</button>
           <input type="file" id="avatarFileInput" accept="image/*" hidden />
-          <button type="button" class="profile-menu-item" id="openFavMenuBtn">⭐ Destinasi Favorit (${favCount})</button>
-          <a href="rekomendasi.html" class="profile-menu-item">✨ Cari Rekomendasi Personal</a>
-          ${isStaff ? '<a href="qr-expo.html" class="profile-menu-item">📱 QR Code Stand Expo</a>' : ""}
-          <button type="button" class="profile-menu-item danger" id="logoutAccountBtn">🚪 Keluar dari Akun</button>
+          <button type="button" class="profile-menu-item" id="openFavMenuBtn">⭐ ${t("Destinasi Favorit", "Saved Places")} (${favCount})</button>
+          <a href="rekomendasi.html" class="profile-menu-item">✨ ${t("Cari Rekomendasi Personal", "Personalized Finder")}</a>
+          ${isStaff ? `<a href="qr-expo.html" class="profile-menu-item">📱 ${t("QR Code Stand Expo", "Expo Booth QR")}</a>` : ""}
+          <button type="button" class="profile-menu-item danger" id="logoutAccountBtn">🚪 ${t("Keluar dari Akun", "Sign Out")}</button>
         </div>
       </div>
     `;
@@ -647,11 +1084,11 @@ window.AppUtils = (() => {
           if (nowFav) {
             showToast(
               AuthStore.getUser()
-                ? "⭐ Disimpan ke daftar favorit!"
-                : "⭐ Disimpan! Masuk akun untuk melihat daftar favoritmu.",
+                ? t("⭐ Disimpan ke daftar favorit!", "⭐ Saved to favorites!")
+                : t("⭐ Disimpan! Masuk akun untuk melihat daftar favoritmu.", "⭐ Saved! Sign in to view your favorites."),
             );
           } else {
-            showToast("Dihapus dari daftar favorit.");
+            showToast(t("Dihapus dari daftar favorit.", "Removed from favorites."));
           }
           return;
         }
@@ -760,6 +1197,7 @@ window.AppUtils = (() => {
     }
 
     syncStaffNavLink();
+    applyStaticTranslations();
 
     function setOpen(open) {
       links.classList.toggle("open", open);
@@ -794,6 +1232,17 @@ window.AppUtils = (() => {
   }
 
     return {
+    getLang,
+    isEn,
+    setLang,
+    t,
+    tCategory,
+    tRegion,
+    tStatus,
+    tHours,
+    tDesc,
+    tFacility,
+    applyStaticTranslations,
     loadDataset,
     saveCustomDestination,
     deleteCustomDestination,
