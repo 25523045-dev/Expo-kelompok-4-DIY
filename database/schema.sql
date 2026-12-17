@@ -58,3 +58,34 @@ CREATE TABLE IF NOT EXISTS ulasan (
         ON DELETE CASCADE,
       INDEX idx_ulasan_destinasi (destinasi_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. Tabel Pengguna (K-09 & K-14)
+    CREATE TABLE IF NOT EXISTS users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      username VARCHAR(60) NOT NULL UNIQUE,
+      email VARCHAR(120) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL DEFAULT '',
+      nama VARCHAR(100) NOT NULL,
+      role ENUM('wisatawan', 'staf', 'admin') NOT NULL DEFAULT 'wisatawan',
+      role_label VARCHAR(60) NOT NULL DEFAULT 'Wisatawan',
+      provider VARCHAR(20) NOT NULL DEFAULT 'local',
+      avatar LONGTEXT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    -- 5. Tabel Destinasi Favorit Pengguna
+    CREATE TABLE IF NOT EXISTS favorit (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      destinasi_id INT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_user_destinasi (user_id, destinasi_id),
+      CONSTRAINT fk_favorit_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+      CONSTRAINT fk_favorit_destinasi
+        FOREIGN KEY (destinasi_id) REFERENCES destinasi(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
