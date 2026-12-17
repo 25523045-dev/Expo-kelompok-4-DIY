@@ -21,10 +21,15 @@
       guardMessage.innerHTML = `Kamu sedang masuk sebagai <strong>${AppUtils.escapeHtml(currentUser.nama)}</strong> (${AppUtils.escapeHtml(currentUser.roleLabel || "Wisatawan")}). Dashboard pengelolaan data hanya terbuka untuk akun <strong>Staf Dinas</strong> atau <strong>Administrator</strong>.`;
     }
     if (quickStaffDemoBtn) {
-      quickStaffDemoBtn.addEventListener("click", () => {
-        const res = AuthStore.login("staf_dinpar", "staf123", "staf");
-        if (res.ok) {
-          window.location.reload();
+      quickStaffDemoBtn.addEventListener("click", async () => {
+        quickStaffDemoBtn.disabled = true;
+        try {
+          const res = await AuthStore.loginAsync("staf_dinpar", "staf123", "staf");
+          if (res.ok) {
+            window.location.reload();
+          }
+        } finally {
+          quickStaffDemoBtn.disabled = false;
         }
       });
     }
@@ -951,11 +956,31 @@
       const id = Number(toggleBtn.dataset.toggleStatus);
       const dest = destinations.find((d) => Number(d.id) === id);
       if (!dest) return;
-      const updated = AppUtils.toggleDestinationStatus(dest);
+      const nextStatus =
+        dest.status_popularitas === "alternatif" ? "populer" : "alternatif";
+      let updatedInDb = false;
+      try {
+        const res = await fetch("../backend/api/admin_destinations.php", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...dest,
+            id,
+            kategori_id: Number(dest.kategori_id) || KATEGORI_ID_MAP[dest.kategori] || 1,
+            status_popularitas: nextStatus,
+          }),
+        });
+        const json = await res.json();
+        if (res.ok && json.success) updatedInDb = true;
+      } catch (_err) {}
+
+      if (!updatedInDb) {
+        AppUtils.toggleDestinationStatus(dest);
+      }
       AppUtils.showToast(
-        updated.status_popularitas === "alternatif"
-          ? `${dest.nama} diubah jadi Tempat Tersembunyi`
-          : `${dest.nama} diubah jadi Destinasi Populer`,
+        nextStatus === "alternatif"
+          ? `${dest.nama} diubah jadi Tempat Tersembunyi${updatedInDb ? " (MySQL)" : ""}`
+          : `${dest.nama} diubah jadi Destinasi Populer${updatedInDb ? " (MySQL)" : ""}`,
       );
       reloadData();
       return;
@@ -1162,6 +1187,13 @@
 
   window.addEventListener("jj:langchange", () => {
     renderAll();
+  });
+
+  window.addEventListener("jj:reviews-synced", () => {
+    if (destinations.length > 0) {
+      renderKpis();
+      renderReviewsTab();
+    }
   });
 
   await reloadData();

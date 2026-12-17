@@ -1072,6 +1072,18 @@ window.AppUtils = (() => {
     // Klik tombol Favorit di kartu & klik area kartu destinasi
     if (!document.body.dataset.cardClickReady) {
       document.body.dataset.cardClickReady = "1";
+      window.addEventListener("jj:favorites-synced", () => {
+        if (!window.AuthStore) return;
+        renderAccountBar();
+        document.querySelectorAll("[data-card-fav]").forEach((el) => {
+          const id = Number(el.dataset.cardFav);
+          syncCardFavButtons(id, AuthStore.isFavorite(id));
+        });
+        document.querySelectorAll("[data-detail-fav]").forEach((el) => {
+          const id = Number(el.dataset.detailFav);
+          syncCardFavButtons(id, AuthStore.isFavorite(id));
+        });
+      });
       document.addEventListener("click", (e) => {
         const favBtn = e.target.closest("[data-card-fav]");
         if (favBtn && window.AuthStore) {

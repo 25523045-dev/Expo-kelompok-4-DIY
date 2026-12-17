@@ -935,6 +935,11 @@
 
   renderReviewsSection();
 
+  // Sinkronkan ulang daftar ulasan saat data terbaru selesai ditarik dari MySQL
+  window.addEventListener('jj:reviews-synced', () => {
+    renderReviewsSection();
+  });
+
   // ---------- 5. Destinasi Serupa & Alternatif ----------
   if (relatedList.length > 0) {
     relatedSection.hidden = false;

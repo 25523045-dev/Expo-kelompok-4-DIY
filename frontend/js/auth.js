@@ -63,6 +63,7 @@ window.AuthStore = (() => {
       .then((json) => {
         if (json && json.ok && Array.isArray(json.favorites)) {
           writeJson(FAVS_KEY, json.favorites);
+          window.dispatchEvent(new CustomEvent("jj:favorites-synced"));
         }
       })
       .catch(() => {});
