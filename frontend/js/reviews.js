@@ -5,43 +5,200 @@
  */
 
 window.ReviewsStore = (() => {
-  const USER_REVIEWS_KEY = 'jj_user_reviews_v1';
-  const LIKED_KEY = 'jj_helpful_likes_v1';
-  const DELETED_REVIEWS_KEY = 'jj_deleted_reviews_v1';
+  const USER_REVIEWS_KEY = "jj_user_reviews_v1";
+  const LIKED_KEY = "jj_helpful_likes_v1";
+  const DELETED_REVIEWS_KEY = "jj_deleted_reviews_v1";
 
-  const AVATAR_COLORS = ['#5c3a21', '#c97a2b', '#2e6f56', '#3a5a8c', '#8c3b3b', '#6b4e71'];
+  const AVATAR_COLORS = [
+    "#5c3a21",
+    "#c97a2b",
+    "#2e6f56",
+    "#3a5a8c",
+    "#8c3b3b",
+    "#6b4e71",
+  ];
 
   // Ulasan khusus untuk beberapa destinasi utama
   const CUSTOM_SEEDS = {
     1: [
-      { id: 's-1-1', nama: 'Dimas Pratama', badge: 'Local Guide • 24 ulasan', rating: 5, tipe: 'Keluarga', tanggal: '2 minggu lalu', komentar: 'Wajib dikunjungi kalau ke Jogja! Arsitektur Jawa klasiknya masih sangat terjaga, abdi dalem ramah, dan pas datang pagi bisa sekalian lihat pertunjukan karawitan.', helpful: 14 },
-      { id: 's-1-2', nama: 'Nadia Kusuma', badge: 'Wisatawan', rating: 4, tipe: 'Pasangan', tanggal: '1 bulan lalu', komentar: 'Koleksi pusaka dan sejarah Kesultanannya lengkap banget. Saranku datang sebelum jam 10 pagi biar belum terlalu ramai rombongan wisata.', helpful: 9 },
-      { id: 's-1-3', nama: 'Rizky Hidayat', badge: 'Local Guide • 11 ulasan', rating: 5, tipe: 'Solo', tanggal: '2 bulan lalu', komentar: 'Tiketnya terjangkau banget untuk wisata sejarah seikonik ini. Cocok banget dilanjut jalan kaki ke Taman Sari atau Pasar Ngasem.', helpful: 7 }
+      {
+        id: "s-1-1",
+        nama: "Dimas Pratama",
+        badge: "Local Guide • 24 ulasan",
+        rating: 5,
+        tipe: "Keluarga",
+        tanggal: "2 minggu lalu",
+        komentar:
+          "Wajib dikunjungi kalau ke Jogja! Arsitektur Jawa klasiknya masih sangat terjaga, abdi dalem ramah, dan pas datang pagi bisa sekalian lihat pertunjukan karawitan.",
+        helpful: 14,
+      },
+      {
+        id: "s-1-2",
+        nama: "Nadia Kusuma",
+        badge: "Wisatawan",
+        rating: 4,
+        tipe: "Pasangan",
+        tanggal: "1 bulan lalu",
+        komentar:
+          "Koleksi pusaka dan sejarah Kesultanannya lengkap banget. Saranku datang sebelum jam 10 pagi biar belum terlalu ramai rombongan wisata.",
+        helpful: 9,
+      },
+      {
+        id: "s-1-3",
+        nama: "Rizky Hidayat",
+        badge: "Local Guide • 11 ulasan",
+        rating: 5,
+        tipe: "Solo",
+        tanggal: "2 bulan lalu",
+        komentar:
+          "Tiketnya terjangkau banget untuk wisata sejarah seikonik ini. Cocok banget dilanjut jalan kaki ke Taman Sari atau Pasar Ngasem.",
+        helpful: 7,
+      },
     ],
     2: [
-      { id: 's-2-1', nama: 'Aulia Rahmawati', badge: 'Local Guide • 19 ulasan', rating: 5, tipe: 'Teman', tanggal: '1 minggu lalu', komentar: 'Spot fotonya estetik banget, terutama di kolam pemandian dan Sumur Gumuling. Pakai jasa pemandu lokal bikin cerita sejarahnya jauh lebih hidup!', helpful: 16 },
-      { id: 's-2-2', nama: 'Bagas Setiawan', badge: 'Wisatawan', rating: 4, tipe: 'Pasangan', tanggal: '3 minggu lalu', komentar: 'Tempatnya unik dan teduh, cuma kalau akhir pekan agak antre di lorong bawah tanah. Pagi hari paling nyaman.', helpful: 6 }
+      {
+        id: "s-2-1",
+        nama: "Aulia Rahmawati",
+        badge: "Local Guide • 19 ulasan",
+        rating: 5,
+        tipe: "Teman",
+        tanggal: "1 minggu lalu",
+        komentar:
+          "Spot fotonya estetik banget, terutama di kolam pemandian dan Sumur Gumuling. Pakai jasa pemandu lokal bikin cerita sejarahnya jauh lebih hidup!",
+        helpful: 16,
+      },
+      {
+        id: "s-2-2",
+        nama: "Bagas Setiawan",
+        badge: "Wisatawan",
+        rating: 4,
+        tipe: "Pasangan",
+        tanggal: "3 minggu lalu",
+        komentar:
+          "Tempatnya unik dan teduh, cuma kalau akhir pekan agak antre di lorong bawah tanah. Pagi hari paling nyaman.",
+        helpful: 6,
+      },
     ],
     8: [
-      { id: 's-8-1', nama: 'Putri Wulandari', badge: 'Local Guide • 32 ulasan', rating: 5, tipe: 'Teman', tanggal: '5 hari lalu', komentar: 'Suasana malam di Malioboro selalu ngangenin! Jalur pedestriannya luas, enak buat jalan santai sambil jajan di Teras Malioboro.', helpful: 21 },
-      { id: 's-8-2', nama: 'Hendra Wijaya', badge: 'Wisatawan', rating: 4, tipe: 'Keluarga', tanggal: '2 minggu lalu', komentar: 'Kuliner dan oleh-oleh lengkap sekali. Kalau tidak suka keramaian pas weekend, bisa coba alternatif Pasar Ngasem atau Kampung Kauman dekat sini.', helpful: 12 }
+      {
+        id: "s-8-1",
+        nama: "Putri Wulandari",
+        badge: "Local Guide • 32 ulasan",
+        rating: 5,
+        tipe: "Teman",
+        tanggal: "5 hari lalu",
+        komentar:
+          "Suasana malam di Malioboro selalu ngangenin! Jalur pedestriannya luas, enak buat jalan santai sambil jajan di Teras Malioboro.",
+        helpful: 21,
+      },
+      {
+        id: "s-8-2",
+        nama: "Hendra Wijaya",
+        badge: "Wisatawan",
+        rating: 4,
+        tipe: "Keluarga",
+        tanggal: "2 minggu lalu",
+        komentar:
+          "Kuliner dan oleh-oleh lengkap sekali. Kalau tidak suka keramaian pas weekend, bisa coba alternatif Pasar Ngasem atau Kampung Kauman dekat sini.",
+        helpful: 12,
+      },
     ],
     13: [
-      { id: 's-13-1', nama: 'Fajar Nugroho', badge: 'Local Guide • 17 ulasan', rating: 5, tipe: 'Teman', tanggal: '4 hari lalu', komentar: 'Tempat tersembunyi terbaik buat lihat puncak Gunung Merapi dari jarak dekat! Datang jam 6 pagi pas cuaca cerah, pemandangannya luar biasa dan udaranya sejuk.', helpful: 18 },
-      { id: 's-13-2', nama: 'Sinta Dewi', badge: 'Wisatawan', rating: 5, tipe: 'Pasangan', tanggal: '3 minggu lalu', komentar: 'Jauh lebih tenang dibanding spot populer lain. Ngopi hangat di warung pinggir gardu pandang sambil lihat Merapi benar-benar worth it.', helpful: 10 }
+      {
+        id: "s-13-1",
+        nama: "Fajar Nugroho",
+        badge: "Local Guide • 17 ulasan",
+        rating: 5,
+        tipe: "Teman",
+        tanggal: "4 hari lalu",
+        komentar:
+          "Tempat tersembunyi terbaik buat lihat puncak Gunung Merapi dari jarak dekat! Datang jam 6 pagi pas cuaca cerah, pemandangannya luar biasa dan udaranya sejuk.",
+        helpful: 18,
+      },
+      {
+        id: "s-13-2",
+        nama: "Sinta Dewi",
+        badge: "Wisatawan",
+        rating: 5,
+        tipe: "Pasangan",
+        tanggal: "3 minggu lalu",
+        komentar:
+          "Jauh lebih tenang dibanding spot populer lain. Ngopi hangat di warung pinggir gardu pandang sambil lihat Merapi benar-benar worth it.",
+        helpful: 10,
+      },
     ],
     14: [
-      { id: 's-14-1', nama: 'Keluarga Santoso', badge: 'Local Guide • 15 ulasan', rating: 5, tipe: 'Keluarga', tanggal: '1 minggu lalu', komentar: 'Anak-anak betah banget main air di sungai yang jernih! Masuknya bayar sukarela, rumputnya hijau luas buat piknik santai bareng keluarga.', helpful: 19 },
-      { id: 's-14-2', nama: 'Rani Puspita', badge: 'Wisatawan', rating: 5, tipe: 'Teman', tanggal: '1 bulan lalu', komentar: 'Adem banget suasananya. Makanan di kafe tepi sungainya juga ramah di kantong, pas buat healing singkat 2 jam di Sleman.', helpful: 11 }
+      {
+        id: "s-14-1",
+        nama: "Keluarga Santoso",
+        badge: "Local Guide • 15 ulasan",
+        rating: 5,
+        tipe: "Keluarga",
+        tanggal: "1 minggu lalu",
+        komentar:
+          "Anak-anak betah banget main air di sungai yang jernih! Masuknya bayar sukarela, rumputnya hijau luas buat piknik santai bareng keluarga.",
+        helpful: 19,
+      },
+      {
+        id: "s-14-2",
+        nama: "Rani Puspita",
+        badge: "Wisatawan",
+        rating: 5,
+        tipe: "Teman",
+        tanggal: "1 bulan lalu",
+        komentar:
+          "Adem banget suasananya. Makanan di kafe tepi sungainya juga ramah di kantong, pas buat healing singkat 2 jam di Sleman.",
+        helpful: 11,
+      },
     ],
     16: [
-      { id: 's-16-1', nama: 'Kevin Saputra', badge: 'Local Guide • 40 ulasan', rating: 5, tipe: 'Keluarga', tanggal: '6 hari lalu', komentar: 'Megah luar biasa! Datang sekitar jam 3 sore supaya tidak terlalu panas dan dapat cahaya golden hour yang cantik banget untuk foto.', helpful: 24 },
-      { id: 's-16-2', nama: 'Maya Lestari', badge: 'Wisatawan', rating: 5, tipe: 'Pasangan', tanggal: '3 minggu lalu', komentar: 'Kompleksnya sangat terawat dan bersih. Kalau mau suasana lebih tenang setelah dari sini, sekalian mampir ke Candi Ijo di atas bukit.', helpful: 13 }
+      {
+        id: "s-16-1",
+        nama: "Kevin Saputra",
+        badge: "Local Guide • 40 ulasan",
+        rating: 5,
+        tipe: "Keluarga",
+        tanggal: "6 hari lalu",
+        komentar:
+          "Megah luar biasa! Datang sekitar jam 3 sore supaya tidak terlalu panas dan dapat cahaya golden hour yang cantik banget untuk foto.",
+        helpful: 24,
+      },
+      {
+        id: "s-16-2",
+        nama: "Maya Lestari",
+        badge: "Wisatawan",
+        rating: 5,
+        tipe: "Pasangan",
+        tanggal: "3 minggu lalu",
+        komentar:
+          "Kompleksnya sangat terawat dan bersih. Kalau mau suasana lebih tenang setelah dari sini, sekalian mampir ke Candi Ijo di atas bukit.",
+        helpful: 13,
+      },
     ],
     23: [
-      { id: 's-23-1', nama: 'Andi Kurniawan', badge: 'Local Guide • 28 ulasan', rating: 5, tipe: 'Keluarga', tanggal: '3 hari lalu', komentar: 'Pisang goreng hangat, sayur lodeh, dan telur krispinya juara banget! Makan di saung pinggir sawah dengan angin sepoi-sepoi Kaliurang bikin betah.', helpful: 22 },
-      { id: 's-23-2', nama: 'Larasati Putri', badge: 'Wisatawan', rating: 4, tipe: 'Teman', tanggal: '2 minggu lalu', komentar: 'Rasanya autentik masakan ndeso dan harganya murah banget. Cuma perlu datang lebih pagi kalau akhir pekan karena antreannya cepat panjang.', helpful: 9 }
-    ]
+      {
+        id: "s-23-1",
+        nama: "Andi Kurniawan",
+        badge: "Local Guide • 28 ulasan",
+        rating: 5,
+        tipe: "Keluarga",
+        tanggal: "3 hari lalu",
+        komentar:
+          "Pisang goreng hangat, sayur lodeh, dan telur krispinya juara banget! Makan di saung pinggir sawah dengan angin sepoi-sepoi Kaliurang bikin betah.",
+        helpful: 22,
+      },
+      {
+        id: "s-23-2",
+        nama: "Larasati Putri",
+        badge: "Wisatawan",
+        rating: 4,
+        tipe: "Teman",
+        tanggal: "2 minggu lalu",
+        komentar:
+          "Rasanya autentik masakan ndeso dan harganya murah banget. Cuma perlu datang lebih pagi kalau akhir pekan karena antreannya cepat panjang.",
+        helpful: 9,
+      },
+    ],
   };
 
   // Generator ulasan bawaan realistis untuk destinasi lainnya agar seluruh 25 tempat punya komentar
@@ -50,12 +207,15 @@ window.ReviewsStore = (() => {
     if (CUSTOM_SEEDS[dest.id]) return CUSTOM_SEEDS[dest.id];
 
     const names = [
-      ['Anisa Rahma', 'Local Guide • 14 ulasan', 'Teman'],
-      ['Budi Santoso', 'Wisatawan', 'Keluarga'],
-      ['Clara Wijaya', 'Local Guide • 9 ulasan', 'Pasangan']
+      ["Anisa Rahma", "Local Guide • 14 ulasan", "Teman"],
+      ["Budi Santoso", "Wisatawan", "Keluarga"],
+      ["Clara Wijaya", "Local Guide • 9 ulasan", "Pasangan"],
     ];
-    const isAlt = dest.status_popularitas === 'alternatif';
-    const firstFacility = String(dest.fasilitas || 'area parkir').split(',')[0].trim().toLowerCase();
+    const isAlt = dest.status_popularitas === "alternatif";
+    const firstFacility = String(dest.fasilitas || "area parkir")
+      .split(",")[0]
+      .trim()
+      .toLowerCase();
 
     return [
       {
@@ -64,11 +224,11 @@ window.ReviewsStore = (() => {
         badge: names[0][1],
         rating: 5,
         tipe: names[0][2],
-        tanggal: '1 minggu lalu',
+        tanggal: "1 minggu lalu",
         komentar: isAlt
           ? `${dest.nama} benar-benar tempat tersembunyi di ${dest.kecamatan}! Suasananya tenang, tidak berdesakan, dan biaya sekitar ${AppUtils.formatEstimasi(dest.estimasi_biaya)} sangat sepadan.`
           : `Pengalaman seru berkunjung ke ${dest.nama}! Lokasinya strategis di ${dest.kecamatan}, fasilitas seperti ${firstFacility} tertata rapi dan nyaman.`,
-        helpful: 6 + (dest.id % 11)
+        helpful: 6 + (dest.id % 11),
       },
       {
         id: `s-${dest.id}-2`,
@@ -76,9 +236,9 @@ window.ReviewsStore = (() => {
         badge: names[1][1],
         rating: dest.id % 3 === 0 ? 4 : 5,
         tipe: names[1][2],
-        tanggal: '3 minggu lalu',
+        tanggal: "3 minggu lalu",
         komentar: `Cocok banget buat kamu yang suka wisata ${dest.kategori.toLowerCase()}. Durasi ${AppUtils.formatDurasi(dest.durasi_menit)} pas buat menikmati semua sudut tempat ini.`,
-        helpful: 4 + (dest.id % 7)
+        helpful: 4 + (dest.id % 7),
       },
       {
         id: `s-${dest.id}-3`,
@@ -86,10 +246,10 @@ window.ReviewsStore = (() => {
         badge: names[2][1],
         rating: 4,
         tipe: names[2][2],
-        tanggal: '1 bulan lalu',
+        tanggal: "1 bulan lalu",
         komentar: `Akses menuju ${dest.kecamatan}, ${dest.kabupaten_kota} mudah diikuti lewat Google Maps. Datang pagi saat baru buka (${dest.jam_buka}) supaya lebih sejuk dan leluasa foto-foto.`,
-        helpful: 3 + (dest.id % 5)
-      }
+        helpful: 3 + (dest.id % 5),
+      },
     ];
   }
 
@@ -120,6 +280,31 @@ window.ReviewsStore = (() => {
     return new Set(readJson(DELETED_REVIEWS_KEY, []));
   }
 
+  const API_URL = "../backend/api/reviews.php";
+  let dbReviewsMap = {};
+
+  async function syncFromBackend() {
+    try {
+      const res = await fetch(API_URL, { cache: "no-store" });
+      if (!res.ok) return false;
+      const json = await res.json();
+      if (!json.success || !Array.isArray(json.ulasan)) return false;
+
+      const grouped = {};
+      json.ulasan.forEach((r) => {
+        const key = Number(r.destinasi_id);
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(r);
+      });
+      dbReviewsMap = grouped;
+      window.dispatchEvent(new CustomEvent("jj:reviews-synced"));
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+  syncFromBackend();
+
   function getReviews(dest) {
     const userMap = getUserReviewsMap();
     const userList = Array.isArray(userMap[dest.id]) ? userMap[dest.id] : [];
@@ -127,18 +312,33 @@ window.ReviewsStore = (() => {
     const liked = getLikedSet();
     const deleted = getDeletedSet();
 
-    return [...userList, ...seeds]
+    const dbList = Array.isArray(dbReviewsMap[dest.id])
+      ? dbReviewsMap[dest.id]
+      : [];
+    return [...dbList, ...userList, ...seeds]
       .filter((r) => !deleted.has(r.id))
       .map((r) => ({
         ...r,
-        isUserReview: String(r.id).startsWith('u-'),
+        isUserReview:
+          String(r.id).startsWith("u-") || String(r.id).startsWith("db-"),
         liked: liked.has(r.id),
-        helpfulCount: (r.helpful || 0) + (liked.has(r.id) ? 1 : 0)
+        helpfulCount: (r.helpful || 0) + (liked.has(r.id) ? 1 : 0),
       }));
   }
 
   function deleteReview(destId, reviewId) {
     const idStr = String(reviewId);
+    if (idStr.startsWith("db-")) {
+      if (Array.isArray(dbReviewsMap[destId])) {
+        dbReviewsMap[destId] = dbReviewsMap[destId].filter(
+          (r) => String(r.id) !== idStr,
+        );
+      }
+      fetch(`${API_URL}?id=${encodeURIComponent(idStr)}`, {
+        method: "DELETE",
+      }).catch(() => {});
+      return true;
+    }
     const map = getUserReviewsMap();
     if (Array.isArray(map[destId])) {
       const next = map[destId].filter((r) => String(r.id) !== idStr);
@@ -162,7 +362,7 @@ window.ReviewsStore = (() => {
           ...rev,
           destinasiId: dest.id,
           destinasiNama: dest.nama,
-          destinasiKategori: dest.kategori
+          destinasiKategori: dest.kategori,
         });
       });
     });
@@ -185,15 +385,42 @@ window.ReviewsStore = (() => {
     const entry = {
       id: `u-${destId}-${Date.now()}`,
       nama: String(nama).trim().slice(0, 50),
-      badge: 'Pengunjung Baru',
+      badge: "Pengunjung Baru",
       rating: Math.min(5, Math.max(1, Number(rating) || 5)),
-      tipe: String(tipe || 'Wisatawan'),
-      tanggal: 'Baru saja',
+      tipe: String(tipe || "Wisatawan"),
+      tanggal: "Baru saja",
       komentar: String(komentar).trim().slice(0, 400),
-      helpful: 0
+      helpful: 0,
     };
     map[destId] = [entry, ...list];
     writeJson(USER_REVIEWS_KEY, map);
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        destinasi_id: Number(destId),
+        nama: entry.nama,
+        badge: entry.badge,
+        rating: entry.rating,
+        tipe: entry.tipe,
+        komentar: entry.komentar,
+      }),
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && json.ulasan) {
+          // Hapus salinan sementara di localStorage agar tidak dobel dengan data MySQL
+          const latest = getUserReviewsMap();
+          if (Array.isArray(latest[destId])) {
+            latest[destId] = latest[destId].filter((r) => r.id !== entry.id);
+            writeJson(USER_REVIEWS_KEY, latest);
+          }
+          if (!Array.isArray(dbReviewsMap[destId])) dbReviewsMap[destId] = [];
+          dbReviewsMap[destId] = [json.ulasan, ...dbReviewsMap[destId]];
+          window.dispatchEvent(new CustomEvent("jj:reviews-synced"));
+        }
+      })
+      .catch(() => {});
     return entry;
   }
 
@@ -202,6 +429,13 @@ window.ReviewsStore = (() => {
     if (liked.has(reviewId)) liked.delete(reviewId);
     else liked.add(reviewId);
     writeJson(LIKED_KEY, Array.from(liked));
+    if (String(reviewId).startsWith("db-") && liked.has(reviewId)) {
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "helpful", id: reviewId }),
+      }).catch(() => {});
+    }
     return liked.has(reviewId);
   }
 
@@ -221,18 +455,21 @@ window.ReviewsStore = (() => {
 
   function getAvatarColor(name) {
     let hash = 0;
-    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 997;
+    for (let i = 0; i < name.length; i++)
+      hash = (hash * 31 + name.charCodeAt(i)) % 997;
     return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
   }
 
   function getInitials(name) {
-    const parts = String(name || 'W').trim().split(/\s+/);
-    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'W';
+    const parts = String(name || "W")
+      .trim()
+      .split(/\s+/);
+    return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "W";
   }
 
   function renderStars(rating) {
     const full = Math.round(Number(rating) || 0);
-    return '★'.repeat(full) + '☆'.repeat(Math.max(0, 5 - full));
+    return "★".repeat(full) + "☆".repeat(Math.max(0, 5 - full));
   }
 
   return {
@@ -246,6 +483,7 @@ window.ReviewsStore = (() => {
     getSummary,
     getAvatarColor,
     getInitials,
-    renderStars
+    syncFromBackend,
+    renderStars,
   };
 })();

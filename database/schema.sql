@@ -41,3 +41,20 @@ CREATE TABLE IF NOT EXISTS destinasi (
   INDEX idx_destinasi_filter (kategori_id, estimasi_biaya, durasi_menit),
   INDEX idx_destinasi_popularitas (status_popularitas)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ulasan (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      destinasi_id INT NOT NULL,
+      nama VARCHAR(100) NOT NULL,
+      badge VARCHAR(80) NOT NULL DEFAULT 'Wisatawan',
+      rating TINYINT NOT NULL,
+      tipe VARCHAR(30) NOT NULL DEFAULT 'Solo',
+      komentar TEXT NOT NULL,
+      helpful INT NOT NULL DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_ulasan_destinasi
+        FOREIGN KEY (destinasi_id) REFERENCES destinasi(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+      INDEX idx_ulasan_destinasi (destinasi_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
