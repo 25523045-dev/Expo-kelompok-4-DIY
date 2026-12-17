@@ -31,26 +31,27 @@
         ];
     }
   
-    function ensureStaffSeed(PDO $pdo): void 
+    function ensureStaffSeed(PDO $pdo): void
     {
         $defaults = [
-            ['staf_dinpar', 'staf@dinparjogja.go.id', 'staf123', 'Sari Puspita', 'staf', 'Staf Dinas Pariwisata'], 
+            ['wisatawan', 'wisatawan@jogja.id', 'jogja2026', 'Nasywan Kuswanto', 'wisatawan', 'Wisatawan'],
+            ['staf_dinpar', 'staf@dinpar.jogjaprov.go.id', 'staf123', 'Staf Dinas Pariwisata', 'staf', 'Staf Dinas Pariwisata'],
             ['admin', 'admin@jogjajelajah.id', 'admin123', 'Administrator Sistem', 'admin', 'Administrator'],
         ];
-        $stmt = $pdo->prepare(' 
-            INSERT IGNORE INTO users (username, email, password_hash, nama, role, role_label, provider) 
-            VALUES (:u, :e, :p, :n, :r, :rl, "local")
-        '); 
+        $stmt = $pdo->prepare("
+            INSERT IGNORE INTO users (username, email, password_hash, nama, role, role_label, provider)
+            VALUES (:u, :e, :p, :n, :r, :rl, 'local')
+        ");
         foreach ($defaults as [$u, $e, $pass, $n, $r, $rl]) {
             $stmt->execute([
                 ':u'  => $u,
-                ':e'  => $e, 
+                ':e'  => $e,
                 ':p'  => password_hash($pass, PASSWORD_DEFAULT),
-                ':n'  => $n, 
+                ':n'  => $n,
                 ':r'  => $r,
                 ':rl' => $rl,
             ]);
-        } 
+        }
     }
   
     try {
@@ -87,10 +88,10 @@
                 $username = $baseUser . '_' . substr((string) time(), -4);
             }
   
-            $stmt = $pdo->prepare(' 
+            $stmt = $pdo->prepare("
                 INSERT INTO users (username, email, password_hash, nama, role, role_label, provider)
-                VALUES (:u, :e, :p, :n, "wisatawan", "Wisatawan", "local")
-            ');
+                VALUES (:u, :e, :p, :n, 'wisatawan', 'Wisatawan', 'local')
+            ");
             $stmt->execute([
                 ':u' => $username,
                 ':e' => $email, 
@@ -152,17 +153,18 @@
                     $username = $baseUser . '_' . substr((string) time(), -4);
                 }
 
-                $ins = $pdo->prepare('
+                $ins = $pdo->prepare("
                     INSERT INTO users (username, email, password_hash, nama, role, role_label, provider, avatar)
-                    VALUES (:u, :e, "", :n, "wisatawan", "Akun Google", "google", :av)
-                ');
+                    VALUES (:u, :e, '', :n, 'wisatawan', 'Akun Google', 'google', :av)
+                ");
                 $ins->execute([':u' => $username, ':e' => $email, ':n' => $nama, ':av' => $avatar]);
                 $newId = (int) $pdo->lastInsertId();
                 $user = $pdo->query("SELECT * FROM users WHERE id = {$newId}")->fetch();
             } else {
-                $upd = $pdo->prepare('UPDATE users SET nama = :n, avatar = COALESCE(NULLIF(:av, ""), avatar) WHERE id = :id');
-                $upd->execute([':n' => $nama, ':av' => $avatar, ':id' => $user['id']]);
-                $user = $pdo->query("SELECT * FROM users WHERE id = {$user['id']}")->fetch();
+                $upd = $pdo->prepare("UPDATE users SET nama = :n, avatar = COALESCE(NULLIF(:av, ''), avatar) WHERE id = :id");
+                $upd->execute([':n' => $nama, ':av' => $avatar, ':id' => (int) $user['id']]);
+                $userId = (int) $user['id'];
+                $user = $pdo->query("SELECT * FROM users WHERE id = {$userId}")->fetch();
             }
 
             sendJson(['ok' => true, 'user' => formatUser($user)]);

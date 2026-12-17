@@ -12,6 +12,37 @@ window.AuthStore = (() => {
   const AUTH_API = "../backend/api/auth.php";
   const FAV_API = "../backend/api/favorites.php";
 
+  async function postAuthApi(payload, timeoutMs = 4500) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(AUTH_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
+      // 5xx berarti MySQL mati / tabel belum di-import -> fallback mulus ke localStorage
+      if (res.status >= 500) {
+        return { reachable: false };
+      }
+      const text = await res.text();
+      if (!text || text.trim().startsWith("<")) {
+        // GitHub Pages HTML error atau Live Server (:5500) yang mengembalikan source PHP mentah
+        return { reachable: false };
+      }
+      const json = JSON.parse(text);
+      if (!json || typeof json.ok !== "boolean") {
+        return { reachable: false };
+      }
+      return { reachable: true, status: res.status, data: json };
+    } catch (_err) {
+      if (timer) clearTimeout(timer);
+      return { reachable: false };
+    }
+  }
+
   function syncAuth(payload) {
     return fetch(AUTH_API, {
       method: "POST",
@@ -19,16 +50,16 @@ window.AuthStore = (() => {
       keepalive: true,
       body: JSON.stringify(payload),
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
   }
 
   function syncFavoritesFromBackend(user = getUser()) {
-    if (!user || !user.username) return;
-    fetch(`${FAV_API}?username=${encodeURIComponent(user.username)}`, {
+    if (!user || !user.username) return Promise.resolve();
+    return fetch(`${FAV_API}?username=${encodeURIComponent(user.username)}`, {
       cache: "no-store",
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (json && json.ok && Array.isArray(json.favorites)) {
           writeJson(FAVS_KEY, json.favorites);
@@ -136,6 +167,7 @@ window.AuthStore = (() => {
 
   function saveSession(user) {
     const safeUser = {
+      id: user.id || undefined,
       username: user.username,
       email: user.email,
       nama: user.nama,
@@ -143,13 +175,146 @@ window.AuthStore = (() => {
       roleLabel:
         user.roleLabel ||
         (user.role === "wisatawan" ? "Wisatawan" : "Staf Dinas"),
+      provider: user.provider || "local",
       avatar: user.avatar || "",
     };
     writeJson(SESSION_KEY, safeUser);
     return safeUser;
   }
 
-  function login(identifier, password, expectedRole = null) {
+  function cacheAccountLocally(user, plainPassword = "") {
+    const accounts = getAccounts();
+    const idx = accounts.findIndex(
+      (a) =>
+        (a.email && user.email && a.email.toLowerCase() === user.email.toLowerCase()) ||
+        (a.username && user.username && a.username.toLowerCase() === user.username.toLowerCase()),
+    );
+    const merged = {
+      username: user.username,
+      email: user.email,
+      password: plainPassword || (idx !== -1 ? accounts[idx].password : ""),
+      nama: user.nama,
+      role: user.role,
+      roleLabel:
+        user.roleLabel ||
+        (user.role === "wisatawan" ? "Wisatawan" : "Staf Dinas"),
+      provider: user.provider || "local",
+      avatar: user.avatar || (idx !== -1 ? accounts[idx].avatar : ""),
+    };
+    if (idx !== -1) accounts[idx] = merged;
+    else accounts.push(merged);
+    writeJson(ACCOUNTS_KEY, accounts);
+  }
+
+  async function loginAsync(identifier, password, expectedRole = null) {
+    const cleanId = String(identifier || "")
+      .trim()
+      .toLowerCase();
+    const cleanPass = String(password || "");
+    if (!cleanId || !cleanPass) {
+      return { ok: false, message: "Mohon isi email/username dan kata sandi." };
+    }
+
+    const remote = await postAuthApi({
+      action: "login",
+      identifier: cleanId,
+      password: cleanPass,
+      expectedRole: expectedRole || "",
+    });
+
+    if (remote.reachable) {
+      if (!remote.data.ok || !remote.data.user) {
+        return {
+          ok: false,
+          message: remote.data.message || "Email/username atau kata sandi tidak cocok.",
+          source: "mysql",
+        };
+      }
+      const session = saveSession(remote.data.user);
+      cacheAccountLocally(remote.data.user, cleanPass);
+      await syncFavoritesFromBackend(session);
+      return { ok: true, user: session, source: "mysql" };
+    }
+
+    // Fallback otomatis ke localStorage (untuk GitHub Pages / Live Server / MySQL mati)
+    return { ...login(cleanId, cleanPass, expectedRole, true), source: "local" };
+  }
+
+  async function registerAsync({ nama, email, password }) {
+    const cleanName = String(nama || "")
+      .trim()
+      .slice(0, 50);
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
+    const cleanPass = String(password || "");
+
+    if (cleanName.length < 2) {
+      return { ok: false, message: "Nama lengkap minimal 2 karakter." };
+    }
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      return { ok: false, message: "Masukkan alamat email yang valid." };
+    }
+    if (cleanPass.length < 6) {
+      return { ok: false, message: "Kata sandi minimal 6 karakter." };
+    }
+
+    const remote = await postAuthApi({
+      action: "register",
+      nama: cleanName,
+      email: cleanEmail,
+      password: cleanPass,
+    });
+
+    if (remote.reachable) {
+      if (!remote.data.ok || !remote.data.user) {
+        return {
+          ok: false,
+          message: remote.data.message || "Gagal mendaftarkan akun.",
+          source: "mysql",
+        };
+      }
+      const session = saveSession(remote.data.user);
+      cacheAccountLocally(remote.data.user, cleanPass);
+      return { ok: true, user: session, source: "mysql" };
+    }
+
+    return { ...register({ nama: cleanName, email: cleanEmail, password: cleanPass }, true), source: "local" };
+  }
+
+  async function loginWithGoogleAsync({ nama, email, avatar = "" }) {
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
+    const cleanName =
+      String(nama || "")
+        .trim()
+        .slice(0, 50) || cleanEmail.split("@")[0];
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      return {
+        ok: false,
+        message: "Masukkan alamat email Google (@gmail.com) yang valid.",
+      };
+    }
+
+    const remote = await postAuthApi({
+      action: "google",
+      nama: cleanName,
+      email: cleanEmail,
+      avatar,
+    });
+
+    if (remote.reachable && remote.data.ok && remote.data.user) {
+      const session = saveSession(remote.data.user);
+      cacheAccountLocally(remote.data.user);
+      await syncFavoritesFromBackend(session);
+      return { ok: true, user: session, source: "mysql" };
+    }
+
+    return { ...loginWithGoogle({ nama: cleanName, email: cleanEmail, avatar }, true), source: "local" };
+  }
+
+  function login(identifier, password, expectedRole = null, skipRemoteSync = false) {
     const cleanId = String(identifier || "")
       .trim()
       .toLowerCase();
@@ -181,16 +346,18 @@ window.AuthStore = (() => {
     }
 
     const session = saveSession(found);
-    syncAuth({
-      action: "login",
-      identifier: cleanId,
-      password: cleanPass,
-      expectedRole: expectedRole || "",
-    }).then(() => syncFavoritesFromBackend(session));
+    if (!skipRemoteSync) {
+      syncAuth({
+        action: "login",
+        identifier: cleanId,
+        password: cleanPass,
+        expectedRole: expectedRole || "",
+      }).then(() => syncFavoritesFromBackend(session));
+    }
     return { ok: true, user: session };
   }
 
-  function register({ nama, email, password }) {
+  function register({ nama, email, password }, skipRemoteSync = false) {
     const cleanName = String(nama || "")
       .trim()
       .slice(0, 50);
@@ -232,16 +399,18 @@ window.AuthStore = (() => {
     accounts.push(newAccount);
     writeJson(ACCOUNTS_KEY, accounts);
     const session = saveSession(newAccount);
-    syncAuth({
-      action: "register",
-      nama: cleanName,
-      email: cleanEmail,
-      password: cleanPass,
-    });
+    if (!skipRemoteSync) {
+      syncAuth({
+        action: "register",
+        nama: cleanName,
+        email: cleanEmail,
+        password: cleanPass,
+      });
+    }
     return { ok: true, user: session };
   }
 
-  function loginWithGoogle({ nama, email, avatar = "" }) {
+  function loginWithGoogle({ nama, email, avatar = "" }, skipRemoteSync = false) {
     const cleanEmail = String(email || "")
       .trim()
       .toLowerCase();
@@ -283,12 +452,14 @@ window.AuthStore = (() => {
     }
 
     const session = saveSession(found);
-    syncAuth({
-      action: "google",
-      nama: cleanName,
-      email: cleanEmail,
-      avatar,
-    }).then(() => syncFavoritesFromBackend(session));
+    if (!skipRemoteSync) {
+      syncAuth({
+        action: "google",
+        nama: cleanName,
+        email: cleanEmail,
+        avatar,
+      }).then(() => syncFavoritesFromBackend(session));
+    }
     return { ok: true, user: session };
   }
 
@@ -360,8 +531,11 @@ window.AuthStore = (() => {
     getUser,
     isStaff,
     login,
+    loginAsync,
     loginWithGoogle,
+    loginWithGoogleAsync,
     register,
+    registerAsync,
     updateAvatar,
     logout,
     getInitials,

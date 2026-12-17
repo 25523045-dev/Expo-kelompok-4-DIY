@@ -367,47 +367,75 @@
       });
 
       document.querySelectorAll('[data-quick-user]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const res = AuthStore.login(btn.dataset.quickUser, btn.dataset.quickPass, btn.dataset.quickRole);
-          if (res.ok) {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const res = await AuthStore.loginAsync(btn.dataset.quickUser, btn.dataset.quickPass, btn.dataset.quickRole);
+            if (!res.ok) {
+              showAlert(res.message, true);
+              return;
+            }
             const target = getTargetAfterLogin(res.user);
             showAlert(`✅ Berhasil masuk sebagai ${res.user.nama}! Mengarahkan...`, false);
             setTimeout(() => {
               window.location.href = target;
             }, 450);
+          } finally {
+            btn.disabled = false;
           }
         });
       });
 
-      loginForm.addEventListener('submit', (e) => {
+      loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const res = AuthStore.login(loginId.value, loginPass.value, activeRole);
-        if (!res.ok) {
-          showAlert(res.message, true);
-          return;
+        const prevText = loginSubmitBtn.textContent;
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = AppUtils.t('Memeriksa akun...', 'Signing in...');
+        try {
+          const res = await AuthStore.loginAsync(loginId.value, loginPass.value, activeRole);
+          if (!res.ok) {
+            showAlert(res.message, true);
+            return;
+          }
+          const target = getTargetAfterLogin(res.user);
+          showAlert(`✅ Selamat datang, ${res.user.nama}!`, false);
+          setTimeout(() => {
+            window.location.href = target;
+          }, 450);
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = prevText;
         }
-        const target = getTargetAfterLogin(res.user);
-        showAlert(`✅ Selamat datang, ${res.user.nama}!`, false);
-        setTimeout(() => {
-          window.location.href = target;
-        }, 450);
       });
 
-      registerForm.addEventListener('submit', (e) => {
+      const registerSubmitBtn = registerForm.querySelector('button[type="submit"]');
+      registerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const res = AuthStore.register({
-          nama: document.getElementById('regNama').value,
-          email: document.getElementById('regEmail').value,
-          password: document.getElementById('regPass').value
-        });
-        if (!res.ok) {
-          showAlert(res.message, true);
-          return;
+        const prevText = registerSubmitBtn ? registerSubmitBtn.textContent : '';
+        if (registerSubmitBtn) {
+          registerSubmitBtn.disabled = true;
+          registerSubmitBtn.textContent = AppUtils.t('Mendaftarkan akun...', 'Creating account...');
         }
-        showAlert(`✅ Akun ${res.user.nama} berhasil dibuat!`, false);
-        setTimeout(() => {
-          window.location.href = redirectTo;
-        }, 550);
+        try {
+          const res = await AuthStore.registerAsync({
+            nama: document.getElementById('regNama').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPass').value
+          });
+          if (!res.ok) {
+            showAlert(res.message, true);
+            return;
+          }
+          showAlert(`✅ Akun ${res.user.nama} berhasil dibuat!`, false);
+          setTimeout(() => {
+            window.location.href = redirectTo;
+          }, 550);
+        } finally {
+          if (registerSubmitBtn) {
+            registerSubmitBtn.disabled = false;
+            registerSubmitBtn.textContent = prevText;
+          }
+        }
       });
 
       // ---------- Login Google Asli (Google Identity Services OAuth 2.0) ----------
@@ -453,7 +481,7 @@
               if (!infoRes.ok) throw new Error('Gagal mengambil profil Google');
               const profile = await infoRes.json();
 
-              const res = AuthStore.loginWithGoogle({
+              const res = await AuthStore.loginWithGoogleAsync({
                 nama: profile.name || profile.given_name || 'Pengguna Google',
                 email: profile.email || '',
                 avatar: profile.picture || ''
@@ -463,6 +491,8 @@
                 setTimeout(() => {
                   window.location.href = redirectTo;
                 }, 450);
+              } else {
+                showAlert(res.message || 'Gagal masuk dengan Google.', true);
               }
             } catch (_err) {
               showAlert('Gagal mengambil data profil Google. Coba lagi.', true);
