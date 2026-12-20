@@ -1,0 +1,120 @@
+# =============================================================================
+# Docker Compose — Tugas Besar SJK Kelompok 4 (Haswa Kost)
+# Arsitektur 4 Container Terpisah (3 Wajib + 1 Bonus DNS):
+#   1. web    : Apache + PHP 8.2 (Aplikasi JogjaJelajah PABW)
+#   2. db     : MySQL 8.0 + Persistent Volume (port 3306 tidak dibuka ke host)
+#   3. nagios : Nagios Core (Monitoring PING, HTTP, MySQL Port 3306, DNS Port 53)
+#   4. dns    : dnsmasq DNS Resolver (Bonus domain lokal kelompok4.sjk.local)
+# =============================================================================
+
+services:
+  # 1. Database Server Container (Terpisah, Persisten, Tidak Diekspos ke Host)
+  db:
+    image: mysql:8.0
+    container_name: jogjajelajah-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD wajib diisi di file .env}
+      MYSQL_DATABASE: ${DB_NAME:-wisata_jogja_db}
+      MYSQL_USER: ${DB_USER:?DB_USER wajib diisi di file .env}
+      MYSQL_PASSWORD: ${DB_PASS:?DB_PASS wajib diisi di file .env}
+      TZ: Asia/Jakarta
+    volumes:
+      # Named volume agar data tetap persisten saat container di-restart
+      - db_data:/var/lib/mysql
+      # Auto-import skema & seed data PABW saat inisialisasi volume pertama kali
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    # Port DB hanya internal di Docker network sjk-net (tidak dibuka ke host)
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    networks:
+      sjk-net:
+        ipv4_address: 172.28.0.20
+
+  # 2. Web Server Container (Apache + PHP 8.2 untuk Aplikasi Web PABW)
+  web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    container_name: jogjajelajah-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8090}:80"
+    environment:
+      # Koneksi ke DB menggunakan nama service Docker ('db'), bukan IP hardcoded
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-wisata_jogja_db}
+      DB_USER: ${DB_USER:?DB_USER wajib diisi di file .env}
+      DB_PASS: ${DB_PASS:?DB_PASS wajib diisi di file .env}
+      TZ: Asia/Jakarta
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      sjk-net:
+        ipv4_address: 172.28.0.10
+
+  # 3. Monitoring Container (Nagios Core memantau Web & DB Server)
+  nagios:
+    build:
+      context: ./docker/nagios
+      dockerfile: Dockerfile
+    container_name: jogjajelajah-nagios
+    restart: unless-stopped
+    ports:
+      - "${NAGIOS_PORT:-8091}:80"
+    environment:
+      NAGIOSADMIN_USER: ${NAGIOS_USER:-nagiosadmin}
+      NAGIOSADMIN_PASS: ${NAGIOS_PASS:?NAGIOS_PASS wajib diisi di file .env}
+      TZ: Asia/Jakarta
+    cap_add:
+      - NET_RAW
+    # Memastikan hostname 'web', 'db', & 'dns' tetap ter-resolve saat container dimatikan
+    # sehingga Nagios melapor status CRITICAL/DOWN (bukan UNKNOWN akibat DNS hilang)
+    extra_hosts:
+      - "web:172.28.0.10"
+      - "db:172.28.0.20"
+      - "dns:172.28.0.40"
+    depends_on:
+      - web
+      - db
+      - dns
+    networks:
+      sjk-net:
+        ipv4_address: 172.28.0.30
+
+  # 4. Bonus DNS Resolver Container (dnsmasq — domain lokal kelompok4.sjk.local)
+  dns:
+    build:
+      context: ./docker/dns
+      dockerfile: Dockerfile
+    container_name: jogjajelajah-dns
+    restart: unless-stopped
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    cap_add:
+      - NET_ADMIN
+    networks:
+      sjk-net:
+        ipv4_address: 172.28.0.40
+
+networks:
+  sjk-net:
+    name: jogjajelajah-sjk-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  db_data:
+    name: jogjajelajah-db-data
