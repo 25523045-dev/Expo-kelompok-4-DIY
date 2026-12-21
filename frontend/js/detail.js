@@ -606,14 +606,21 @@
     });
   }
 
-  // ---------- 4. Ulasan & Komentar Pengunjung (Gaya 1 · Grid 2 Kolom ala Airbnb) ----------
+  // ---------- 4. Ulasan & Komentar Pengunjung (Polished Airbnb + Google Maps UX) ----------
   const ulasanSection = document.getElementById('ulasanSection');
-  let activeReviewFilter = 'semua';
+  let activeReviewFilter = 'semua'; // 'semua' | 'foto' | '5' | '4' | '3' | '2' | '1' | 'low'
+  let activeReviewSort = 'terbaru'; // 'terbaru' | 'membantu' | 'tertinggi' | 'terendah'
+  let activeReviewSearch = '';
+  let activeReviewTopic = '';
+  let shownReviewLimit = 4;
   let isReviewFormOpen = false;
+  let openReplyReviewId = null;
   let draftRating = 5;
   let draftTipe = 'Teman';
   let draftNama = (window.AuthStore && AuthStore.getUser()?.nama) || '';
   let draftKomentar = '';
+  let draftTags = [];
+  let draftFoto = '';
 
   const RATING_TEXT = {
     5: tr('Luar biasa! Sangat direkomendasikan', 'Amazing! Highly recommended'),
@@ -622,6 +629,47 @@
     2: tr('Kurang sesuai ekspektasi', 'Below expectations'),
     1: tr('Perlu banyak perbaikan', 'Needs improvement')
   };
+
+  const QUICK_EXP_TAGS = [
+    { key: 'Spot Foto Bagus', id: '📸 Spot Foto Bagus', en: '📸 Great Photo Spots' },
+    { key: 'Sepi & Adem', id: '🌿 Sepi & Adem', en: '🌿 Quiet & Breezy' },
+    { key: 'Murah & Worth It', id: '💰 Murah & Worth It', en: '💰 Budget-Friendly' },
+    { key: 'Ramah Keluarga', id: '👨‍👩‍👧 Ramah Keluarga', en: '👨‍👩‍👧 Family-Friendly' },
+    { key: 'Parkir Mudah', id: '🅿️ Parkir Mudah', en: '🅿️ Easy Parking' },
+    { key: 'View Keren', id: '🌅 View Keren', en: '🌅 Scenic View' }
+  ];
+
+  function openReviewPhotoModal(src, caption) {
+    let modal = document.getElementById('revPhotoLightbox');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'revPhotoLightbox';
+      modal.className = 'rev-photo-lightbox';
+      modal.innerHTML = `
+        <div class="rev-photo-lb-card" role="dialog" aria-modal="true" aria-label="Foto ulasan pengunjung">
+          <button type="button" class="rev-photo-lb-close" id="closeRevPhotoLb" aria-label="Tutup">✕</button>
+          <img id="revPhotoLbImg" src="" alt="" />
+          <div class="rev-photo-lb-cap" id="revPhotoLbCap"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+      document.getElementById('closeRevPhotoLb').addEventListener('click', () => {
+        modal.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          modal.classList.remove('open');
+        }
+      });
+    }
+    document.getElementById('revPhotoLbImg').src = src;
+    document.getElementById('revPhotoLbImg').alt = caption || dest.nama;
+    document.getElementById('revPhotoLbCap').textContent = caption || '';
+    modal.classList.add('open');
+  }
 
   function buildPositiveTags(d) {
     const tags = [];
@@ -635,11 +683,414 @@
     return tags.slice(0, 3);
   }
 
+  function renderAuthorAvatar(r) {
+    const color = ReviewsStore.getAvatarColor(r.nama);
+    const initials = ReviewsStore.getInitials(r.nama);
+    if (r.avatar) {
+      return `
+        <div class="review-avatar review-avatar-img-wrap" style="background: ${color};" aria-hidden="true">
+          <img src="${h(r.avatar)}" alt="${h(r.nama)}" referrerpolicy="no-referrer" onerror="this.remove()" />
+          <span>${h(initials)}</span>
+        </div>
+      `;
+    }
+    return `<div class="review-avatar" style="background: ${color};" aria-hidden="true">${h(initials)}</div>`;
+  }
+
+  function renderAuthorBadge(badge) {
+    const raw = String(badge || 'Wisatawan');
+    const isGoogle = /google/i.test(raw);
+    const isStaffBadge = /staf|admin|dinas/i.test(raw);
+    const isVerified = isGoogle || isStaffBadge || /terverifikasi|local guide/i.test(raw);
+    if (isGoogle) return `<span class="rev-badge-pill is-google">✓ ${h(raw)}</span>`;
+    if (isStaffBadge) return `<span class="rev-badge-pill is-staff">🏛️ ${h(raw)}</span>`;
+    if (isVerified) return `<span class="rev-badge-pill is-verified">✓ ${h(raw)}</span>`;
+    return `<span>${h(raw)}</span>`;
+  }
+
+  const INSIGHT_TOPICS = [
+    {
+      id: 'foto',
+      labelId: 'spot foto estetik',
+      labelEn: 'great photo spots',
+      pillId: '📸 Spot Foto',
+      pillEn: '📸 Photo Spots',
+      re: /\b(foto|estetik|instagramable|spot|pemandangan|view|panorama|sunset)\b/i
+    },
+    {
+      id: 'hemat',
+      labelId: 'harga yang ramah kantong',
+      labelEn: 'budget-friendly pricing',
+      pillId: '💰 Terjangkau',
+      pillEn: '💰 Affordable',
+      re: /\b(murah|terjangkau|hemat|gratis|worth|tiket|ramah kantong)\b/i
+    },
+    {
+      id: 'tenang',
+      labelId: 'suasana sejuk dan tenang',
+      labelEn: 'calm, breezy atmosphere',
+      pillId: '🌿 Sejuk & Tenang',
+      pillEn: '🌿 Calm & Breezy',
+      re: /\b(tenang|sepi|sejuk|adem|teduh|nyaman|asri|santai)\b/i
+    },
+    {
+      id: 'budaya',
+      labelId: 'nilai budaya dan sejarahnya',
+      labelEn: 'rich heritage & history',
+      pillId: '🏛️ Budaya & Sejarah',
+      pillEn: '🏛️ Heritage',
+      re: /\b(sejarah|budaya|arsitektur|klasik|pusaka|karawitan|tradisional|warisan|candi)\b/i
+    },
+    {
+      id: 'pagi',
+      labelId: 'akses & waktu kunjungan pagi',
+      labelEn: 'easy access & morning visits',
+      pillId: '🌅 Cocok Pagi',
+      pillEn: '🌅 Morning Visit',
+      re: /\b(pagi|akses|maps|parkir|ramah|bersih|keluarga)\b/i
+    },
+    {
+      id: 'kuliner',
+      labelId: 'cita rasa kuliner lokal',
+      labelEn: 'authentic local culinary',
+      pillId: '🍜 Kuliner Lokal',
+      pillEn: '🍜 Local Food',
+      re: /\b(enak|kuliner|jajan|makan|kopi|soto|gudeg|lezat)\b/i
+    }
+  ];
+
+  function getFilteredAndSortedReviews(allReviews) {
+    let list = allReviews.slice();
+    if (activeReviewFilter === 'foto') {
+      list = list.filter((r) => Boolean(r.foto));
+    } else if (activeReviewFilter === 'low') {
+      list = list.filter((r) => Number(r.rating) <= 3);
+    } else if (['5', '4', '3', '2', '1'].includes(activeReviewFilter)) {
+      const targetStar = Number(activeReviewFilter);
+      list = list.filter((r) => Number(r.rating) === targetStar);
+    }
+
+    if (activeReviewTopic) {
+      if (activeReviewTopic.startsWith('tag:')) {
+        const targetTag = activeReviewTopic.slice(4).toLowerCase();
+        list = list.filter((r) => (r.tags || []).some((tg) => String(tg).toLowerCase() === targetTag));
+      } else {
+        const topicObj = INSIGHT_TOPICS.find((t) => t.id === activeReviewTopic);
+        if (topicObj) {
+          list = list.filter((r) => topicObj.re.test(`${r.komentar || ''} ${(r.tags || []).join(' ')}`));
+        }
+      }
+    }
+
+    const q = activeReviewSearch.trim().toLowerCase();
+    if (q) {
+      list = list.filter((r) => {
+        const hay = `${r.nama} ${r.komentar} ${r.tipe} ${(r.tags || []).join(' ')} ${r.staffReply || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    if (activeReviewSort === 'membantu') {
+      list.sort((a, b) => (b.helpfulCount || 0) - (a.helpfulCount || 0) || (b.rating || 0) - (a.rating || 0));
+    } else if (activeReviewSort === 'tertinggi') {
+      list.sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.helpfulCount || 0) - (a.helpfulCount || 0));
+    } else if (activeReviewSort === 'terendah') {
+      list.sort((a, b) => (a.rating || 0) - (b.rating || 0) || (b.helpfulCount || 0) - (a.helpfulCount || 0));
+    }
+    return list;
+  }
+
+  function buildReviewInsights(allReviews, d) {
+    const scored = INSIGHT_TOPICS.map((tp) => {
+      let count = 0;
+      allReviews.forEach((r) => {
+        const hay = `${r.komentar || ''} ${(r.tags || []).join(' ')}`;
+        if (tp.re.test(hay)) count += 1;
+      });
+      return { ...tp, count };
+    })
+      .filter((x) => x.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    const tagCounts = new Map();
+    allReviews.forEach((r) => {
+      (r.tags || []).forEach((tg) => {
+        const k = String(tg || '').trim();
+        if (k) tagCounts.set(k, (tagCounts.get(k) || 0) + 1);
+      });
+    });
+
+    const topTopics = scored.slice(0, 3);
+    if (topTopics.length === 0) {
+      topTopics.push(
+        {
+          id: '',
+          labelId: d.status_popularitas === 'alternatif' ? 'suasana yang lebih tenang' : 'daya tarik ikonik Jogja',
+          labelEn: d.status_popularitas === 'alternatif' ? 'a calmer atmosphere' : 'iconic Jogja charm',
+          pillId: d.status_popularitas === 'alternatif' ? '✨ Suasana Tenang' : '🏛️ Ikonik',
+          pillEn: d.status_popularitas === 'alternatif' ? '✨ Calm Vibe' : '🏛️ Iconic',
+          count: allReviews.length
+        },
+        {
+          id: '',
+          labelId: 'estimasi biaya yang jelas',
+          labelEn: 'clear budget info',
+          pillId: '💰 Terjangkau',
+          pillEn: '💰 Budget-Friendly',
+          count: allReviews.length
+        }
+      );
+    }
+
+    const phraseList = topTopics.map((tp) => `<strong>${h(tr(tp.labelId, tp.labelEn))}</strong>`);
+    const summarySentence =
+      phraseList.length === 1
+        ? tr(`Pengunjung paling sering menyoroti ${phraseList[0]}.`, `Visitors frequently highlight ${phraseList[0]}.`)
+        : phraseList.length === 2
+          ? tr(
+              `Pengunjung paling sering memuji ${phraseList[0]} dan ${phraseList[1]}.`,
+              `Visitors frequently praise ${phraseList[0]} and ${phraseList[1]}.`
+            )
+          : tr(
+              `Pengunjung paling sering memuji ${phraseList[0]}, ${phraseList[1]}, dan ${phraseList[2]}.`,
+              `Visitors frequently praise ${phraseList[0]}, ${phraseList[1]}, and ${phraseList[2]}.`
+            );
+
+    const pills = [];
+    Array.from(tagCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .forEach(([label, count]) => {
+        pills.push({ label, count, topicKey: `tag:${label}` });
+      });
+
+    if (pills.length < 3) {
+      topTopics.forEach((tp) => {
+        if (pills.length >= 3) return;
+        const lbl = tr(tp.pillId, tp.pillEn);
+        if (!pills.some((p) => p.label === lbl)) {
+          pills.push({ label: lbl, count: tp.count, topicKey: tp.id || '' });
+        }
+      });
+    }
+
+    return { summarySentence, pills };
+  }
+
+  function buildReviewCardsHtml(visibleReviews) {
+    if (visibleReviews.length === 0) {
+      return `<div class="empty-state rev-grid-full" style="padding: 28px 18px;">
+        <p style="margin-bottom: 10px;">${tr('Belum ada ulasan yang cocok dengan filter ini.', 'No reviews match this filter yet.')}</p>
+        <button type="button" class="btn btn-outline btn-sm" data-rfilter="reset">${tr('Tampilkan Semua Ulasan', 'Show All Reviews')}</button>
+      </div>`;
+    }
+
+    const activeUser = window.AuthStore ? AuthStore.getUser() : null;
+    const sliced = visibleReviews.slice(0, shownReviewLimit);
+    const remaining = Math.max(0, visibleReviews.length - sliced.length);
+
+    const cardsMarkup = sliced
+      .map((r) => {
+        const photoUrl = r.foto ? ReviewsStore.resolveReviewPhoto(r.foto) : '';
+        const tagsHtml =
+          Array.isArray(r.tags) && r.tags.length > 0
+            ? `<div class="rev-card-tags">${r.tags.map((tg) => `<span class="rev-card-tag">${h(tg)}</span>`).join('')}</div>`
+            : '';
+
+        const photoHtml = photoUrl
+          ? `<button type="button" class="rev-card-photo-btn" data-rev-photo="${h(photoUrl)}" data-rev-photo-cap="${h(r.nama)} • ${h(dest.nama)}" aria-label="${tr('Perbesar foto ulasan', 'Expand review photo')}">
+              <img src="${h(photoUrl)}" alt="${tr('Foto kunjungan dari', 'Visit photo by')} ${h(r.nama)}" loading="lazy" />
+              <span class="rev-card-photo-zoom">🔍 ${tr('Lihat foto', 'View photo')}</span>
+            </button>`
+          : '';
+
+        const staffReplyHtml = r.staffReply
+          ? `<div class="rev-staff-reply-box">
+              <div class="rev-staff-reply-head">
+                <span class="rev-staff-reply-title">🏛️ ${tr('Balasan Resmi', 'Official Reply')} · ${h(r.staffReplyBy || 'Staf Dinas Pariwisata')} <span class="rev-verified-check" title="Terverifikasi">✓</span></span>
+                ${r.staffReplyAt ? `<span class="rev-staff-reply-date">${h(r.staffReplyAt)}</span>` : ''}
+              </div>
+              <p class="rev-staff-reply-text">${h(r.staffReply)}</p>
+            </div>`
+          : '';
+
+        const inlineReplyFormHtml =
+          isStaffUser && openReplyReviewId === String(r.id)
+            ? `<form class="rev-inline-reply-form" data-reply-form="${h(r.id)}">
+                <textarea class="textarea rev-reply-textarea" rows="2" maxlength="500" placeholder="${tr('Tulis tanggapan resmi Dinas Pariwisata (mis. terima kasih atas masukannya...)', 'Write an official Tourism Office response...')}">${h(r.staffReply || '')}</textarea>
+                <div class="rev-inline-reply-actions">
+                  ${r.staffReply ? `<button type="button" class="btn btn-danger-outline btn-sm" data-clear-reply="${h(r.id)}">${tr('Hapus Balasan', 'Remove Reply')}</button>` : ''}
+                  <button type="button" class="btn btn-outline btn-sm" data-cancel-reply>${tr('Batal', 'Cancel')}</button>
+                  <button type="submit" class="btn btn-primary btn-sm">🏛️ ${tr('Kirim Balasan', 'Post Reply')}</button>
+                </div>
+              </form>`
+            : '';
+
+        return `
+          <article class="review-item review-card-airbnb">
+            <div>
+              <div class="review-airbnb-head">
+                <div class="review-user-row">
+                  ${renderAuthorAvatar(r)}
+                  <div>
+                    <div class="review-author">${h(r.nama)}</div>
+                    <div class="review-submeta">
+                      ${renderAuthorBadge(r.badge)}
+                      <span>•</span>
+                      <span>${h(r.displayDate || r.tanggal)}</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="review-visit-tag">${h(r.tipe)}</span>
+              </div>
+
+              <div class="review-rating-line">
+                <span class="rating-stars-inline" aria-label="Rating ${r.rating} dari 5">${ReviewsStore.renderStars(r.rating)}</span>
+                <span class="rev-score-pill">${Number(r.rating).toFixed(1)}</span>
+              </div>
+
+              ${tagsHtml}
+              <p class="review-text">${h(r.komentar)}</p>
+              ${photoHtml}
+              ${staffReplyHtml}
+              ${inlineReplyFormHtml}
+            </div>
+
+            <div class="review-actions-row review-airbnb-foot">
+              <button
+                type="button"
+                class="review-helpful-btn ${r.liked ? 'liked' : ''}"
+                data-helpful-id="${h(r.id)}"
+              >
+                👍 ${tr('Membantu', 'Helpful')} (${r.helpfulCount})
+              </button>
+              <div class="rev-staff-foot-btns">
+                ${
+                  isStaffUser
+                    ? `<button type="button" class="rev-staff-reply-btn" data-open-reply="${h(r.id)}" data-staff-name="${h((activeUser && activeUser.nama) || 'Staf Dinas Pariwisata')}">💬 ${r.staffReply ? tr('Edit Balasan', 'Edit Reply') : tr('Balas Resmi', 'Official Reply')}</button>
+                       <button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="${tr('Hapus ulasan ini (Khusus Staf Dinas)', 'Delete review (Staff only)')}">🗑️ ${tr('Hapus', 'Delete')}</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    const loadMoreMarkup =
+      remaining > 0
+        ? `<div class="rev-load-more-wrap rev-grid-full">
+            <button type="button" class="btn btn-outline rev-load-more-btn" id="revLoadMoreBtn">
+              ${tr(`Tampilkan ${remaining} ulasan lainnya ↓`, `Show ${remaining} more reviews ↓`)}
+            </button>
+          </div>`
+        : '';
+
+    return cardsMarkup + loadMoreMarkup;
+  }
+
+  function bindReviewGridEvents() {
+    const grid = document.getElementById('reviewGridContainer');
+    if (!grid) return;
+
+    grid.querySelectorAll('[data-rfilter="reset"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeReviewFilter = 'semua';
+        activeReviewSearch = '';
+        activeReviewTopic = '';
+        shownReviewLimit = 4;
+        renderReviewsSection();
+      });
+    });
+
+    const loadMoreBtn = document.getElementById('revLoadMoreBtn');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        shownReviewLimit += 4;
+        grid.innerHTML = buildReviewCardsHtml(getFilteredAndSortedReviews(ReviewsStore.getReviews(dest)));
+        bindReviewGridEvents();
+      });
+    }
+
+    grid.querySelectorAll('[data-rev-photo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openReviewPhotoModal(btn.dataset.revPhoto, btn.dataset.revPhotoCap);
+      });
+    });
+
+    grid.querySelectorAll('[data-helpful-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ReviewsStore.toggleHelpful(btn.dataset.helpfulId);
+        renderReviewsSection();
+      });
+    });
+
+    if (isStaffUser) {
+      grid.querySelectorAll('[data-open-reply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rid = btn.dataset.openReply;
+          openReplyReviewId = openReplyReviewId === rid ? null : rid;
+          renderReviewsSection();
+        });
+      });
+
+      grid.querySelectorAll('[data-cancel-reply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openReplyReviewId = null;
+          renderReviewsSection();
+        });
+      });
+
+      grid.querySelectorAll('[data-clear-reply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rid = btn.dataset.clearReply;
+          ReviewsStore.replyReview(dest.id, rid, '');
+          openReplyReviewId = null;
+          renderReviewsSection();
+          AppUtils.showToast(tr('Balasan resmi dihapus.', 'Official reply removed.'));
+        });
+      });
+
+      grid.querySelectorAll('[data-reply-form]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rid = form.dataset.replyForm;
+          const text = (form.querySelector('textarea')?.value || '').trim();
+          if (!text) {
+            AppUtils.showToast(tr('Tulis isi balasan terlebih dahulu.', 'Please write a reply first.'));
+            return;
+          }
+          const staffUser = window.AuthStore ? AuthStore.getUser() : null;
+          const staffName = (staffUser && staffUser.nama) || 'Staf Dinas Pariwisata';
+          ReviewsStore.replyReview(dest.id, rid, text, staffName);
+          openReplyReviewId = null;
+          renderReviewsSection();
+          AppUtils.showToast(tr('🏛️ Balasan resmi Dinas Pariwisata diterbitkan!', '🏛️ Official staff reply posted!'));
+        });
+      });
+
+      grid.querySelectorAll('[data-staff-del-review]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ReviewsStore.deleteReview(dest.id, btn.dataset.staffDelReview);
+          renderReviewsSection();
+          AppUtils.showToast(tr('🗑️ Ulasan dihapus oleh Staf Dinas.', '🗑️ Review deleted by staff.'));
+        });
+      });
+    }
+  }
+
   function renderReviewsSection(errorMsg = '') {
     if (!window.ReviewsStore || !ulasanSection) return;
 
     const summary = ReviewsStore.getSummary(dest);
     const allReviews = ReviewsStore.getReviews(dest);
+    const photoReviews = allReviews.filter((r) => Boolean(r.foto));
+    const photoCount = photoReviews.length;
+    const lowCount = (summary.dist[1] || 0) + (summary.dist[2] || 0) + (summary.dist[3] || 0);
+    const recCount = allReviews.filter((r) => Number(r.rating) >= 4).length;
+    const recPct = summary.count ? Math.round((recCount / summary.count) * 100) : 0;
+    const insights = buildReviewInsights(allReviews, dest);
 
     // Sinkronkan ringkasan bintang di atas judul
     const heroAvg = document.getElementById('heroRatingAvg');
@@ -649,77 +1100,44 @@
     if (heroStars) heroStars.textContent = ReviewsStore.renderStars(summary.avg);
     if (heroCount) heroCount.textContent = `(${summary.count} ${tr('ulasan pengunjung', 'visitor reviews')})`;
 
-    let visibleReviews = allReviews.slice();
-    if (activeReviewFilter === '5') visibleReviews = visibleReviews.filter((r) => r.rating === 5);
-    else if (activeReviewFilter === '4') visibleReviews = visibleReviews.filter((r) => r.rating === 4);
-    else if (activeReviewFilter === 'tertinggi') visibleReviews.sort((a, b) => b.rating - a.rating || b.helpfulCount - a.helpfulCount);
+    const visibleReviews = getFilteredAndSortedReviews(allReviews);
 
     const barsHtml = [5, 4, 3, 2, 1]
       .map((star) => {
         const cnt = summary.dist[star] || 0;
         const pct = summary.count ? Math.round((cnt / summary.count) * 100) : 0;
+        const isActive = activeReviewFilter === String(star);
         return `
-          <div class="rating-bar-row">
+          <button
+            type="button"
+            class="rating-bar-row rating-bar-btn ${isActive ? 'active' : ''}"
+            data-bar-star="${star}"
+            aria-pressed="${isActive ? 'true' : 'false'}"
+            title="${tr(`Filter ulasan ${star} bintang`, `Filter ${star}-star reviews`)}"
+          >
             <span>${star} ★</span>
-            <div class="rating-bar-track"><div class="rating-bar-fill" style="width: ${pct}%;"></div></div>
+            <span class="rating-bar-track"><span class="rating-bar-fill" style="width: ${pct}%;"></span></span>
             <span style="text-align: right;">${cnt}</span>
-          </div>
+          </button>
         `;
       })
       .join('');
 
     const positiveTags = buildPositiveTags(dest);
+    const activeUser = window.AuthStore ? AuthStore.getUser() : null;
+    if (!draftNama && activeUser && activeUser.nama) {
+      draftNama = activeUser.nama;
+    }
 
-    const reviewCardsHtml =
-      visibleReviews.length === 0
-        ? `<div class="empty-state rev-grid-full" style="padding: 28px 18px;">
-            <p style="margin-bottom: 10px;">Belum ada ulasan dengan filter ini.</p>
-            <button type="button" class="btn btn-outline btn-sm" data-rfilter="semua">Tampilkan Semua Ulasan</button>
-          </div>`
-        : visibleReviews
-            .map((r) => {
-              const color = ReviewsStore.getAvatarColor(r.nama);
-              const initials = ReviewsStore.getInitials(r.nama);
-              return `
-                <article class="review-item review-card-airbnb">
-                  <div>
-                    <div class="review-airbnb-head">
-                      <div class="review-user-row">
-                        <div class="review-avatar" style="background: ${color};" aria-hidden="true">${h(initials)}</div>
-                        <div>
-                          <div class="review-author">${h(r.nama)}</div>
-                          <div class="review-submeta">
-                            <span>${h(r.badge)}</span>
-                            <span>•</span>
-                            <span>${h(r.tanggal)}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <span class="review-visit-tag">${h(r.tipe)}</span>
-                    </div>
-                    <div class="review-rating-line">
-                      <span class="rating-stars-inline" aria-label="Rating ${r.rating} dari 5">${ReviewsStore.renderStars(r.rating)}</span>
-                    </div>
-                    <p class="review-text">${h(r.komentar)}</p>
-                  </div>
-                  <div class="review-actions-row review-airbnb-foot">
-                    <button
-                      type="button"
-                      class="review-helpful-btn ${r.liked ? 'liked' : ''}"
-                      data-helpful-id="${h(r.id)}"
-                    >
-                      👍 ${tr('Membantu', 'Helpful')} (${r.helpfulCount})
-                    </button>
-                    ${
-                      isStaffUser
-                        ? `<button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="${tr('Hapus ulasan ini (Khusus Staf Dinas)', 'Delete review (Staff only)')}">🗑️ ${tr('Hapus (Staf)', 'Delete (Staff)')}</button>`
-                        : ''
-                    }
-                  </div>
-                </article>
-              `;
-            })
-            .join('');
+    const composerUserBanner = activeUser
+      ? `<div class="rev-composer-identity">
+          ${renderAuthorAvatar({ nama: activeUser.nama, avatar: activeUser.avatar })}
+          <div>
+            <div class="rev-comp-id-name">${h(activeUser.nama)}</div>
+            <div class="rev-comp-id-sub">${activeUser.provider === 'google' ? '✓ Akun Google Terhubung' : `✓ ${h(activeUser.roleLabel || 'Akun Terverifikasi')}`}</div>
+          </div>
+        </div>`
+      : '';
 
     const composerHtml = isReviewFormOpen
       ? `
@@ -727,18 +1145,19 @@
           <div class="rev-composer-head">
             <div>
               <h3>✍️ ${tr('Bagikan Pengalamanmu di', 'Share Your Experience at')} ${h(dest.nama)}</h3>
-              <p>${tr('Ulasanmu langsung tampil dan membantu wisatawan lain memilih tempat terbaik.', 'Your review appears immediately and helps other travelers decide.')}</p>
+              <p>${tr('Ulasan & fotomu langsung tersimpan ke database dan membantu wisatawan lain.', 'Your review & photo are saved directly to help fellow travelers.')}</p>
             </div>
             <button type="button" class="btn btn-outline btn-sm" id="closeRevFormBtn">✕ ${tr('Tutup', 'Close')}</button>
           </div>
 
+          ${composerUserBanner}
           ${errorMsg ? `<div class="review-error" style="margin-bottom: 12px;">${h(errorMsg)}</div>` : ''}
 
           <form class="review-form" id="reviewForm" novalidate>
             <div class="rev-composer-top-grid">
               <div class="field">
                 <label>${tr('Beri Rating Bintang', 'Star Rating')}</label>
-                <div class="rev-star-btns" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
+                <div class="rev-star-btns" id="revStarGroup" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
                   ${[1, 2, 3, 4, 5]
                     .map(
                       (n) => `
@@ -747,7 +1166,7 @@
                     )
                     .join('')}
                 </div>
-                <div class="rev-rating-caption">${RATING_TEXT[draftRating]}</div>
+                <div class="rev-rating-caption" id="revRatingCaption">${RATING_TEXT[draftRating]}</div>
               </div>
 
               <div class="field">
@@ -769,16 +1188,45 @@
               </div>
             </div>
 
+            <div class="field">
+              <label>${tr('Sorotan Cepat (Opsional · pilih hingga 4)', 'Quick Highlights (Optional · up to 4)')}</label>
+              <div class="rev-quick-tags">
+                ${QUICK_EXP_TAGS.map((tg) => {
+                  const lbl = tr(tg.id, tg.en);
+                  const active = draftTags.includes(tg.id) || draftTags.includes(tg.key);
+                  return `<button type="button" class="rev-quick-tag-btn ${active ? 'active' : ''}" data-pick-tag="${h(tg.id)}">${h(lbl)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
             <div class="rev-composer-inputs">
               <div class="field">
-                <label for="revNama">${tr('Nama Kamu', 'Your Name')}</label>
+                <label for="revNama">${tr('Nama Tampil', 'Display Name')}</label>
                 <input type="text" id="revNama" class="input" maxlength="50" value="${h(draftNama)}" placeholder="${tr('Misal: Nasywan / Rina', 'e.g. Alex / Maya')}" required />
               </div>
 
               <div class="field">
-                <label for="revKomentar">${tr('Komentar & Tips', 'Comment & Tips')}</label>
-                <textarea id="revKomentar" class="textarea" rows="2" maxlength="400" placeholder="${tr('Ceritakan suasana, spot foto, harga, atau tips jam datang...', 'Share the vibe, photo spots, prices, or best time to go...')}" required>${h(draftKomentar)}</textarea>
+                <div class="rev-label-counter-row">
+                  <label for="revKomentar">${tr('Komentar & Tips', 'Comment & Tips')}</label>
+                  <span class="rev-char-counter ${draftKomentar.length >= 8 ? 'is-ready' : ''} ${draftKomentar.length >= 360 ? 'is-near-max' : ''}" id="revCharCounter">${draftKomentar.length}/400</span>
+                </div>
+                <textarea id="revKomentar" class="textarea" rows="3" maxlength="400" placeholder="${tr('Ceritakan suasana, spot foto, harga, atau tips jam datang...', 'Share the vibe, photo spots, prices, or best time to go...')}" required>${h(draftKomentar)}</textarea>
               </div>
+            </div>
+
+            <div class="rev-photo-upload-row">
+              <label class="rev-upload-trigger">
+                📷 ${draftFoto ? tr('Ganti Foto Kunjungan', 'Change Visit Photo') : tr('Tambah Foto Kunjungan (Opsional)', 'Add Visit Photo (Optional)')}
+                <input type="file" id="revFotoFile" accept="image/*" hidden />
+              </label>
+              ${
+                draftFoto
+                  ? `<div class="rev-upload-preview">
+                      <img src="${h(draftFoto)}" alt="Preview foto ulasan" />
+                      <button type="button" class="rev-upload-remove" id="removeRevFotoBtn" aria-label="Hapus foto">✕</button>
+                    </div>`
+                  : `<span class="rev-upload-hint">${tr('Otomatis dikompres ringan (JPG)', 'Auto-compressed (JPG)')}</span>`
+              }
             </div>
 
             <div class="rev-composer-foot">
@@ -789,21 +1237,73 @@
       `
       : '';
 
+    const activeStarPill =
+      ['3', '2', '1'].includes(activeReviewFilter)
+        ? `<button type="button" class="chip active" data-rfilter="semua">${activeReviewFilter} ★ ✕</button>`
+        : '';
+
+    const insightsHtml =
+      allReviews.length > 0
+        ? `<div class="rev-insights-banner">
+            <div class="rev-insights-text">
+              <div class="rev-insights-kicker">✨ ${tr('Ringkasan Kata Pengunjung', 'What Visitors Highlight')}</div>
+              <p>${insights.summarySentence}</p>
+            </div>
+            <div class="rev-insights-pills">
+              ${insights.pills
+                .map(
+                  (p) =>
+                    `<button type="button" class="rev-insight-pill ${activeReviewTopic && activeReviewTopic === p.topicKey ? 'active' : ''}" data-insight-topic="${h(p.topicKey || '')}">${h(p.label)} <span class="rev-insight-cnt">(${p.count})</span></button>`
+                )
+                .join('')}
+            </div>
+          </div>`
+        : '';
+
+    const photoStripHtml =
+      photoReviews.length > 0
+        ? `<div class="rev-photo-strip-wrap">
+            <div class="rev-photo-strip-head">
+              <span>📷 ${tr('Foto Terbaru dari Pengunjung', 'Recent Visitor Photos')} (${photoReviews.length})</span>
+              <small>${tr('Klik foto untuk perbesar', 'Click any photo to zoom')}</small>
+            </div>
+            <div class="rev-photo-strip">
+              ${photoReviews
+                .slice(0, 12)
+                .map((r) => {
+                  const pUrl = ReviewsStore.resolveReviewPhoto(r.foto);
+                  const firstName = String(r.nama || 'Wisatawan').split(/\s+/)[0];
+                  return `
+                    <button type="button" class="rev-photo-strip-item" data-strip-photo="${h(pUrl)}" data-strip-cap="${h(r.nama)} • ${h(dest.nama)}" aria-label="${tr('Lihat foto dari', 'View photo by')} ${h(r.nama)}">
+                      <img src="${h(pUrl)}" alt="${h(r.nama)}" loading="lazy" />
+                      <span class="rev-photo-strip-author">${h(firstName)}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>`
+        : '';
+
     ulasanSection.innerHTML = `
       <div class="reviews-top-header">
         <h2>⭐ ${tr('Ulasan & Komentar Pengunjung', 'Visitor Reviews & Ratings')}</h2>
         <span class="badge badge-alternatif">${summary.count} ${tr('Ulasan', 'Reviews')} • ${tr('Rata-rata', 'Avg')} ${summary.avg.toFixed(1)}/5</span>
       </div>
 
-      <!-- Ringkasan Skor 3-Kolom + Tag Positif + Tombol Tulis Ulasan -->
+      <!-- Ringkasan Skor 3-Kolom + Bar Bintang Interaktif + Tombol Tulis Ulasan -->
       <div class="rev-airbnb-summary">
         <div class="rating-score-col rev-airbnb-score">
           <div class="rating-big-num">${summary.avg.toFixed(1)}</div>
           <div class="rating-stars">${ReviewsStore.renderStars(summary.avg)}</div>
           <div class="rating-count-text">${tr('Dari', 'From')} ${summary.count} ${tr('ulasan', 'reviews')}</div>
+          ${summary.count > 0 ? `<div class="rev-recommend-pill">👍 ${recPct}% ${tr('merekomendasikan', 'recommend')}</div>` : ''}
         </div>
 
-        <div class="rating-bars">${barsHtml}</div>
+        <div class="rating-bars" role="group" aria-label="${tr('Filter berdasarkan rating bintang', 'Filter by star rating')}">
+          ${barsHtml}
+          <div class="rev-bars-hint">${tr('Klik batang bintang untuk memfilter ulasan', 'Click any star bar to filter')}</div>
+        </div>
 
         <div class="rev-airbnb-cta-col">
           <div class="rev-pos-tags">
@@ -815,19 +1315,68 @@
         </div>
       </div>
 
+      ${insightsHtml}
+      ${photoStripHtml}
       ${composerHtml}
 
       <div class="rev-airbnb-toolbar">
         <div class="review-filters" style="margin-bottom: 0;" role="group" aria-label="Filter komentar">
           <button type="button" class="chip ${activeReviewFilter === 'semua' ? 'active' : ''}" data-rfilter="semua">${tr('Semua', 'All')} (${allReviews.length})</button>
+          <button type="button" class="chip ${activeReviewFilter === 'foto' ? 'active' : ''}" data-rfilter="foto">📷 ${tr('Dengan Foto', 'With Photo')} (${photoCount})</button>
           <button type="button" class="chip ${activeReviewFilter === '5' ? 'active' : ''}" data-rfilter="5">5 ★ (${summary.dist[5]})</button>
           <button type="button" class="chip ${activeReviewFilter === '4' ? 'active' : ''}" data-rfilter="4">4 ★ (${summary.dist[4]})</button>
-          <button type="button" class="chip ${activeReviewFilter === 'tertinggi' ? 'active' : ''}" data-rfilter="tertinggi">${tr('Rating Tertinggi', 'Highest Rated')}</button>
+          ${lowCount > 0 ? `<button type="button" class="chip ${activeReviewFilter === 'low' ? 'active' : ''}" data-rfilter="low">1–3 ★ (${lowCount})</button>` : ''}
+          ${activeStarPill}
+        </div>
+
+        <div class="rev-toolbar-right">
+          <input
+            type="search"
+            id="revSearchBox"
+            class="input rev-search-input"
+            value="${h(activeReviewSearch)}"
+            placeholder="${tr('Cari kata di ulasan...', 'Search reviews...')}"
+            aria-label="${tr('Cari ulasan', 'Search reviews')}"
+          />
+          <select id="revSortSelect" class="select rev-sort-select" aria-label="${tr('Urutkan ulasan', 'Sort reviews')}">
+            <option value="terbaru" ${activeReviewSort === 'terbaru' ? 'selected' : ''}>${tr('Terbaru', 'Newest')}</option>
+            <option value="membantu" ${activeReviewSort === 'membantu' ? 'selected' : ''}>${tr('Paling Membantu', 'Most Helpful')}</option>
+            <option value="tertinggi" ${activeReviewSort === 'tertinggi' ? 'selected' : ''}>${tr('Rating Tertinggi', 'Highest Rated')}</option>
+            <option value="terendah" ${activeReviewSort === 'terendah' ? 'selected' : ''}>${tr('Rating Terendah', 'Lowest Rated')}</option>
+          </select>
         </div>
       </div>
 
-      <div class="review-grid-2col">${reviewCardsHtml}</div>
+      <div class="review-grid-2col" id="reviewGridContainer">${buildReviewCardsHtml(visibleReviews)}</div>
     `;
+
+    // Klik bar bintang 5..1 untuk toggle filter
+    ulasanSection.querySelectorAll('[data-bar-star]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const star = btn.dataset.barStar;
+        activeReviewFilter = activeReviewFilter === star ? 'semua' : star;
+        shownReviewLimit = 4;
+        renderReviewsSection();
+      });
+    });
+
+    // Klik pill ringkasan kata pengunjung untuk filter cepat akurat per topik/tag
+    ulasanSection.querySelectorAll('[data-insight-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.insightTopic || '';
+        if (!key) return;
+        activeReviewTopic = activeReviewTopic === key ? '' : key;
+        shownReviewLimit = 4;
+        renderReviewsSection();
+      });
+    });
+
+    // Klik foto di strip galeri pengunjung untuk zoom lightbox
+    ulasanSection.querySelectorAll('[data-strip-photo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openReviewPhotoModal(btn.dataset.stripPhoto, btn.dataset.stripCap);
+      });
+    });
 
     // Toggle form tulis ulasan
     const toggleBtn = document.getElementById('toggleRevFormBtn');
@@ -849,54 +1398,149 @@
       });
     }
 
-    // Simpan draft sementara saat user mengetik
+    // Simpan draft + live counter tanpa kehilangan fokus
     const revNamaEl = document.getElementById('revNama');
     const revKomentarEl = document.getElementById('revKomentar');
+    const revCounterEl = document.getElementById('revCharCounter');
     if (revNamaEl) revNamaEl.addEventListener('input', () => (draftNama = revNamaEl.value));
-    if (revKomentarEl) revKomentarEl.addEventListener('input', () => (draftKomentar = revKomentarEl.value));
-
-    // Pilih bintang interaktif
-    ulasanSection.querySelectorAll('[data-pick-star]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        draftRating = Number(btn.dataset.pickStar) || 5;
-        renderReviewsSection();
+    if (revKomentarEl) {
+      revKomentarEl.addEventListener('input', () => {
+        draftKomentar = revKomentarEl.value;
+        if (revCounterEl) {
+          revCounterEl.textContent = `${draftKomentar.length}/400`;
+          revCounterEl.classList.toggle('is-ready', draftKomentar.length >= 8);
+          revCounterEl.classList.toggle('is-near-max', draftKomentar.length >= 360);
+        }
       });
-    });
+    }
+
+    // Pilih bintang interaktif + hover preview halus
+    const starGroup = document.getElementById('revStarGroup');
+    const starCaption = document.getElementById('revRatingCaption');
+    if (starGroup) {
+      const starBtns = Array.from(starGroup.querySelectorAll('[data-pick-star]'));
+      const paintStars = (level) => {
+        starBtns.forEach((b) => {
+          b.classList.toggle('lit', Number(b.dataset.pickStar) <= level);
+        });
+        if (starCaption) starCaption.textContent = RATING_TEXT[level] || '';
+      };
+      starBtns.forEach((btn) => {
+        const val = Number(btn.dataset.pickStar) || 5;
+        btn.addEventListener('mouseenter', () => paintStars(val));
+        btn.addEventListener('click', () => {
+          draftRating = val;
+          paintStars(draftRating);
+        });
+      });
+      starGroup.addEventListener('mouseleave', () => paintStars(draftRating));
+    }
 
     // Pilih tipe kunjungan 1 klik
     ulasanSection.querySelectorAll('[data-pick-tipe]').forEach((btn) => {
       btn.addEventListener('click', () => {
         draftTipe = btn.dataset.pickTipe;
-        renderReviewsSection();
+        ulasanSection.querySelectorAll('[data-pick-tipe]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.pickTipe === draftTipe);
+        });
       });
     });
+
+    // Pilih tag pengalaman 1 klik (maks 4)
+    ulasanSection.querySelectorAll('[data-pick-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.pickTag;
+        if (draftTags.includes(val)) {
+          draftTags = draftTags.filter((t) => t !== val);
+          btn.classList.remove('active');
+        } else {
+          if (draftTags.length >= 4) {
+            AppUtils.showToast(tr('Maksimal pilih 4 sorotan cepat.', 'Maximum 4 quick highlights.'));
+            return;
+          }
+          draftTags.push(val);
+          btn.classList.add('active');
+        }
+      });
+    });
+
+    // Upload foto kunjungan di ulasan (kompres JPG otomatis)
+    const revFotoFile = document.getElementById('revFotoFile');
+    if (revFotoFile) {
+      revFotoFile.addEventListener('change', () => {
+        const file = revFotoFile.files && revFotoFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            draftFoto = canvas.toDataURL('image/jpeg', 0.82);
+            renderReviewsSection();
+            AppUtils.showToast(tr('📷 Foto kunjungan siap dilampirkan!', '📷 Visit photo attached!'));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const removeFotoBtn = document.getElementById('removeRevFotoBtn');
+    if (removeFotoBtn) {
+      removeFotoBtn.addEventListener('click', () => {
+        draftFoto = '';
+        renderReviewsSection();
+      });
+    }
 
     // Filter chips
     ulasanSection.querySelectorAll('[data-rfilter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeReviewFilter = btn.dataset.rfilter;
+        const next = btn.dataset.rfilter;
+        activeReviewFilter = next === 'reset' ? 'semua' : next;
+        if (next === 'reset' || next === 'semua') {
+          activeReviewTopic = '';
+          if (next === 'reset') activeReviewSearch = '';
+        }
+        shownReviewLimit = 4;
         renderReviewsSection();
       });
     });
 
-    // Tombol Membantu
-    ulasanSection.querySelectorAll('[data-helpful-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ReviewsStore.toggleHelpful(btn.dataset.helpfulId);
-        renderReviewsSection();
-      });
-    });
-
-    // Moderasi Ulasan (Hanya aktif bagi Staf Dinas / Admin)
-    if (isStaffUser) {
-      ulasanSection.querySelectorAll('[data-staff-del-review]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          ReviewsStore.deleteReview(dest.id, btn.dataset.staffDelReview);
-          renderReviewsSection();
-          AppUtils.showToast('🗑️ Ulasan dihapus oleh Staf Dinas.');
-        });
+    // Search komentar (update grid saja agar input tidak kehilangan fokus!)
+    const revSearchBox = document.getElementById('revSearchBox');
+    if (revSearchBox) {
+      revSearchBox.addEventListener('input', () => {
+        activeReviewSearch = revSearchBox.value;
+        shownReviewLimit = 4;
+        const grid = document.getElementById('reviewGridContainer');
+        if (grid) {
+          grid.innerHTML = buildReviewCardsHtml(getFilteredAndSortedReviews(ReviewsStore.getReviews(dest)));
+          bindReviewGridEvents();
+        }
       });
     }
+
+    // Sort ulasan
+    const revSortSelect = document.getElementById('revSortSelect');
+    if (revSortSelect) {
+      revSortSelect.addEventListener('change', () => {
+        activeReviewSort = revSortSelect.value;
+        shownReviewLimit = 4;
+        const grid = document.getElementById('reviewGridContainer');
+        if (grid) {
+          grid.innerHTML = buildReviewCardsHtml(getFilteredAndSortedReviews(ReviewsStore.getReviews(dest)));
+          bindReviewGridEvents();
+        }
+      });
+    }
+
+    bindReviewGridEvents();
 
     // Submit ulasan baru
     const reviewForm = document.getElementById('reviewForm');
@@ -909,11 +1553,13 @@
         draftKomentar = komentar;
 
         if (!nama) {
-          renderReviewsSection('Mohon isi namamu terlebih dahulu.');
+          renderReviewsSection(tr('Mohon isi namamu terlebih dahulu.', 'Please enter your name first.'));
           return;
         }
         if (komentar.length < 8) {
-          renderReviewsSection('Tulis komentar minimal 8 karakter agar informatif bagi pengunjung lain.');
+          renderReviewsSection(
+            tr('Tulis komentar minimal 8 karakter agar informatif bagi pengunjung lain.', 'Please write at least 8 characters to help other travelers.')
+          );
           return;
         }
 
@@ -921,14 +1567,21 @@
           nama,
           tipe: draftTipe,
           rating: draftRating,
+          tags: draftTags.slice(),
+          foto: draftFoto,
           komentar
         });
         draftKomentar = '';
+        draftTags = [];
+        draftFoto = '';
         draftRating = 5;
         isReviewFormOpen = false;
         activeReviewFilter = 'semua';
+        activeReviewSearch = '';
+        activeReviewTopic = '';
+        shownReviewLimit = 4;
         renderReviewsSection();
-        AppUtils.showToast('✅ Terima kasih! Komentarmu sudah tampil.');
+        AppUtils.showToast(tr('✅ Terima kasih! Ulasanmu sudah tayang.', '✅ Thanks! Your review is now live.'));
       });
     }
   }
@@ -937,6 +1590,7 @@
 
   // Sinkronkan ulang daftar ulasan saat data terbaru selesai ditarik dari MySQL
   window.addEventListener('jj:reviews-synced', () => {
+    if (isReviewFormOpen || openReplyReviewId) return;
     renderReviewsSection();
   });
 

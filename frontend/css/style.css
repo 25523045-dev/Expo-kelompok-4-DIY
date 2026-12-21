@@ -8008,3 +8008,791 @@ html[data-theme='dark'] .lang-btn.active {
     font-size: 0.72rem;
   }
 }
+
+
+/* ==========================================================================
+   Poles UI/UX Ulasan & Komentar Pengunjung (Foto, Tag Cepat, Balasan Staf)
+   ========================================================================== */
+.rating-bar-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.rating-bar-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--alt-border);
+}
+
+.rating-bar-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 800;
+}
+
+.rating-bar-btn .rating-bar-track {
+  display: block;
+}
+
+.rating-bar-btn .rating-bar-fill {
+  display: block;
+  transition: width 0.25s ease;
+}
+
+.rev-bars-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  padding-left: 8px;
+}
+
+/* Toolbar pencarian & urutkan ulasan */
+.rev-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rev-search-input {
+  height: 36px;
+  min-width: 185px;
+  max-width: 240px;
+  font-size: 0.82rem;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
+.rev-sort-select {
+  height: 36px;
+  font-size: 0.82rem;
+  padding: 0 28px 0 12px;
+  border-radius: 999px;
+  width: auto;
+}
+
+/* Identitas akun terhubung di form ulasan */
+.rev-composer-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.rev-comp-id-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rev-comp-id-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1f6b45;
+}
+
+html[data-theme='dark'] .rev-comp-id-sub {
+  color: #7ed197;
+}
+
+/* Quick Experience Tags 1-Klik */
+.rev-quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.rev-quick-tag-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.rev-quick-tag-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rev-quick-tag-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+html[data-theme='dark'] .rev-quick-tag-btn.active {
+  background: #c97a2b;
+  border-color: #c97a2b;
+  color: #fff;
+}
+
+/* Counter karakter komentar */
+.rev-label-counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rev-char-counter {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rev-char-counter.is-ready {
+  color: #1f6b45;
+}
+
+.rev-char-counter.is-near-max {
+  color: #c86419;
+}
+
+html[data-theme='dark'] .rev-char-counter.is-ready {
+  color: #7ed197;
+}
+
+/* Upload foto bukti kunjungan di form komentar */
+.rev-photo-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.rev-upload-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--accent);
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.rev-upload-trigger:hover {
+  transform: translateY(-1px);
+}
+
+html[data-theme='dark'] .rev-upload-trigger {
+  color: #f6cf7a;
+}
+
+.rev-upload-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.rev-upload-preview {
+  position: relative;
+  width: 78px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.rev-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rev-upload-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(20, 14, 10, 0.78);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* Avatar foto profil asli + lencana terverifikasi di kartu ulasan */
+.review-avatar-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.review-avatar-img-wrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.rev-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.rev-badge-pill.is-google {
+  background: rgba(66, 133, 244, 0.13);
+  color: #1a56c4;
+}
+
+.rev-badge-pill.is-staff {
+  background: rgba(31, 107, 69, 0.14);
+  color: #165938;
+}
+
+.rev-badge-pill.is-verified {
+  background: var(--alt-bg);
+  color: var(--alt-text);
+}
+
+html[data-theme='dark'] .rev-badge-pill.is-google {
+  background: rgba(110, 168, 254, 0.18);
+  color: #9ec5fe;
+}
+
+html[data-theme='dark'] .rev-badge-pill.is-staff {
+  background: rgba(103, 186, 130, 0.18);
+  color: #7ed197;
+}
+
+.rev-score-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tag sorotan & foto lampiran di kartu ulasan */
+.rev-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.rev-card-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--alt-border);
+}
+
+.rev-card-photo-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: 142px;
+  padding: 0;
+  margin: 4px 0 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+
+.rev-card-photo-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.28s ease;
+}
+
+.rev-card-photo-btn:hover img {
+  transform: scale(1.04);
+}
+
+.rev-card-photo-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(20, 14, 10, 0.72);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+/* Balasan Resmi Dinas Pariwisata */
+.rev-staff-reply-box {
+  margin-top: 8px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(31, 107, 69, 0.07);
+  border: 1px solid rgba(31, 107, 69, 0.22);
+  border-left: 3.5px solid #1f6b45;
+}
+
+html[data-theme='dark'] .rev-staff-reply-box {
+  background: rgba(103, 186, 130, 0.1);
+  border-color: rgba(103, 186, 130, 0.25);
+  border-left-color: #67ba82;
+}
+
+.rev-staff-reply-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.rev-staff-reply-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #165938;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html[data-theme='dark'] .rev-staff-reply-title {
+  color: #8ce0a6;
+}
+
+.rev-verified-check {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #1f6b45;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
+html[data-theme='dark'] .rev-verified-check {
+  background: #67ba82;
+  color: #102418;
+}
+
+.rev-staff-reply-date {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.rev-staff-reply-text {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Form balasan inline khusus Staf Dinas */
+.rev-inline-reply-form {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rev-reply-textarea {
+  min-height: 64px;
+  font-size: 0.83rem;
+}
+
+.rev-inline-reply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.rev-staff-foot-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rev-staff-reply-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 107, 69, 0.35);
+  background: rgba(31, 107, 69, 0.08);
+  color: #165938;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.rev-staff-reply-btn:hover {
+  background: #1f6b45;
+  color: #fff;
+}
+
+html[data-theme='dark'] .rev-staff-reply-btn {
+  border-color: rgba(103, 186, 130, 0.4);
+  background: rgba(103, 186, 130, 0.14);
+  color: #8ce0a6;
+}
+
+/* Lightbox Zoom Foto Ulasan */
+.rev-photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: none;
+  place-items: center;
+  padding: 20px;
+  background: rgba(14, 10, 7, 0.84);
+  backdrop-filter: blur(6px);
+}
+
+.rev-photo-lightbox.open {
+  display: grid;
+}
+
+.rev-photo-lb-card {
+  position: relative;
+  max-width: min(860px, 94vw);
+  max-height: 88vh;
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+}
+
+.rev-photo-lb-card img {
+  max-width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  background: #120d0a;
+}
+
+.rev-photo-lb-cap {
+  padding: 10px 16px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+}
+
+.rev-photo-lb-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(20, 14, 10, 0.76);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* Thumbnail foto & tombol aksi di Moderasi Ulasan Dashboard Staf */
+.mod-rev-thumb {
+  margin-top: 8px;
+  width: 120px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+}
+
+.mod-rev-act-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .rev-toolbar-right {
+    width: 100%;
+  }
+
+  .rev-search-input {
+    flex: 1 1 160px;
+    max-width: none;
+  }
+
+  .rev-composer-top-grid,
+  .rev-composer-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .review-grid-2col {
+    grid-template-columns: 1fr;
+  }
+
+  .rev-card-photo-btn {
+    max-width: 100%;
+    height: 170px;
+  }
+
+  .mod-rev-act-col {
+    flex-direction: row;
+  }
+}
+
+/* ==========================================================================
+   Opsi 2 · Ringkasan Pengunjung, Strip Foto, Pagination & Ruang Aman JogjaAI
+   ========================================================================== */
+.rev-recommend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(31, 107, 69, 0.12);
+  color: #165938;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+html[data-theme='dark'] .rev-recommend-pill {
+  background: rgba(103, 186, 130, 0.18);
+  color: #8ce0a6;
+}
+
+.rev-insights-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.rev-insights-text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.rev-insights-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.rev-insights-text p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.rev-insights-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rev-insight-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.rev-insight-pill:hover,
+.rev-insight-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+html[data-theme='dark'] .rev-insight-pill:hover,
+html[data-theme='dark'] .rev-insight-pill.active {
+  color: #f6cf7a;
+}
+
+.rev-insight-cnt {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Strip Galeri Foto Terbaru dari Pengunjung */
+.rev-photo-strip-wrap {
+  margin-bottom: 16px;
+}
+
+.rev-photo-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.rev-photo-strip-head small {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.rev-photo-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.rev-photo-strip-item {
+  position: relative;
+  flex: 0 0 132px;
+  height: 86px;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.rev-photo-strip-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.rev-photo-strip-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rev-photo-strip-author {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(20, 14, 10, 0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tombol Pagination "Tampilkan ulasan lainnya" */
+.rev-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.rev-load-more-btn {
+  border-radius: 999px;
+  padding: 9px 22px;
+  font-size: 0.83rem;
+}
+
+/* Ruang aman bawah & posisi JogjaAI lebih rapi agar tidak menutupi teks komentar */
+.reviews-card {
+  padding-bottom: 34px;
+}
+
+.footer {
+  padding-bottom: 76px;
+}
+
+.ai-fab {
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 16px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 720px) {
+  .rev-insights-banner {
+    padding: 12px 14px;
+  }
+
+  .rev-photo-strip-item {
+    flex: 0 0 118px;
+    height: 78px;
+  }
+
+  .ai-fab {
+    right: 12px;
+    bottom: 12px;
+    padding: 9px 14px;
+    font-size: 0.8rem;
+  }
+}

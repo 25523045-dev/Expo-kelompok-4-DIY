@@ -253,6 +253,8 @@ window.ReviewsStore = (() => {
     ];
   }
 
+  const STAFF_REPLIES_KEY = "jj_staff_replies_v1";
+
   function readJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -280,6 +282,10 @@ window.ReviewsStore = (() => {
     return new Set(readJson(DELETED_REVIEWS_KEY, []));
   }
 
+  function getLocalRepliesMap() {
+    return readJson(STAFF_REPLIES_KEY, {});
+  }
+
   const API_URL = "../backend/api/reviews.php";
   let dbReviewsMap = {};
 
@@ -305,25 +311,68 @@ window.ReviewsStore = (() => {
   }
   syncFromBackend();
 
+  function formatRelativeTime(review) {
+    const isEn = window.AppUtils && AppUtils.isEn && AppUtils.isEn();
+    const ts = Number(review && review.createdTs);
+    if (!ts || Number.isNaN(ts)) {
+      return (review && review.tanggal) || (isEn ? "Just now" : "Baru saja");
+    }
+    const diffSec = Math.floor((Date.now() - ts) / 1000);
+    if (diffSec < 60) return isEn ? "Just now" : "Baru saja";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return isEn ? `${diffMin}m ago` : `${diffMin} menit lalu`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return isEn ? `${diffHr}h ago` : `${diffHr} jam lalu`;
+    const diffDay = Math.floor(diffHr / 24);
+    if (diffDay === 1) return isEn ? "Yesterday" : "Kemarin";
+    if (diffDay < 7) return isEn ? `${diffDay} days ago` : `${diffDay} hari lalu`;
+    return (review && review.tanggal) || new Date(ts).toLocaleDateString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function resolveReviewPhoto(foto) {
+    const f = String(foto || "").trim();
+    if (!f) return "";
+    if (/^(https?:|data:image\/|\.\.\/|\/)/i.test(f)) return f;
+    return `../${f}`;
+  }
+
   function getReviews(dest) {
     const userMap = getUserReviewsMap();
     const userList = Array.isArray(userMap[dest.id]) ? userMap[dest.id] : [];
     const seeds = buildDefaultSeeds(dest);
     const liked = getLikedSet();
     const deleted = getDeletedSet();
+    const localReplies = getLocalRepliesMap();
 
     const dbList = Array.isArray(dbReviewsMap[dest.id])
       ? dbReviewsMap[dest.id]
       : [];
     return [...dbList, ...userList, ...seeds]
       .filter((r) => !deleted.has(r.id))
-      .map((r) => ({
-        ...r,
-        isUserReview:
-          String(r.id).startsWith("u-") || String(r.id).startsWith("db-"),
-        liked: liked.has(r.id),
-        helpfulCount: (r.helpful || 0) + (liked.has(r.id) ? 1 : 0),
-      }));
+      .map((r) => {
+        const isDb = String(r.id).startsWith("db-");
+        const localRep = localReplies[String(r.id)];
+        const staffReply = (r.staffReply || (localRep && localRep.text) || "").trim();
+        const staffReplyBy = (r.staffReplyBy || (localRep && localRep.by) || "Staf Dinas Pariwisata").trim();
+        const staffReplyAt = (r.staffReplyAt || (localRep && localRep.at) || "").trim();
+        const baseHelpful = Math.max(0, Number(r.helpful || 0));
+        return {
+          ...r,
+          avatar: r.avatar || "",
+          tags: Array.isArray(r.tags) ? r.tags : [],
+          foto: r.foto || "",
+          staffReply,
+          staffReplyBy,
+          staffReplyAt,
+          displayDate: formatRelativeTime(r),
+          isUserReview: String(r.id).startsWith("u-") || isDb,
+          liked: liked.has(r.id),
+          // Fix double-count: ulasan MySQL (db-) sudah menyimpan hitungan asli di server
+          helpfulCount: isDb
+            ? baseHelpful
+            : baseHelpful + (liked.has(r.id) ? 1 : 0),
+        };
+      });
   }
 
   function deleteReview(destId, reviewId) {
@@ -334,8 +383,11 @@ window.ReviewsStore = (() => {
           (r) => String(r.id) !== idStr,
         );
       }
-      fetch(`${API_URL}?id=${encodeURIComponent(idStr)}`, {
-        method: "DELETE",
+      // Gunakan POST action=delete agar 100% aman dari blokir method DELETE di shared hosting
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id: idStr }),
       }).catch(() => {});
       return true;
     }
@@ -351,6 +403,57 @@ window.ReviewsStore = (() => {
     const deleted = getDeletedSet();
     deleted.add(idStr);
     writeJson(DELETED_REVIEWS_KEY, Array.from(deleted));
+    return true;
+  }
+
+  function replyReview(destId, reviewId, replyText, staffName = "Staf Dinas Pariwisata") {
+    const idStr = String(reviewId);
+    const cleanReply = String(replyText || "").trim().slice(0, 500);
+    const cleanBy = String(staffName || "Staf Dinas Pariwisata").trim().slice(0, 100);
+    const nowLabel = new Date().toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+    if (idStr.startsWith("db-")) {
+      const list = dbReviewsMap[destId];
+      if (Array.isArray(list)) {
+        const target = list.find((r) => String(r.id) === idStr);
+        if (target) {
+          target.staffReply = cleanReply;
+          target.staffReplyBy = cleanReply ? cleanBy : "";
+          target.staffReplyAt = cleanReply ? nowLabel : "";
+        }
+      }
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "reply",
+          id: idStr,
+          reply: cleanReply,
+          reply_by: cleanBy,
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json && json.success) {
+            window.dispatchEvent(new CustomEvent("jj:reviews-synced"));
+          }
+        })
+        .catch(() => {});
+      return true;
+    }
+
+    const replies = getLocalRepliesMap();
+    if (cleanReply) {
+      replies[idStr] = { text: cleanReply, by: cleanBy, at: nowLabel };
+    } else {
+      delete replies[idStr];
+    }
+    writeJson(STAFF_REPLIES_KEY, replies);
+    window.dispatchEvent(new CustomEvent("jj:reviews-synced"));
     return true;
   }
 
@@ -379,18 +482,37 @@ window.ReviewsStore = (() => {
     } catch (_e) {}
   }
 
-  function addReview(destId, { nama, rating, tipe, komentar }) {
+  function addReview(destId, { nama, rating, tipe, komentar, tags = [], foto = "" }) {
+    const activeUser = window.AuthStore ? AuthStore.getUser() : null;
+    const badge = activeUser
+      ? activeUser.provider === "google"
+        ? "Akun Google"
+        : activeUser.roleLabel || "Wisatawan Terverifikasi"
+      : "Pengunjung Baru";
+    const avatar = (activeUser && activeUser.avatar) || "";
+    const cleanTags = Array.isArray(tags)
+      ? tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 5)
+      : [];
+    const cleanFoto = String(foto || "").trim();
+
     const map = getUserReviewsMap();
     const list = Array.isArray(map[destId]) ? map[destId] : [];
     const entry = {
       id: `u-${destId}-${Date.now()}`,
       nama: String(nama).trim().slice(0, 50),
-      badge: "Pengunjung Baru",
+      badge,
+      avatar,
       rating: Math.min(5, Math.max(1, Number(rating) || 5)),
       tipe: String(tipe || "Wisatawan"),
+      tags: cleanTags,
+      foto: cleanFoto,
+      createdTs: Date.now(),
       tanggal: "Baru saja",
       komentar: String(komentar).trim().slice(0, 400),
       helpful: 0,
+      staffReply: "",
+      staffReplyBy: "",
+      staffReplyAt: "",
     };
     map[destId] = [entry, ...list];
     writeJson(USER_REVIEWS_KEY, map);
@@ -398,17 +520,21 @@ window.ReviewsStore = (() => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        action: "create",
         destinasi_id: Number(destId),
         nama: entry.nama,
         badge: entry.badge,
+        avatar: entry.avatar,
         rating: entry.rating,
         tipe: entry.tipe,
+        tags: entry.tags,
+        foto: entry.foto,
         komentar: entry.komentar,
       }),
     })
       .then((res) => res.json())
       .then((json) => {
-        if (json.success && json.ulasan) {
+        if (json && json.success && json.ulasan) {
           // Hapus salinan sementara di localStorage agar tidak dobel dengan data MySQL
           const latest = getUserReviewsMap();
           if (Array.isArray(latest[destId])) {
@@ -425,18 +551,42 @@ window.ReviewsStore = (() => {
   }
 
   function toggleHelpful(reviewId) {
+    const idStr = String(reviewId);
     const liked = getLikedSet();
-    if (liked.has(reviewId)) liked.delete(reviewId);
-    else liked.add(reviewId);
+    const willLike = !liked.has(idStr);
+    if (willLike) liked.add(idStr);
+    else liked.delete(idStr);
     writeJson(LIKED_KEY, Array.from(liked));
-    if (String(reviewId).startsWith("db-") && liked.has(reviewId)) {
+
+    if (idStr.startsWith("db-")) {
+      const delta = willLike ? 1 : -1;
+      // Update optimis langsung di memori
+      Object.values(dbReviewsMap).forEach((arr) => {
+        if (!Array.isArray(arr)) return;
+        const found = arr.find((r) => String(r.id) === idStr);
+        if (found) {
+          found.helpful = Math.max(0, Number(found.helpful || 0) + delta);
+        }
+      });
       fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "helpful", id: reviewId }),
-      }).catch(() => {});
+        body: JSON.stringify({ action: "helpful", id: idStr, delta }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json && json.success && typeof json.helpful === "number") {
+            Object.values(dbReviewsMap).forEach((arr) => {
+              if (!Array.isArray(arr)) return;
+              const found = arr.find((r) => String(r.id) === idStr);
+              if (found) found.helpful = json.helpful;
+            });
+            window.dispatchEvent(new CustomEvent("jj:reviews-synced"));
+          }
+        })
+        .catch(() => {});
     }
-    return liked.has(reviewId);
+    return willLike;
   }
 
   function getSummary(dest) {
@@ -476,6 +626,7 @@ window.ReviewsStore = (() => {
     getReviews,
     addReview,
     deleteReview,
+    replyReview,
     getAllReviews,
     getDeletedCount,
     resetDeletedReviews,
@@ -483,6 +634,8 @@ window.ReviewsStore = (() => {
     getSummary,
     getAvatarColor,
     getInitials,
+    resolveReviewPhoto,
+    formatRelativeTime,
     syncFromBackend,
     renderStars,
   };

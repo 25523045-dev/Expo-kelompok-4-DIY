@@ -379,14 +379,31 @@
     }
 
     adminReviewsList.innerHTML = shown
-      .map(
-        (r) => `
+      .map((r) => {
+        const photoUrl = r.foto && ReviewsStore.resolveReviewPhoto ? ReviewsStore.resolveReviewPhoto(r.foto) : "";
+        const tagsHtml =
+          Array.isArray(r.tags) && r.tags.length > 0
+            ? `<div class="rev-card-tags" style="margin: 6px 0;">${r.tags.map((t) => `<span class="rev-card-tag">${h(t)}</span>`).join("")}</div>`
+            : "";
+        const photoHtml = photoUrl
+          ? `<img src="${h(photoUrl)}" alt="Foto ulasan ${h(r.nama)}" class="mod-rev-thumb" loading="lazy" />`
+          : "";
+        const replyBoxHtml = r.staffReply
+          ? `<div class="rev-staff-reply-box" style="margin-top:8px;">
+              <div class="rev-staff-reply-head">
+                <span class="rev-staff-reply-title">🏛️ Balasan Resmi · ${h(r.staffReplyBy || "Staf Dinas Pariwisata")} <span class="rev-verified-check">✓</span></span>
+                ${r.staffReplyAt ? `<span class="rev-staff-reply-date">${h(r.staffReplyAt)}</span>` : ""}
+              </div>
+              <p class="rev-staff-reply-text">${h(r.staffReply)}</p>
+            </div>`
+          : "";
+        return `
         <article class="mod-rev-card">
           <div class="mod-rev-body">
             <div class="mod-rev-top">
               <strong>${highlightQuery(r.nama, q)}</strong>
               <span class="rating-stars-inline">${ReviewsStore.renderStars(r.rating)}</span>
-              <span class="admin-rev-date">${h(r.tanggal)}</span>
+              <span class="admin-rev-date">${h(r.displayDate || r.tanggal)}</span>
               ${r.isUserReview ? '<span class="mod-new-pill">Baru</span>' : ""}
             </div>
             ${
@@ -394,16 +411,22 @@
                 ? `<div class="mod-rev-place"><a href="detail.html?id=${r.destinasiId}">${highlightQuery(r.destinasiNama, q)}</a> <span>· ${h(r.destinasiKategori)}</span></div>`
                 : ""
             }
+            ${tagsHtml}
             <p class="mod-rev-text">${highlightQuery(r.komentar, q)}</p>
+            ${photoHtml}
+            ${replyBoxHtml}
           </div>
-          <div class="mod-rev-act">
+          <div class="mod-rev-act mod-rev-act-col">
+            <button type="button" class="btn btn-outline btn-sm" data-mod-reply="${h(r.id)}" data-mod-dest="${r.destinasiId}" data-mod-current="${h(r.staffReply || "")}">
+              💬 ${r.staffReply ? "Edit Balasan" : "Balas"}
+            </button>
             <button type="button" class="btn btn-danger-outline btn-sm" data-mod-del="${h(r.id)}" data-mod-dest="${r.destinasiId}">
               Hapus
             </button>
           </div>
         </article>
-      `,
-      )
+      `;
+      })
       .join("");
   }
 
@@ -1034,6 +1057,31 @@
 
   // ---------- Review Moderation Actions ----------
   adminReviewsList.addEventListener("click", (e) => {
+    const replyBtn = e.target.closest("[data-mod-reply]");
+    if (replyBtn) {
+      const revId = replyBtn.dataset.modReply;
+      const destId = Number(replyBtn.dataset.modDest);
+      const currentReply = replyBtn.dataset.modCurrent || "";
+      const nextReply = window.prompt(
+        "Tulis Balasan Resmi Dinas Pariwisata (kosongkan lalu OK untuk menghapus balasan):",
+        currentReply,
+      );
+      if (nextReply === null) return;
+      ReviewsStore.replyReview(
+        destId,
+        revId,
+        nextReply,
+        currentUser.nama || "Staf Dinas Pariwisata",
+      );
+      AppUtils.showToast(
+        nextReply.trim()
+          ? "🏛️ Balasan resmi Dinas Pariwisata tersimpan!"
+          : "Balasan resmi dihapus.",
+      );
+      renderReviewsTab();
+      return;
+    }
+
     const delBtn = e.target.closest("[data-mod-del]");
     if (!delBtn) return;
     const revId = delBtn.dataset.modDel;

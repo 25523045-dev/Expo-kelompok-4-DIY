@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;0,9..144,900;1,9..144,500&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261221" />
   <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <style>
     :root {
@@ -391,7 +391,7 @@
     <div class="expo-toolbar">
       <div class="field">
         <label for="qrUrlInput">Link web untuk QR</label>
-        <input type="url" id="qrUrlInput" class="input" value="https://25523045-dev.github.io/Expo-kelompok-4-DIY/" />
+        <input type="url" id="qrUrlInput" class="input" value="https://jogjajelajah.my.id/" />
       </div>
       <div class="expo-toolbar-btns">
         <a id="downloadQrBtn" class="btn btn-outline" target="_blank" rel="noopener">Unduh QR</a>
@@ -479,7 +479,7 @@
         <div class="ticket-main">
           <div class="ticket-kicker">Coba sekarang, gratis</div>
           <div class="ticket-title">Scan, jawab 3 pertanyaan, dapat 5 tempat.</div>
-          <div class="ticket-url" id="qrUrlLabel">https://25523045-dev.github.io/Expo-kelompok-4-DIY/</div>
+          <div class="ticket-url" id="qrUrlLabel">https://jogjajelajah.my.id/</div>
           <div class="ticket-team">
             Fathin Dhaifullah &middot; Syahla Nadia Khoirunnisa &middot;
             Nasywan Musyaffa' Kuswanto Putra &middot; Dhaffa Arya Wiguna
@@ -507,7 +507,7 @@
     const dlBtn = document.getElementById('downloadQrBtn');
 
     function updateQR() {
-      const target = input.value.trim() || 'https://25523045-dev.github.io/Expo-kelompok-4-DIY/';
+      const target = input.value.trim() || 'https://jogjajelajah.my.id/';
       const src = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=0&ecc=M&color=2a1a10&bgcolor=ffffff&data=${encodeURIComponent(target)}`;
       qrImg.src = src;
       urlLabel.textContent = target;
