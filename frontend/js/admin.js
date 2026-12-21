@@ -961,10 +961,11 @@
       let updatedInDb = false;
       try {
         const res = await fetch("../backend/api/admin_destinations.php", {
-          method: "PUT",
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...dest,
+            action: "update",
             id,
             kategori_id: Number(dest.kategori_id) || KATEGORI_ID_MAP[dest.kategori] || 1,
             status_popularitas: nextStatus,
@@ -1004,10 +1005,11 @@
 
       let deletedInDb = false;
       try {
-        const res = await fetch(
-          `../backend/api/admin_destinations.php?id=${id}`,
-          { method: "DELETE" },
-        );
+        const res = await fetch("../backend/api/admin_destinations.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", id }),
+        });
         const json = await res.json();
         if (res.ok && json.success) deletedInDb = true;
       } catch (_err) {}
@@ -1063,6 +1065,7 @@
 
   // ---------- Modal Tambah / Edit Destinasi ----------
   function openDestModal(dest = null) {
+    if (fFotoFile) fFotoFile.value = "";
     if (dest) {
       destModalTitle.textContent = `✏️ Edit: ${dest.nama}`;
       fDestId.value = String(dest.id);
@@ -1164,9 +1167,12 @@
     let savedInDb = false;
     try {
       const res = await fetch("../backend/api/admin_destinations.php", {
-        method: isEdit ? "PUT" : "POST",
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          action: isEdit ? "update" : "create",
+        }),
       });
       const json = await res.json();
       if (res.ok && json.success) savedInDb = true;

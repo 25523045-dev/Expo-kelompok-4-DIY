@@ -63,8 +63,44 @@
         $jamBuka        = trim((string) ($input['jam_buka'] ?? '08:00 - 17:00'));
         $deskripsi      = trim((string) ($input['deskripsi'] ?? ''));
         $fasilitas      = trim((string) ($input['fasilitas'] ?? 'Parkir, Toilet'));
-        $foto           = trim((string) ($input['foto'] ?? 'assets/images/hero-jogja.jpg'));
+        $foto           = trim((string) ($input['foto'] ?? ''));
+        if ($foto === '') {
+            $foto = 'assets/images/hero-jogja.jpg';
+        }
         $statusPop      = trim((string) ($input['status_popularitas'] ?? 'alternatif'));
+
+        // Simpan upload foto base64 dari Dashboard Admin ke file gambar asli agar ringan & tidak terpotong VARCHAR(255)
+        if (str_starts_with(strtolower($foto), 'data:image/')) {
+            $commaPos = strpos($foto, ',');
+            if ($commaPos !== false) {
+                $meta = strtolower(substr($foto, 0, $commaPos));
+                $b64  = substr($foto, $commaPos + 1);
+                if (str_contains($meta, ';base64') && preg_match('/^data:image\/(jpeg|jpg|png|webp|gif)/', $meta, $m)) {
+                    $ext = $m[1] === 'jpeg' ? 'jpg' : $m[1];
+                    $binary = base64_decode(preg_replace('/\s+/', '', $b64), true);
+                    if ($binary !== false && strlen($binary) > 100) {
+                        $uploadDir = __DIR__ . '/../../assets/images/uploads';
+                        if (!is_dir($uploadDir)) {
+                            @mkdir($uploadDir, 0755, true);
+                        }
+                        $fileName = 'dest_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                        $destPath = $uploadDir . '/' . $fileName;
+                        if (is_dir($uploadDir) && @file_put_contents($destPath, $binary) !== false) {
+                            $foto = 'assets/images/uploads/' . $fileName;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Jika foto berupa URL sangat panjang atau fallback data URI (>240 karakter), perluas kolom foto otomatis
+        if (strlen($foto) > 240) {
+            try {
+                $pdo->exec('ALTER TABLE destinasi MODIFY foto LONGTEXT NOT NULL');
+            } catch (Throwable $_alterErr) {
+                // Abaikan jika sudah LONGTEXT atau tidak perlu
+            }
+        }
   
         if ($nama === '' || $kecamatan === '' || $deskripsi === '') {
             sendJson(['error' => 'Nama, kecamatan, dan deskripsi wajib diisi.'], 400);
