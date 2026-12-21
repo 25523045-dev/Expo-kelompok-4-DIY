@@ -5644,7 +5644,9 @@ html[data-theme='dark'] .brand-icon {
 .card.card-cine {
   position: relative;
   display: block;
+  width: 100%;
   aspect-ratio: 4 / 5;
+  min-height: 350px;
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -5905,8 +5907,17 @@ html[data-theme='dark'] .card.card-cine:hover {
 }
 
 @media (max-width: 720px) {
+  .cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* Fix iOS Safari WebKit bug: card-cine dengan anak absolute tidak boleh hanya mengandalkan aspect-ratio */
   .card.card-cine {
-    aspect-ratio: 4 / 4.3;
+    width: 100%;
+    aspect-ratio: auto;
+    height: clamp(340px, 96vw, 430px);
+    min-height: 340px;
     border-radius: 18px;
   }
 
@@ -8794,5 +8805,67 @@ html[data-theme='dark'] .rev-insight-pill.active {
     bottom: 12px;
     padding: 9px 14px;
     font-size: 0.8rem;
+  }
+}
+
+/* Fix Navbar Mobile (iPhone 13 / 375px-430px) agar nama JogjaJelajah tidak terpotong */
+@media (max-width: 480px) {
+  .navbar-inner {
+    height: 58px;
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 7px;
+    font-size: 0.94rem;
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: nowrap;
+  }
+
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .navbar-right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .nav-account-bar {
+    gap: 5px;
+  }
+
+  .lang-switch {
+    height: 32px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    height: 26px;
+    padding: 0 6px;
+    font-size: 0.68rem;
+  }
+
+  .theme-toggle-btn,
+  .nav-fav-btn,
+  .profile-avatar-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 0.82rem;
+  }
+
+  .nav-toggle {
+    width: 34px;
+    height: 34px;
+    font-size: 1.05rem;
   }
 }
