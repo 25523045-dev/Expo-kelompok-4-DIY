@@ -8,7 +8,7 @@
 
   const dataset = await AppUtils.loadDataset();
   const destinations = dataset.destinasi || [];
-  const destinationsById = new Map(destinations.map((d) => [d.id, d]));
+  const destinationsById = new Map(destinations.map((d) => [Number(d.id), d]));
 
   const form = document.getElementById('prefForm');
   const inputAnggaran = document.getElementById('inputAnggaran');
@@ -70,7 +70,7 @@
       const ct = res.headers.get('content-type') || '';
       if (!res.ok || !ct.includes('application/json')) return null;
       const json = await res.json();
-      if (!json || !Array.isArray(json.rekomendasi) || json.rekomendasi.length === 0) return null;
+      if (!json || !Array.isArray(json.rekomendasi)) return null;
 
       return json.rekomendasi.map((row) => {
         const fullDest = destinationsById.get(Number(row.id)) || row;
@@ -121,7 +121,7 @@
       (topResults.length > 0
         ? AppUtils.t(` · ${fitCount}/${topResults.length} masuk budget`, ` · ${fitCount}/${topResults.length} within budget`)
         : '') +
-      (usingBackend ? ' · Data MySQL' : '');
+      (usingBackend ? AppUtils.t(' · Data MySQL', ' · Live MySQL') : '');
 
     if (topResults.length === 0) {
       recoList.innerHTML = `
@@ -366,7 +366,7 @@
     const numBudget = Math.min(100000, Math.max(0, Number(params.get('anggaran'))));
     inputAnggaran.value = String(Math.round(numBudget / 5000) * 5000);
   }
-  if (params.get('durasi')) {
+  if (params.get('durasi') && durasiBtns.length > 0) {
     const targetDurasi = Number(params.get('durasi'));
     const bestBtn = durasiBtns.reduce((prev, curr) =>
       Math.abs(Number(curr.dataset.durasi) - targetDurasi) < Math.abs(Number(prev.dataset.durasi) - targetDurasi)

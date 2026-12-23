@@ -9,7 +9,7 @@
 
   const dataset = await AppUtils.loadDataset();
   const destinations = dataset.destinasi || [];
-  const destinationsById = new Map(destinations.map((d) => [d.id, d]));
+  const destinationsById = new Map(destinations.map((d) => [Number(d.id), d]));
 
   const params = new URLSearchParams(window.location.search);
   const id = Number(params.get('id')) || 1;
@@ -26,7 +26,7 @@
         const json = await res.json();
         if (json && json.destinasi) {
           dest = json.destinasi;
-          destinationsById.set(dest.id, dest);
+          destinationsById.set(Number(dest.id), dest);
         }
       }
     } catch (_err) {}
@@ -44,7 +44,6 @@
     breadcrumb.innerHTML = `<a href="index.html">Beranda</a> <span>/</span> <span>Tidak ditemukan</span>`;
     detailContainer.innerHTML = `
       <div class="empty-state" style="margin: 24px 0 60px;">
-        <div class="empty-state-icon">🧭</div>
         <h3>Destinasi tidak ditemukan</h3>
         <p>ID destinasi tidak tersedia di dataset. Silakan kembali ke beranda untuk memilih destinasi.</p>
         <a href="index.html" class="btn btn-primary">Kembali ke Beranda</a>
@@ -128,13 +127,13 @@
         ${sidePreviewItems
           .map((item, idx) => {
             const realIndex = idx + 1;
-            const isLastTile = idx === sidePreviewItems.length - 1 && totalPhotos > 4;
+            const isLastTile = idx === sidePreviewItems.length - 1 && extraCount > 0;
             return `
-              <button type="button" class="gallery-thumb-btn" data-open-gallery="${realIndex}" aria-label="Lihat foto ${realIndex + 1} ${h(dest.nama)}">
+              <button type="button" class="gallery-thumb-btn" data-open-gallery="${realIndex}" aria-label="${tr('Lihat foto', 'View photo')} ${realIndex + 1} ${h(dest.nama)}">
                 <img src="${item.src}" data-dest-id="${item.destId}" alt="${h(item.caption)}" loading="lazy" />
                 ${
                   isLastTile
-                    ? `<span class="gallery-more-overlay"><span>📷 ${extraCount > 0 ? `+${extraCount}` : `${totalPhotos} Foto`}</span><span style="font-size: 0.72rem; font-weight: 600;">Lihat Semua</span></span>`
+                    ? `<span class="gallery-more-overlay"><span>+${extraCount}</span><span style="font-size: 0.72rem; font-weight: 600;">${tr('Foto lainnya', 'More photos')}</span></span>`
                     : ''
                 }
               </button>
@@ -143,6 +142,8 @@
           .join('')}
       </div>`
       : '';
+
+  const galleryIconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
 
   const galleryHtml = `
     <div class="gmaps-gallery ${layoutClass}" aria-label="Galeri foto ${h(dest.nama)}">
@@ -158,7 +159,8 @@
       ${sideGridHtml}
 
       <button type="button" class="gallery-count-pill" data-open-gallery="0">
-        ${totalPhotos > 1 ? `${totalPhotos} ${tr('Foto', 'Photos')}` : tr('Perbesar Foto', 'Expand Photo')}
+        ${galleryIconSvg}
+        <span>${totalPhotos > 1 ? tr(`Lihat semua ${totalPhotos} foto`, `View all ${totalPhotos} photos`) : tr('Perbesar Foto', 'Expand Photo')}</span>
       </button>
     </div>
   `;
@@ -168,8 +170,24 @@
     .map((f) => f.trim())
     .filter(Boolean);
 
+  function formatFacilityLabel(raw) {
+    const translated = String(AppUtils.tFacility(raw) || raw || '').trim();
+    if (!translated) return '';
+    const ACRONYMS = { wc: 'WC', wifi: 'WiFi', 'wi-fi': 'Wi-Fi', atm: 'ATM', vip: 'VIP', cctv: 'CCTV', led: 'LED', ac: 'AC', mck: 'MCK', p3k: 'P3K' };
+    const LOWER_WORDS = new Set(['dan', 'di', 'ke', 'dari', 'untuk', 'yang', 'of', 'and', 'in', 'to', 'for']);
+    return translated
+      .split(/\s+/)
+      .map((word, idx) => {
+        const clean = word.toLowerCase();
+        if (ACRONYMS[clean]) return ACRONYMS[clean];
+        if (idx > 0 && LOWER_WORDS.has(clean)) return clean;
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      })
+      .join(' ');
+  }
+
   function getFacilityIcon() {
-    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   }
 
   function buildCostBreakdownNote(d) {
@@ -234,6 +252,96 @@
 
   const mapsQuery = encodeURIComponent(`${dest.nama}, ${dest.alamat}`);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+
+  // Koordinat GPS presisi 25 destinasi Yogyakarta & Sleman (untuk Peta Udara Satelit/Atlas)
+  const DEST_COORDS = {
+    1: [-7.805284, 110.364203],  // Keraton Yogyakarta
+    2: [-7.810067, 110.359417],  // Taman Sari
+    3: [-7.802222, 110.363914],  // Museum Sonobudoyo
+    4: [-7.800547, 110.367641],  // Taman Pintar
+    5: [-7.787918, 110.371211],  // Museum Sandi
+    6: [-7.801686, 110.374446],  // Museum Biologi UGM
+    7: [-7.803999, 110.396782],  // Gembira Loka
+    8: [-7.792576, 110.365843],  // Malioboro
+    9: [-7.808764, 110.360785],  // Pasar Ngasem
+    10: [-7.812600, 110.371900], // Kampung Dipowinatan
+    11: [-7.803580, 110.361950], // Kampung Kauman
+    12: [-7.781562, 110.504584], // Tebing Breksi
+    13: [-7.575771, 110.455794], // Bukit Klangon
+    14: [-7.664446, 110.422284], // Ledok Sambi
+    15: [-7.706980, 110.445420], // Blue Lagoon
+    16: [-7.752020, 110.491467], // Candi Prambanan
+    17: [-7.783821, 110.511898], // Candi Ijo
+    18: [-7.615860, 110.424420], // Museum Gunungapi Merapi
+    19: [-7.767349, 110.354182], // Sindu Kusuma Edupark
+    20: [-7.657990, 110.422820], // Bhumi Merapi
+    21: [-7.727700, 110.359980], // Jogja Exotarium
+    22: [-7.705210, 110.361200], // Jejamuran
+    23: [-7.682040, 110.421680], // Warung Kopi Klotok
+    24: [-7.638470, 110.429690], // Desa Pentingsari
+    25: [-7.702680, 110.376520]  // Desa Brayut
+  };
+
+  function haversineKm(a, b) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(b[0] - a[0]);
+    const dLng = toRad(b[1] - a[1]);
+    const s =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+
+  function formatDistance(km) {
+    if (km < 1) {
+      const m = Math.max(50, Math.round((km * 1000) / 50) * 50);
+      return `~${m} m`;
+    }
+    const val = km.toFixed(1);
+    return tr(`~${val.replace('.', ',')} km`, `~${val} km`);
+  }
+
+  const exactCoords = DEST_COORDS[Number(dest.id)] || null;
+  const hasExactCoords = Boolean(exactCoords);
+  const mainCoords = exactCoords || (dest.kabupaten_kota === 'Sleman' ? [-7.695, 110.425] : [-7.8015, 110.3695]);
+  const mainCoordsLabel = `${mainCoords[0].toFixed(4)}, ${mainCoords[1].toFixed(4)}`;
+
+  const nearbyMapSpots = destinations
+    .filter((item) => item.id !== dest.id && DEST_COORDS[Number(item.id)])
+    .map((item) => ({
+      dest: item,
+      coords: DEST_COORDS[Number(item.id)],
+      distKm: haversineKm(mainCoords, DEST_COORDS[Number(item.id)])
+    }))
+    .sort((a, b) => a.distKm - b.distKm)
+    .slice(0, 5);
+
+  const nearbyAsideSpots = nearbyMapSpots.slice(0, 3);
+  const nearbyMapCardsHtml =
+    nearbyAsideSpots.length > 0
+      ? `
+        <div class="detail-map-nearby-wrap">
+          <span class="detail-map-sublabel">${tr('Destinasi Terdekat', 'Nearest Places')}</span>
+          <div class="detail-nearby-list">
+            ${nearbyAsideSpots
+              .map(
+                (entry) => `
+              <a href="detail.html?id=${entry.dest.id}" class="detail-nearby-card" data-nearby-pin="${entry.dest.id}">
+                <img src="${AppUtils.resolveImagePath(entry.dest)}" data-dest-id="${entry.dest.id}" alt="${h(entry.dest.nama)}" class="detail-nearby-thumb" loading="lazy" />
+                <div class="detail-nearby-info">
+                  <strong>${h(entry.dest.nama)}</strong>
+                  <span>${h(AppUtils.tCategory(entry.dest.kategori))} · ${formatDistance(entry.distKm)}</span>
+                </div>
+                <span class="detail-nearby-arrow" aria-hidden="true">→</span>
+              </a>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `
+      : '';
 
   const relatedList = destinations
     .filter((item) => item.id !== dest.id)
@@ -356,7 +464,7 @@
             </div>
           </section>
 
-          <!-- Fasilitas Tersedia Berikon -->
+          <!-- Fasilitas Tersedia -->
           <section class="detail-facilities-box">
             <div class="detail-story-head" style="margin-bottom: 12px;">
               <h2 class="detail-section-title" style="margin: 0;">${tr('Fasilitas Tersedia', 'Available Facilities')}</h2>
@@ -368,22 +476,13 @@
                   (f) => `
                 <div class="facility-tile">
                   <span class="facility-tile-icon" aria-hidden="true">${getFacilityIcon(f)}</span>
-                  <span class="facility-tile-label">${h(AppUtils.tFacility(f))}</span>
+                  <span class="facility-tile-label">${h(formatFacilityLabel(f))}</span>
                 </div>
               `
                 )
                 .join('')}
             </div>
           </section>
-
-          <h2 class="detail-section-title">${tr('Peta Lokasi', 'Location Map')}</h2>
-          <iframe
-            class="map-embed"
-            title="${tr('Peta lokasi', 'Location map')} ${h(dest.nama)}"
-            src="https://maps.google.com/maps?q=${mapsQuery}&z=14&output=embed"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
         </div>
       </article>
 
@@ -448,11 +547,270 @@
       </aside>
     </div>
 
-    <!-- Ulasan & Komentar ala Google Maps (K-08) -->
+    <!-- Peta Lokasi Satelit Udara & Atlas Interaktif (Penuh & Selaras Mode Gelap/Terang) -->
+    <section class="detail-map-card" id="lokasiSection" aria-label="${tr('Lokasi dan destinasi sekitar', 'Location and nearby spots')}">
+      <div class="detail-map-head">
+        <div>
+          <span class="detail-map-kicker">${tr('Peta Udara & Sekitar', 'Aerial Map & Nearby')}</span>
+          <h2>${tr('Lokasi & Destinasi Sekitar', 'Location & Nearby Spots')}</h2>
+        </div>
+        <span class="detail-map-region-pill">${tr('Kecamatan', 'District')} ${h(dest.kecamatan)} · ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
+      </div>
+
+      <div class="detail-map-layout">
+        <div class="detail-map-stage">
+          <div class="wt-map-style-switch" role="group" aria-label="${tr('Gaya peta', 'Map style')}">
+            <button type="button" class="wt-map-style-btn active" data-detail-map-style="satellite">${tr('Satelit', 'Satellite')}</button>
+            <button type="button" class="wt-map-style-btn" data-detail-map-style="atlas">${tr('Atlas', 'Atlas')}</button>
+          </div>
+          <div id="detailLeafletMap" class="wt-leaflet-map detail-leaflet-map" data-map-style="satellite" role="region" aria-label="${tr('Peta satelit lokasi', 'Satellite map for')} ${h(dest.nama)}"></div>
+          <div class="wt-map-legend-bar detail-map-legend">
+            <span class="wt-map-leg-item"><i class="wt-leg-dot is-main"></i> ${h(dest.nama)}</span>
+            <span class="wt-map-leg-item"><i class="wt-leg-dot is-alt"></i> ${tr('Destinasi sekitar', 'Nearby places')}</span>
+            <button type="button" class="detail-map-recenter" id="detailMapRecenterBtn">${tr('Pusatkan Lokasi', 'Recenter')}</button>
+          </div>
+        </div>
+
+        <div class="detail-map-aside">
+          <div class="detail-map-addr-block">
+            <span class="detail-map-sublabel">${tr('Alamat & Koordinat', 'Address & Coordinates')}</span>
+            <p class="detail-map-address">${h(dest.alamat)}</p>
+            <div class="detail-map-coord-row">
+              <code id="detailCoordsText">${mainCoordsLabel}</code>
+              <button type="button" class="detail-copy-coord-btn" id="copyCoordsBtn">${tr('Salin GPS', 'Copy GPS')}</button>
+            </div>
+            ${!hasExactCoords ? `<small class="detail-coord-approx">${tr('Koordinat perkiraan pusat wilayah untuk destinasi tambahan.', 'Approximate region center for custom destination.')}</small>` : ''}
+          </div>
+
+          ${nearbyMapCardsHtml}
+
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary detail-route-btn">
+            ${tr('Buka Rute Google Maps', 'Open Route in Google Maps')} ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ulasan & Komentar Pengunjung (K-08) -->
     <section class="reviews-card" id="ulasanSection" style="scroll-margin-top: 84px;"></section>
   `;
 
   AppUtils.attachImageFallback(detailContainer, destinationsById);
+
+  // ---------- 1B. Inisialisasi Peta Udara Satelit / Atlas (Leaflet + Esri Bebas API Key) ----------
+  (function initDetailLeafletMap() {
+    const mapEl = document.getElementById('detailLeafletMap');
+    const copyCoordsBtn = document.getElementById('copyCoordsBtn');
+    const recenterBtn = document.getElementById('detailMapRecenterBtn');
+
+    if (copyCoordsBtn) {
+      copyCoordsBtn.addEventListener('click', async () => {
+        const coordStr = `${mainCoords[0].toFixed(5)}, ${mainCoords[1].toFixed(5)}`;
+        try {
+          await navigator.clipboard.writeText(coordStr);
+          AppUtils.showToast(tr(`Koordinat ${coordStr} disalin.`, `Coordinates ${coordStr} copied.`));
+        } catch (_err) {
+          AppUtils.showToast(coordStr);
+        }
+      });
+    }
+
+    if (!mapEl) return;
+    if (!window.L) {
+      mapEl.innerHTML = `<div class="wt-map-offline">${tr('Peta udara memerlukan koneksi internet. Gunakan tombol Buka Rute Google Maps di samping.', 'Aerial map requires internet connection. Use Open Route in Google Maps.')}</div>`;
+      return;
+    }
+
+    let detailMapStyle = 'satellite';
+    let baseLayer = null;
+    let labelLayer = null;
+    const defaultZoom = hasExactCoords ? 15 : 13;
+
+    const detailMap = window.L.map(mapEl, {
+      center: mainCoords,
+      zoom: defaultZoom,
+      scrollWheelZoom: false,
+      zoomControl: true
+    });
+
+    function syncDetailMapTiles() {
+      if (baseLayer) detailMap.removeLayer(baseLayer);
+      if (labelLayer) {
+        detailMap.removeLayer(labelLayer);
+        labelLayer = null;
+      }
+
+      mapEl.dataset.mapStyle = detailMapStyle;
+      document.querySelectorAll('[data-detail-map-style]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.detailMapStyle === detailMapStyle);
+      });
+
+      const satUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      const satLabelsUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+      const atlasUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+      const atlasRefUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+      const fallbackUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+
+      const isSat = detailMapStyle === 'satellite';
+      let fellBack = false;
+
+      baseLayer = window.L.tileLayer(isSat ? satUrl : atlasUrl, {
+        attribution: isSat ? '&copy; Esri World Imagery' : '&copy; Esri Atlas',
+        maxZoom: isSat ? 18 : 16,
+        zIndex: 1
+      }).addTo(detailMap);
+
+      labelLayer = window.L.tileLayer(isSat ? satLabelsUrl : atlasRefUrl, {
+        opacity: isSat ? 0.78 : 0.88,
+        maxZoom: isSat ? 18 : 16,
+        zIndex: 2
+      }).addTo(detailMap);
+
+      baseLayer.on('tileerror', () => {
+        if (fellBack) return;
+        fellBack = true;
+        detailMap.removeLayer(baseLayer);
+        if (labelLayer) {
+          detailMap.removeLayer(labelLayer);
+          labelLayer = null;
+        }
+        baseLayer = window.L.tileLayer(fallbackUrl, {
+          attribution: '&copy; Esri, OpenStreetMap',
+          maxZoom: 18
+        }).addTo(detailMap);
+      });
+    }
+
+    function buildDetailPinIcon(d, mode) {
+      const isMain = mode === 'main';
+      const isFocused = mode === 'focused';
+      const isAlt = d.status_popularitas === 'alternatif';
+      const size = isMain ? 54 : isFocused ? 46 : 36;
+      const initials = String(d.nama || 'JJ')
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0] || '')
+        .join('')
+        .toUpperCase();
+
+      return window.L.divIcon({
+        className: 'wt-photo-pin-icon',
+        html: `
+          <span class="wt-photo-pin ${isMain ? 'is-main-dest' : isAlt ? 'is-alt' : 'is-pop'} ${isFocused ? 'is-focused' : ''}">
+            <img src="${AppUtils.resolveImagePath(d)}" alt="" loading="lazy" onerror="this.style.display='none'" />
+            <span class="wt-photo-pin-fallback">${h(initials)}</span>
+          </span>
+        `,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
+      });
+    }
+
+    syncDetailMapTiles();
+
+    document.querySelectorAll('[data-detail-map-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.detailMapStyle;
+        if (next && next !== detailMapStyle) {
+          detailMapStyle = next;
+          syncDetailMapTiles();
+        }
+      });
+    });
+
+    // Pin Utama (Destinasi Saat Ini)
+    const mainPopupHtml = `
+      <div class="wt-map-popup">
+        <img src="${AppUtils.resolveImagePath(dest)}" alt="${h(dest.nama)}" class="wt-map-popup-img" onerror="this.style.display='none'" />
+        <div class="wt-map-popup-body">
+          <span class="wt-map-popup-badge ${isAltDest ? 'is-alt' : 'is-pop'}">${tr('Lokasi Saat Ini', 'Current Spot')}</span>
+          <strong class="wt-map-popup-title">${h(dest.nama)}</strong>
+          <div class="wt-map-popup-meta">${h(dest.kecamatan)} · ${AppUtils.formatEstimasi(dest.estimasi_biaya)}</div>
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="wt-map-popup-link">${tr('Petunjuk Arah Google Maps ↗', 'Google Maps Directions ↗')}</a>
+        </div>
+      </div>
+    `;
+
+    const mainMarker = window.L.marker(mainCoords, {
+      icon: buildDetailPinIcon(dest, 'main'),
+      zIndexOffset: 600
+    }).addTo(detailMap);
+
+    mainMarker.bindTooltip(dest.nama, {
+      direction: 'top',
+      offset: [0, -30],
+      className: 'wt-map-tooltip'
+    });
+    mainMarker.bindPopup(mainPopupHtml, {
+      maxWidth: 235,
+      offset: [0, -24],
+      className: 'wt-leaflet-popup-shell'
+    });
+
+    // Pin Destinasi Terdekat (bisa diklik langsung dari peta atau disorot dari daftar kanan)
+    const nearbyMarkerMap = new Map();
+    nearbyMapSpots.forEach((entry) => {
+      const nd = entry.dest;
+      const isAlt = nd.status_popularitas === 'alternatif';
+      const marker = window.L.marker(entry.coords, {
+        icon: buildDetailPinIcon(nd, 'nearby'),
+        zIndexOffset: 200
+      }).addTo(detailMap);
+
+      marker.bindTooltip(`${nd.nama} · ${formatDistance(entry.distKm)}`, {
+        direction: 'top',
+        offset: [0, -20],
+        className: 'wt-map-tooltip'
+      });
+      marker.bindPopup(
+        `
+        <div class="wt-map-popup">
+          <img src="${AppUtils.resolveImagePath(nd)}" alt="${h(nd.nama)}" class="wt-map-popup-img" onerror="this.style.display='none'" />
+          <div class="wt-map-popup-body">
+            <span class="wt-map-popup-badge ${isAlt ? 'is-alt' : 'is-pop'}">${formatDistance(entry.distKm)} ${tr('dari sini', 'away')}</span>
+            <strong class="wt-map-popup-title">${h(nd.nama)}</strong>
+            <div class="wt-map-popup-meta">${h(nd.kecamatan)} · ${AppUtils.formatEstimasi(nd.estimasi_biaya)}</div>
+            <a href="detail.html?id=${nd.id}" class="wt-map-popup-link">${tr('Buka Detail →', 'View Details →')}</a>
+          </div>
+        </div>
+        `,
+        {
+          maxWidth: 235,
+          offset: [0, -16],
+          className: 'wt-leaflet-popup-shell'
+        }
+      );
+
+      nearbyMarkerMap.set(Number(nd.id), { marker, entry });
+    });
+
+    detailContainer.querySelectorAll('[data-nearby-pin]').forEach((card) => {
+      const idNum = Number(card.dataset.nearbyPin);
+      const ref = nearbyMarkerMap.get(idNum);
+      if (!ref) return;
+      const highlight = () => {
+        ref.marker.setIcon(buildDetailPinIcon(ref.entry.dest, 'focused'));
+        ref.marker.setZIndexOffset(700);
+        detailMap.panTo(ref.entry.coords, { animate: true, duration: 0.45 });
+      };
+      const restore = () => {
+        ref.marker.setIcon(buildDetailPinIcon(ref.entry.dest, 'nearby'));
+        ref.marker.setZIndexOffset(200);
+      };
+      card.addEventListener('mouseenter', highlight);
+      card.addEventListener('focus', highlight);
+      card.addEventListener('mouseleave', restore);
+      card.addEventListener('blur', restore);
+    });
+
+    if (recenterBtn) {
+      recenterBtn.addEventListener('click', () => {
+        detailMap.setView(mainCoords, defaultZoom, { animate: true, duration: 0.5 });
+      });
+    }
+
+    setTimeout(() => detailMap.invalidateSize(), 180);
+  })();
 
   // ---------- 2. Lightbox Penampil Foto Layar Penuh ----------
   const lightbox = document.createElement('div');
@@ -570,10 +928,10 @@
   if (favBtn && window.AuthStore) {
     favBtn.addEventListener('click', () => {
       const saved = AuthStore.toggleFavorite(dest.id);
-      favBtn.textContent = saved ? '★ Favorit' : '☆ Favorit';
+      favBtn.textContent = saved ? tr('★ Favorit', '★ Saved') : tr('☆ Favorit', '☆ Save');
       favBtn.classList.toggle('is-saved', saved);
       if (AppUtils.refreshAccountBar) AppUtils.refreshAccountBar();
-      AppUtils.showToast(saved ? '⭐ Disimpan ke Destinasi Favorit!' : 'Dihapus dari Destinasi Favorit.');
+      AppUtils.showToast(saved ? tr('Disimpan ke Destinasi Favorit.', 'Saved to Favorites.') : tr('Dihapus dari Destinasi Favorit.', 'Removed from Favorites.'));
     });
   }
 
@@ -587,9 +945,9 @@
           return;
         }
         await navigator.clipboard.writeText(shareUrl);
-        AppUtils.showToast('✅ Link destinasi berhasil disalin!');
+        AppUtils.showToast(tr('Link destinasi berhasil disalin.', 'Destination link copied.'));
       } catch (_err) {
-        AppUtils.showToast('ℹ️ Salin URL dari bilah alamat browser.');
+        AppUtils.showToast(tr('Salin URL dari bilah alamat browser.', 'Copy the URL from the browser address bar.'));
       }
     });
   }
@@ -815,16 +1173,16 @@
           id: '',
           labelId: d.status_popularitas === 'alternatif' ? 'suasana yang lebih tenang' : 'daya tarik ikonik Jogja',
           labelEn: d.status_popularitas === 'alternatif' ? 'a calmer atmosphere' : 'iconic Jogja charm',
-          pillId: d.status_popularitas === 'alternatif' ? '✨ Suasana Tenang' : '🏛️ Ikonik',
-          pillEn: d.status_popularitas === 'alternatif' ? '✨ Calm Vibe' : '🏛️ Iconic',
+          pillId: d.status_popularitas === 'alternatif' ? 'Suasana Tenang' : 'Ikonik Jogja',
+          pillEn: d.status_popularitas === 'alternatif' ? 'Calm Vibe' : 'Iconic',
           count: allReviews.length
         },
         {
           id: '',
           labelId: 'estimasi biaya yang jelas',
           labelEn: 'clear budget info',
-          pillId: '💰 Terjangkau',
-          pillEn: '💰 Budget-Friendly',
+          pillId: 'Terjangkau',
+          pillEn: 'Budget-Friendly',
           count: allReviews.length
         }
       );

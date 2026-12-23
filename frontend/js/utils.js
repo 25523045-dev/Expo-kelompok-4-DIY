@@ -335,14 +335,8 @@ window.AppUtils = (() => {
       }
     });
 
-    // Footer (semua halaman)
-    const footerDivs = document.querySelectorAll(".footer-inner > div");
-    if (footerDivs[0]) {
-      trEl(footerDivs[0], "<strong>JogjaJelajah</strong> — Yogyakarta &amp; Sleman Tourism Recommendation System", "html");
-    }
-    if (footerDivs[1]) {
-      trEl(footerDivs[1], "Group 4 (Haswa Kost) • Class B • Web Project Expo");
-    }
+    // Footer multi-kolom (semua halaman)
+    renderGlobalFooter();
 
     // Halaman Beranda (index.html)
     if (document.getElementById("destinationsGrid")) {
@@ -408,6 +402,7 @@ window.AppUtils = (() => {
         trEl(btn, tCategory(btn.dataset.minat));
       });
       trEl(".reco-alt-switch span", "Prioritize hidden spots (+5)");
+      trEl(".reco-strict-toggle span", "Within budget only");
       trEl('label[for="inputAnggaran"]', "Budget Limit");
       document.querySelectorAll(".reco-mini-presets [data-budget]").forEach((btn) => {
         const b = Number(btn.dataset.budget);
@@ -798,7 +793,7 @@ window.AppUtils = (() => {
       backdrop.innerHTML = `
         <div class="fav-modal-card" role="dialog" aria-modal="true" aria-label="Destinasi Favorit">
           <div class="fav-modal-head">
-            <h3 id="favModalTitle">⭐ Destinasi Favorit Saya</h3>
+            <h3 id="favModalTitle">Destinasi Favorit Saya</h3>
             <button type="button" class="btn btn-outline btn-sm" id="closeFavModal">✕</button>
           </div>
           <div class="fav-modal-body" id="favModalBody"></div>
@@ -818,31 +813,30 @@ window.AppUtils = (() => {
 
     const body = document.getElementById("favModalBody");
     const dataset = await loadDataset();
-    const byId = new Map((dataset.destinasi || []).map((d) => [d.id, d]));
+    const byId = new Map((dataset.destinasi || []).map((d) => [Number(d.id), d]));
 
     function drawFavs() {
       const ids = AuthStore.getFavorites();
       if (ids.length === 0) {
         body.innerHTML = `
           <div style="text-align:center; padding: 24px 10px; color: var(--text-muted); font-size: 0.9rem;">
-            <div style="font-size: 2rem; margin-bottom: 8px;">⭐</div>
             ${t(
-              "Belum ada destinasi yang disimpan.<br />Buka halaman detail destinasi lalu klik <strong>Simpan ke Favorit</strong>!",
-              "No saved destinations yet.<br />Tap the star on any place to save it here!",
+              "Belum ada destinasi yang disimpan.<br />Buka halaman detail destinasi lalu klik <strong>Favorit</strong>.",
+              "No saved destinations yet.<br />Tap the star on any place to save it here.",
             )}
           </div>
         `;
         return;
       }
       body.innerHTML = ids
-        .map((id) => byId.get(id))
+        .map((id) => byId.get(Number(id)))
         .filter(Boolean)
         .map(
           (d) => `
           <div class="fav-item-row">
             <a href="detail.html?id=${d.id}" class="fav-item-link">
               <div class="fav-item-title">${escapeHtml(d.nama)}</div>
-              <div class="fav-item-sub">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(tRegion(d.kabupaten_kota))} • ${formatEstimasi(d.estimasi_biaya)}</div>
+              <div class="fav-item-sub">${escapeHtml(d.kecamatan)}, ${escapeHtml(tRegion(d.kabupaten_kota))} · ${formatEstimasi(d.estimasi_biaya)}</div>
             </a>
             <button type="button" class="btn btn-outline btn-sm" data-unfav="${d.id}" title="${t("Hapus dari favorit", "Remove from favorites")}">${t("Hapus", "Remove")}</button>
           </div>
@@ -931,7 +925,7 @@ window.AppUtils = (() => {
           <div style="min-width:0;">
             <div class="profile-drop-name">${escapeHtml(user.nama)}</div>
             <div class="profile-drop-email">${escapeHtml(user.email || user.username)}</div>
-            <span class="badge ${isStaff ? "badge-staff" : "badge-alternatif"}" style="margin-top:4px; font-size:0.68rem;">${isStaff ? "🏛️ " : ""}${escapeHtml(user.roleLabel || t("Wisatawan", "Traveler"))}</span>
+            <span class="badge ${isStaff ? "badge-staff" : "badge-alternatif"}" style="margin-top:4px; font-size:0.68rem;">${escapeHtml(user.roleLabel || t("Wisatawan", "Traveler"))}</span>
           </div>
         </div>
         <div class="profile-menu-list">
@@ -1015,7 +1009,7 @@ window.AppUtils = (() => {
     });
     document.querySelectorAll(`[data-detail-fav="${destId}"]`).forEach((btn) => {
       btn.classList.toggle("is-saved", isFav);
-      btn.textContent = isFav ? "★ Favorit" : "☆ Favorit";
+      btn.textContent = isFav ? t("★ Favorit", "★ Saved") : t("☆ Favorit", "☆ Save");
     });
   }
 
@@ -1045,8 +1039,102 @@ window.AppUtils = (() => {
     });
   }
 
+  function renderGlobalFooter() {
+    const footer = document.querySelector("footer.footer");
+    if (!footer) return;
+    const en = isEn();
+    const logoSvg =
+      '<svg width="26" height="26" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 28L14.5 13L23.5 28" stroke="#163d2d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 28L26 11.5L35 28" stroke="#538b3b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="23.5" r="2.3" fill="#163d2d"/><circle cx="26" cy="20.5" r="2.3" fill="#538b3b"/></svg>';
+
+    footer.classList.add("footer-editorial");
+    footer.innerHTML = `
+      <div class="container">
+        <div class="footer-ed-grid">
+          <div class="footer-ed-brand">
+            <a href="index.html" class="footer-ed-logo">
+              <span class="footer-ed-emblem">${logoSvg}</span>
+              <span>
+                <strong>JogjaJelajah</strong>
+                <small>Yogyakarta &amp; Sleman</small>
+              </span>
+            </a>
+            <p class="footer-ed-tagline">
+              ${
+                en
+                  ? "Curated tourism recommendation portal across Yogyakarta City &amp; Sleman Regency—highlighting hidden spots, transparent budgets, and interactive maps."
+                  : "Portal rekomendasi wisata terkurasi di Kota Yogyakarta &amp; Kabupaten Sleman—mengangkat tempat tersembunyi, estimasi biaya transparan, dan peta interaktif."
+              }
+            </p>
+            <div class="footer-ed-meta-tag">
+              ${en ? "Group 4 (Haswa Kost) · Class B · Informatics UII" : "Kelompok 4 (Haswa Kost) · Kelas B · Informatika UII"}
+            </div>
+          </div>
+
+          <div class="footer-ed-col">
+            <h4>${en ? "Explore" : "Situs Web Kami"}</h4>
+            <ul>
+              <li><a href="index.html">${en ? "Home" : "Beranda"}</a></li>
+              <li><a href="rekomendasi.html">${en ? "Match Score Finder" : "Cari Rekomendasi"}</a></li>
+              <li><a href="index.html#wilayahSection">${en ? "Yogyakarta &amp; Sleman Map" : "Peta Jogja &amp; Sleman"}</a></li>
+              <li><a href="index.html#ciriKhasSection">${en ? "Top Destinations" : "Destinasi Pilihan Jogja"}</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-ed-col">
+            <h4>${en ? "Information" : "Informasi"}</h4>
+            <ul>
+              <li><a href="login.html">${en ? "Sign In / Google Account" : "Masuk / Akun Google"}</a></li>
+              <li><a href="admin.html">${en ? "Tourism Staff Portal" : "Dashboard Staf Dinas"}</a></li>
+              <li><a href="qr-expo.html">${en ? "Expo QR Code Poster" : "Poster QR Code Expo"}</a></li>
+              <li><a href="mailto:25523045@students.uii.ac.id">${en ? "Contact Team" : "Hubungi Kami"}</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-ed-col">
+            <h4>${en ? "Social &amp; Links" : "Media Sosial"}</h4>
+            <ul class="footer-ed-socials">
+              <li>
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener">
+                  <span class="footer-soc-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
+                  Instagram
+                </a>
+              </li>
+              <li>
+                <a href="https://www.youtube.com/" target="_blank" rel="noopener">
+                  <span class="footer-soc-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 5 12 5 12 5s-4.2 0-7 .1c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.2 6.8.2s4.2 0 7-.2c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8ZM10 14.6V9.2l5.2 2.7-5.2 2.7Z"/></svg></span>
+                  YouTube
+                </a>
+              </li>
+              <li>
+                <a href="https://www.tiktok.com/" target="_blank" rel="noopener">
+                  <span class="footer-soc-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.8 4.8 0 0 1 15 2.5h-3v13.2a2.6 2.6 0 1 1-1.8-2.5V10a5.6 5.6 0 1 0 4.8 5.6V8.9a7.7 7.7 0 0 0 4.5 1.4V7.4a4.8 4.8 0 0 1-2.9-1.6Z"/></svg></span>
+                  TikTok
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/25523045-dev/Expo-kelompok-4-DIY" target="_blank" rel="noopener">
+                  <span class="footer-soc-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></span>
+                  GitHub Proyek
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-ed-bottom">
+          ${
+            en
+              ? "Copyright &copy; 2026 JogjaJelajah &middot; Group 4 (Haswa Kost) &mdash; Informatics UII"
+              : "Hak Cipta &copy; 2026 JogjaJelajah &middot; Kelompok 4 (Haswa Kost) &mdash; Informatika UII"
+          }
+        </div>
+      </div>
+    `;
+  }
+
   function initGlobalEnhancements() {
     injectBrandPolishAndFavicon();
+    renderGlobalFooter();
     initThemeToggle();
     const navbar = document.querySelector(".navbar");
     let topBtn = document.getElementById("backToTopBtn");

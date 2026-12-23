@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>JogjaJelajah — Rekomendasi Destinasi Wisata Yogyakarta & Sleman</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261224b" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261224s" />
   <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
@@ -34,19 +36,47 @@
   </header>
 
   <main>
-    <!-- Hero Editorial -->
-    <section class="hero hero-editorial">
-      <div class="container hero-editorial-inner">
-        <span class="hero-eyebrow hero-kicker">Kota Yogyakarta &amp; Kabupaten Sleman · Kelompok 4</span>
+    <!-- Bagian 1: Hero Full-Bleed 1 Video Sinematik (Auto-loop mulus + Fallback Foto) -->
+    <section class="hero hero-editorial hero-wonderful" id="heroShowcase" aria-label="Sorotan wisata Yogyakarta dan Sleman">
+      <div class="wt-hero-media" aria-hidden="true">
+        <div class="wt-hero-bg-layer is-active" id="heroBgA">
+          <img src="../assets/images/hero-jogja.jpg" alt="" />
+        </div>
+        <div class="wt-hero-video-layer" id="heroVideoLayer">
+          <video
+            id="heroBgVideo"
+            muted
+            loop
+            playsinline
+            webkit-playsinline
+            autoplay
+            preload="auto"
+            poster="../assets/images/hero-jogja.jpg"
+          ></video>
+        </div>
+        <div class="wt-hero-scrim"></div>
+      </div>
+
+      <div class="container hero-editorial-inner wt-hero-body">
+        <div class="wt-hero-top-row">
+          <span class="hero-eyebrow hero-kicker">Kota Yogyakarta &amp; Kabupaten Sleman · Kelompok 4</span>
+          <button type="button" class="wt-motion-btn" id="heroMotionBtn" aria-pressed="false" title="Jeda atau putar video latar">
+            <span class="wt-motion-dot" aria-hidden="true"></span>
+            <span id="heroMotionLabel">Jeda Video</span>
+          </button>
+        </div>
+
         <h1>Jogja itu luas.<br /><em>Jangan cuma</em> ke Malioboro.</h1>
         <p>
           Bandingkan destinasi di Kota Jogja dan Sleman—dari ikon budaya hingga <strong>tempat tersembunyi</strong> &amp; kampung wisata—lengkap dengan estimasi biaya dan durasi kunjungan.
         </p>
+
         <div class="hero-actions">
           <a href="rekomendasi.html" class="btn btn-accent">Cari Rekomendasi Cocok →</a>
           <a href="#jelajah" class="btn btn-outline-light">Lihat Semua Destinasi ↓</a>
         </div>
 
+        <!-- Strip Ringkasan Data Tipis -->
         <div class="hero-stats hero-metrics-strip" aria-label="Ringkasan data destinasi">
           <div class="hero-metric">
             <strong class="stat-value" id="statTotal">25</strong>
@@ -68,7 +98,86 @@
       </div>
     </section>
 
-    <!-- Filter & List Section -->
+    <!-- Bagian 2: Peta Interaktif "Kunjungi Yogyakarta & Sleman" -->
+    <section class="wt-region-section" id="wilayahSection" aria-labelledby="regionSectionTitle">
+      <div class="container">
+        <div class="wt-region-head">
+          <div>
+            <span class="wt-section-kicker" id="regionKicker">Temukan destinasi terbaik</span>
+            <h2 id="regionSectionTitle">Kunjungi Yogyakarta &amp; Sleman</h2>
+          </div>
+          <div class="wt-region-tabs" role="tablist" aria-label="Pilih wilayah">
+            <button type="button" class="wt-reg-tab active" data-region-pick="Sleman" role="tab" aria-selected="true" id="tabRegSleman">Kabupaten Sleman</button>
+            <button type="button" class="wt-reg-tab" data-region-pick="Kota Yogyakarta" role="tab" aria-selected="false" id="tabRegJogja">Kota Yogyakarta</button>
+          </div>
+        </div>
+
+        <div class="wt-region-grid">
+          <!-- Peta Satelit Udara & Atlas Interaktif Yogyakarta & Sleman (Pin Foto Bulat) -->
+          <div class="wt-map-card wt-map-real-wrap">
+            <div class="wt-map-style-switch" role="group" aria-label="Pilih gaya tampilan peta">
+              <button type="button" class="wt-map-style-btn active" data-map-style="satellite" id="mapStyleSat">Satelit</button>
+              <button type="button" class="wt-map-style-btn" data-map-style="atlas" id="mapStyleAtlas">Atlas</button>
+            </div>
+            <div id="diyLeafletMap" class="wt-leaflet-map" data-map-style="satellite" role="region" aria-label="Peta satelit interaktif lokasi destinasi Yogyakarta dan Sleman"></div>
+            <div class="wt-map-legend-bar">
+              <span class="wt-map-leg-item"><i class="wt-leg-dot is-alt"></i> <span id="mapLegAlt">Tempat Tersembunyi</span></span>
+              <span class="wt-map-leg-item"><i class="wt-leg-dot is-pop"></i> <span id="mapLegPop">Populer</span></span>
+              <span class="wt-map-caption" id="mapCaption">Klik pin foto di peta untuk melihat detail</span>
+            </div>
+          </div>
+
+          <!-- Ringkasan Wilayah Terpilih (Dinamis dari MySQL) -->
+          <div class="wt-region-detail" id="regionDetailCard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 3: Carousel 3-Kartu Fokus Tengah — "Destinasi Pilihan Jogja" (01 / 08) -->
+    <section class="wt-ciri-section wt-focus-section" id="ciriKhasSection" aria-labelledby="ciriKhasTitle">
+      <div class="wt-focus-backdrop" aria-hidden="true">
+        <img id="ciriBackdropA" class="wt-focus-bg-img is-active" src="../assets/images/candi-prambanan.jpg" alt="" />
+        <img id="ciriBackdropB" class="wt-focus-bg-img" src="../assets/images/candi-prambanan.jpg" alt="" />
+        <div class="wt-focus-backdrop-veil"></div>
+      </div>
+      <div class="container">
+        <div class="wt-focus-topbar">
+          <div class="wt-focus-heading-wrap">
+            <span class="wt-ciri-kicker" id="ciriKicker">Kurasi Editorial · Kelompok 4</span>
+            <h2 id="ciriKhasTitle">Destinasi Pilihan Jogja</h2>
+          </div>
+
+          <div class="wt-focus-nav-wrap">
+            <div class="wt-focus-progress-col">
+              <span class="wt-ciri-bar"><span class="wt-ciri-bar-fill" id="ciriBarFill" style="width: 16%;"></span></span>
+              <span class="wt-ciri-counter" id="ciriCounter">01 / 08</span>
+            </div>
+            <div class="wt-ciri-arrows">
+              <button type="button" class="wt-ciri-arrow" id="ciriPrevBtn" aria-label="Destinasi sebelumnya">‹</button>
+              <button type="button" class="wt-ciri-arrow" id="ciriNextBtn" aria-label="Destinasi berikutnya">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wt-ciri-pills" id="ciriThemePills" role="tablist" aria-label="Filter tema Destinasi Pilihan Jogja">
+          <button type="button" class="wt-ciri-pill active" data-ciri-theme="semua" role="tab" aria-selected="true">Semua Pilihan</button>
+          <button type="button" class="wt-ciri-pill" data-ciri-theme="alternatif" role="tab" aria-selected="false">Tempat Tersembunyi</button>
+          <button type="button" class="wt-ciri-pill" data-ciri-theme="hemat" role="tab" aria-selected="false">Hemat ≤ Rp25rb</button>
+          <button type="button" class="wt-ciri-pill" data-ciri-theme="kampung" role="tab" aria-selected="false">Kampung Wisata</button>
+        </div>
+
+        <!-- 3-Card Center-Focus Stage (Kiri Persegi · Tengah Portrait Besar · Kanan Persegi) -->
+        <div class="wt-focus-stage" id="ciriFocusStage" aria-live="polite"></div>
+
+        <div class="wt-focus-footer-row">
+          <div class="wt-focus-dots" id="ciriDots" role="tablist" aria-label="Pilih urutan sorotan"></div>
+          <span class="wt-focus-gesture-hint" id="ciriGestureHint">Geser 2 jari di touchpad atau tarik kartu</span>
+          <button type="button" class="wt-ciri-catalog-btn" id="ciriToCatalogBtn">Lihat di Katalog →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 5: Filter & Katalog Lengkap 25 Destinasi -->
     <section class="section" id="jelajah">
       <div class="container">
         <!-- Filter Panel (K-02: kata kunci, kategori, lokasi, harga, status alternatif) -->
@@ -172,10 +281,11 @@
 
   <script src="js/destinations-data.js"></script>
   <script src="js/auth.js"></script>
-  <script src="js/utils.js?v=20261224"></script>
-  <script src="js/reviews.js?v=20261224"></script>
-  <script src="js/scoring.js"></script>
-  <script src="js/home.js"></script>
-  <script src="js/ai-assistant.js?v=20261224"></script>
+  <script src="js/utils.js?v=20261224s"></script>
+  <script src="js/reviews.js?v=20261224s"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/scoring.js?v=20261224b"></script>
+  <script src="js/home.js?v=20261224s"></script>
+  <script src="js/ai-assistant.js?v=20261224s"></script>
 </body>
 </html>

@@ -237,7 +237,7 @@ window.ReviewsStore = (() => {
         rating: dest.id % 3 === 0 ? 4 : 5,
         tipe: names[1][2],
         tanggal: "3 minggu lalu",
-        komentar: `Cocok banget buat kamu yang suka wisata ${dest.kategori.toLowerCase()}. Durasi ${AppUtils.formatDurasi(dest.durasi_menit)} pas buat menikmati semua sudut tempat ini.`,
+        komentar: `Cocok banget buat kamu yang suka wisata ${String(dest.kategori || "wisata").toLowerCase()}. Durasi ${AppUtils.formatDurasi(dest.durasi_menit)} pas buat menikmati semua sudut tempat ini.`,
         helpful: 4 + (dest.id % 7),
       },
       {

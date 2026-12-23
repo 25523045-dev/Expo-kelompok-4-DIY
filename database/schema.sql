@@ -47,10 +47,16 @@ CREATE TABLE IF NOT EXISTS ulasan (
       destinasi_id INT NOT NULL,
       nama VARCHAR(100) NOT NULL,
       badge VARCHAR(80) NOT NULL DEFAULT 'Wisatawan',
+      avatar LONGTEXT NULL,
       rating TINYINT NOT NULL,
       tipe VARCHAR(30) NOT NULL DEFAULT 'Solo',
+      tags VARCHAR(255) NOT NULL DEFAULT '',
       komentar TEXT NOT NULL,
+      foto VARCHAR(255) NOT NULL DEFAULT '',
       helpful INT NOT NULL DEFAULT 0,
+      staff_reply TEXT NULL,
+      staff_reply_by VARCHAR(100) NULL,
+      staff_reply_at TIMESTAMP NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT fk_ulasan_destinasi
         FOREIGN KEY (destinasi_id) REFERENCES destinasi(id)

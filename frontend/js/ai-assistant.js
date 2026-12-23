@@ -176,7 +176,7 @@
                   ${scoreBadge}
                 </div>
                 <div class="ai-mini-meta">
-                  📍 ${h(d.kecamatan)}, ${h(AppUtils.tRegion(d.kabupaten_kota))} • 💰 ${AppUtils.formatEstimasi(d.estimasi_biaya)} • ⏱️ ${AppUtils.formatDurasi(d.durasi_menit)}
+                  ${h(d.kecamatan)}, ${h(AppUtils.tRegion(d.kabupaten_kota))} · ${AppUtils.formatEstimasi(d.estimasi_biaya)} · ${AppUtils.formatDurasi(d.durasi_menit)}
                 </div>
                 <div class="ai-mini-reason">${h(reason)}</div>
               </a>
@@ -251,10 +251,10 @@
           <span class="ai-tag">${statusTxt}</span>
         </div>
         <div style="font-size: 0.83rem; display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
-          <div>📍 <strong>${AppUtils.t('Lokasi:', 'Address:')}</strong> ${h(d.alamat)}</div>
-          <div>🎟️ <strong>${AppUtils.t('Tiket Masuk:', 'Ticket:')}</strong> ${AppUtils.formatRupiah(d.harga_tiket)} (${AppUtils.t('estimasi total', 'est. total')} <strong>${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>)</div>
-          <div>🕒 <strong>${AppUtils.t('Jam Buka:', 'Hours:')}</strong> ${h(AppUtils.tHours(d.jam_buka))} • ⏱️ <strong>${AppUtils.t('Durasi ideal:', 'Ideal stay:')}</strong> ${AppUtils.formatDurasi(d.durasi_menit)}</div>
-          <div>🛎️ <strong>${AppUtils.t('Fasilitas:', 'Facilities:')}</strong> ${h(d.fasilitas)}</div>
+          <div><strong>${AppUtils.t('Lokasi:', 'Address:')}</strong> ${h(d.alamat)}</div>
+          <div><strong>${AppUtils.t('Tiket Masuk:', 'Ticket:')}</strong> ${AppUtils.formatRupiah(d.harga_tiket)} (${AppUtils.t('estimasi total', 'est. total')} <strong>${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>)</div>
+          <div><strong>${AppUtils.t('Jam Buka:', 'Hours:')}</strong> ${h(AppUtils.tHours(d.jam_buka))} · <strong>${AppUtils.t('Durasi ideal:', 'Ideal stay:')}</strong> ${AppUtils.formatDurasi(d.durasi_menit)}</div>
+          <div><strong>${AppUtils.t('Fasilitas:', 'Facilities:')}</strong> ${h(d.fasilitas)}</div>
         </div>
         <a href="detail.html?id=${d.id}" class="ai-action-link">${AppUtils.t('Buka Detail & Peta Lokasi →', 'Open Details & Map →')}</a>
       `;
@@ -300,8 +300,8 @@
       return `
         ${en ? `Here's a suggested <strong>${chosen.length}-Stop Itinerary</strong>` : `Berikut usulan <strong>Itinerary ${chosen.length} Destinasi</strong>`}${q.wilayah ? ` ${en ? 'in' : 'di'} <strong>${h(AppUtils.tRegion(q.wilayah))}</strong>` : ''}:
         <div class="ai-parsed-tags">
-          <span class="ai-tag">💰 Total ${AppUtils.formatEstimasi(usedCost)} / ${AppUtils.formatEstimasi(totalBudget)}</span>
-          <span class="ai-tag">⏱️ ±${AppUtils.formatDurasi(usedMin)} (${en ? 'incl. travel' : 'termasuk perjalanan'})</span>
+          <span class="ai-tag">Total ${AppUtils.formatEstimasi(usedCost)} / ${AppUtils.formatEstimasi(totalBudget)}</span>
+          <span class="ai-tag">±${AppUtils.formatDurasi(usedMin)} (${en ? 'incl. travel' : 'termasuk perjalanan'})</span>
         </div>
         ${renderMiniCards(chosen)}
         <a href="rekomendasi.html" class="ai-action-link">${en ? 'Adjust Full Match Scores →' : 'Atur Skor Lengkap di Halaman Rekomendasi →'}</a>
