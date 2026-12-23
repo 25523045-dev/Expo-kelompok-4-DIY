@@ -127,7 +127,7 @@
       (preferensi.prioritas_alternatif
         ? AppUtils.t(' · Utamakan tempat tersembunyi', ' · Prioritize hidden spots')
         : '') +
-      (usingBackend ? ' · 🟢 Live MySQL API' : '');
+      (usingBackend ? ' · Data MySQL' : '');
 
     recoList.innerHTML = topResults
       .map((item, idx) => {

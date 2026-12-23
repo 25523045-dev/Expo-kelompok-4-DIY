@@ -346,21 +346,21 @@ window.AppUtils = (() => {
 
     // Halaman Beranda (index.html)
     if (document.getElementById("destinationsGrid")) {
-      trEl(".hero-eyebrow", "🌿 Group 4 (Haswa Kost) • Balanced DIY Tourism");
-      trEl(".hero h1", "Discover Yogyakarta & Sleman by Interest, Budget & Time");
+      trEl(".hero-eyebrow", "Yogyakarta City & Sleman · Group 4");
+      trEl(".hero h1", "Jogja is bigger than<br /><em>just Malioboro.</em>", "html");
       trEl(
         ".hero p",
-        "Skip the endless tabs and avoid overcrowded spots. Explore iconic landmarks alongside <strong>Hidden Spots</strong> &amp; local tourism villages with clear budgets and durations.",
+        "Compare curated places across Yogyakarta City and Sleman—from cultural landmarks to <strong>hidden spots</strong> &amp; local villages—with clear budgets and visit durations.",
         "html",
       );
-      trEl('.hero-actions a[href="rekomendasi.html"]', "✨ Get Personalized Picks");
+      trEl('.hero-actions a[href="rekomendasi.html"]', "Find Matching Places →");
       trEl('.hero-actions a[href="#jelajah"]', "Browse All Destinations ↓");
 
       const statLbls = document.querySelectorAll(".hero-stats .stat-label");
-      if (statLbls[0]) trEl(statLbls[0], "Curated Destinations");
-      if (statLbls[1]) trEl(statLbls[1], "Hidden Spots");
-      if (statLbls[2]) trEl(statLbls[2], "Travel Categories");
-      if (statLbls[3]) trEl(statLbls[3], "Regions: Jogja City & Sleman");
+      if (statLbls[0]) trEl(statLbls[0], "curated places");
+      if (statLbls[1]) trEl(statLbls[1], "hidden spots");
+      if (statLbls[2]) trEl(statLbls[2], "categories");
+      if (statLbls[3]) trEl(statLbls[3], "regions · Jogja & Sleman");
 
       trEl('label[for="searchInput"]', "Search Destination");
       trEl("#searchInput", "Place name, district, or activity...", "placeholder");
@@ -383,10 +383,10 @@ window.AppUtils = (() => {
       trEl(".results-header h2", "Explore Destinations");
       trEl('#sortSelect option[value="default"]', "Sort: Default");
       trEl('#sortSelect option[value="alternatif"]', "Hidden Spots First");
-      trEl('#sortSelect option[value="harga-asc"]', "💰 Lowest Cost");
-      trEl('#sortSelect option[value="durasi-asc"]', "⏱️ Shortest Time");
-      trEl('#sortSelect option[value="nama-asc"]', "🔤 Name A–Z");
-      trEl('.results-actions a[href="rekomendasi.html"]', "🎯 Match Score Finder →");
+      trEl('#sortSelect option[value="harga-asc"]', "Lowest Cost");
+      trEl('#sortSelect option[value="durasi-asc"]', "Shortest Time");
+      trEl('#sortSelect option[value="nama-asc"]', "Name A–Z");
+      trEl('.results-actions a[href="rekomendasi.html"]', "Match Score Finder →");
 
       trEl("#emptyState h3", "No destinations found");
       trEl(
@@ -438,7 +438,7 @@ window.AppUtils = (() => {
 
     // Halaman Login (login.html)
     if (document.getElementById("loginForm")) {
-      trEl(".auth-visual .hero-eyebrow", "✨ Group 4 (Haswa Kost) • Balanced DIY Tourism");
+      trEl(".auth-visual .hero-eyebrow", "Yogyakarta & Sleman · Group 4");
       trEl(".auth-visual h1", "Explore Jogja & Sleman More Personally");
       trEl(
         ".auth-visual p",
@@ -449,11 +449,11 @@ window.AppUtils = (() => {
       if (authStats[1]) trEl(authStats[1], "Hidden Spots");
       trEl(
         ".auth-visual-note span:last-child",
-        "Connected directly to <strong>JogjaAI</strong> &amp; <strong>Transparent Match Scoring</strong>",
+        "Connected directly to <strong>Travel Guide</strong> &amp; <strong>Transparent Match Scoring</strong>",
         "html",
       );
-      trEl("#tabWisatawan", "🎒 Traveler");
-      trEl("#tabStaf", "🏛️ Tourism Staff / Admin");
+      trEl("#tabWisatawan", "Traveler");
+      trEl("#tabStaf", "Tourism Staff / Admin");
       trEl('label[for="loginPass"]', "Password");
       trEl("#loginPass", "Enter password", "placeholder");
       trEl(".auth-remember span", "Remember me on this device");
@@ -461,20 +461,20 @@ window.AppUtils = (() => {
       trEl("#regNama", "e.g. Alex Pratama", "placeholder");
       trEl('label[for="regPass"]', "Create Password (min. 6 chars)");
       trEl("#regPass", "Minimum 6 characters", "placeholder");
-      trEl('#registerForm button[type="submit"]', "✨ Create Account & Sign In");
-      trEl("#demoBox > span", "⚡ 1-click demo:");
-      trEl('[data-quick-role="wisatawan"]', "🎒 Traveler");
-      trEl('[data-quick-role="staf"]', "🏛️ Tourism Staff");
+      trEl('#registerForm button[type="submit"]', "Create Account & Sign In");
+      trEl("#demoBox > span", "Quick demo:");
+      trEl('[data-quick-role="wisatawan"]', "Traveler");
+      trEl('[data-quick-role="staf"]', "Tourism Staff");
       trEl("#googleDivider span", "or");
       trEl("#googleLoginBtn span", "Continue with Google");
-      trEl('.auth-form-inner a[href="index.html"]', "🧭 Continue as Guest");
+      trEl('.auth-form-inner a[href="index.html"]', "Continue as Guest");
     }
 
     // Halaman Dashboard Staf (admin.html)
     if (document.getElementById("adminDashboard")) {
       trEl("#staffGuard h1", "Tourism Staff & Admin Only");
-      trEl('#staffGuard a[href*="login.html"]', "🏛️ Sign in as Tourism Staff");
-      trEl("#quickStaffDemoBtn", "⚡ 1-Click Staff Demo");
+      trEl('#staffGuard a[href*="login.html"]', "Sign in as Tourism Staff");
+      trEl("#quickStaffDemoBtn", "Quick Staff Demo");
       trEl('#staffGuard a[href="index.html"]', "← Back to Home");
 
       trEl(".admin-hero h1", "DIY Tourism Management Dashboard");
@@ -483,8 +483,8 @@ window.AppUtils = (() => {
         "Manage destinations, set Hidden Spot priorities to distribute visitor flow, and moderate visitor reviews.",
       );
       trEl("#openAddDestBtn", "+ Add Destination");
-      trEl('.admin-hero-actions a[href="qr-expo.html"]', "📱 Expo Booth QR");
-      trEl("#resetDataBtn", "↺ Reset 25 Default Items");
+      trEl('.admin-hero-actions a[href="qr-expo.html"]', "Expo Booth Poster");
+      trEl("#resetDataBtn", "Reset 25 Default Items");
 
       trEl('#adminSearchInput', "Search destination or district...", "placeholder");
       trEl('#adminFilterKat option[value="Semua"]', "All Categories");
@@ -501,7 +501,7 @@ window.AppUtils = (() => {
       trEl('#adminFilterStatus option[value="populer"]', "Popular");
       trEl(
         ".admin-table-hint > span:first-child",
-        "💡 Click the <strong>Hidden Spot / Popular</strong> pill to toggle a destination's balance status instantly.",
+        "Click the <strong>Hidden Spot / Popular</strong> pill to toggle a destination's balance status instantly.",
         "html",
       );
       const ths = document.querySelectorAll(".admin-table th");
@@ -530,7 +530,7 @@ window.AppUtils = (() => {
     renderAccountBar();
     window.dispatchEvent(new CustomEvent("jj:langchange", { detail: { lang: clean } }));
     if (!silent) {
-      showToast(clean === "en" ? "🌐 Switched to English" : "🌐 Bahasa diubah ke Indonesia");
+      showToast(clean === "en" ? "Switched to English" : "Bahasa diubah ke Indonesia");
     }
   }
 
@@ -674,7 +674,7 @@ window.AppUtils = (() => {
 
         <div class="cine-bottom">
           <div class="cine-meta-row">
-            <span class="cine-loc">📍 ${escapeHtml(d.kecamatan)}, ${escapeHtml(tRegion(d.kabupaten_kota))}</span>
+            <span class="cine-loc">${escapeHtml(d.kecamatan)}, ${escapeHtml(tRegion(d.kabupaten_kota))}</span>
             ${ratingText}
           </div>
           <h3 class="cine-title">
@@ -683,13 +683,13 @@ window.AppUtils = (() => {
           <div class="cine-price-row">
             <span class="cine-price">
               <strong>${formatEstimasi(d.estimasi_biaya)}</strong>
-              <span class="cine-dur">• ${formatDurasi(d.durasi_menit)}</span>
+              <span class="cine-dur">· ${formatDurasi(d.durasi_menit)}</span>
             </span>
             <a href="detail.html?id=${d.id}" class="cine-cta">${t("Buka", "View")} <span class="cine-cta-arrow" aria-hidden="true">→</span></a>
           </div>
           <div class="cine-reveal">
             <p class="cine-desc">${escapeHtml(tDesc(d))}</p>
-            <span class="cine-hours">🕒 ${escapeHtml(tHours(d.jam_buka))}</span>
+            <span class="cine-hours">${t("Buka", "Open")} ${escapeHtml(tHours(d.jam_buka))}</span>
           </div>
         </div>
       </article>
@@ -723,9 +723,11 @@ window.AppUtils = (() => {
 
     const btn = document.getElementById("themeToggleBtn");
     if (btn) {
+      const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
       btn.innerHTML = isDark
-        ? `<span aria-hidden="true">☀️</span><span class="theme-toggle-label">${t("Terang", "Light")}</span>`
-        : `<span aria-hidden="true">🌙</span><span class="theme-toggle-label">${t("Gelap", "Dark")}</span>`;
+        ? `${sunSvg}<span class="theme-toggle-label">${t("Terang", "Light")}</span>`
+        : `${moonSvg}<span class="theme-toggle-label">${t("Gelap", "Dark")}</span>`;
       btn.setAttribute("aria-label", isDark ? t("Ganti ke mode terang", "Switch to light mode") : t("Ganti ke mode gelap", "Switch to dark mode"));
       btn.title = isDark ? t("Ganti ke mode terang", "Switch to light mode") : t("Ganti ke mode gelap", "Switch to dark mode");
     }
@@ -763,7 +765,7 @@ window.AppUtils = (() => {
       btn.addEventListener("click", () => {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         applyTheme(next);
-        showToast(next === "dark" ? t("🌙 Mode Gelap aktif", "🌙 Dark mode on") : t("☀️ Mode Terang aktif", "☀️ Light mode on"));
+        showToast(next === "dark" ? t("Mode Gelap aktif", "Dark mode on") : t("Mode Terang aktif", "Light mode on"));
       });
 
       const rightWrap = document.createElement("div");
@@ -812,7 +814,7 @@ window.AppUtils = (() => {
     }
 
     const titleEl = document.getElementById("favModalTitle");
-    if (titleEl) titleEl.textContent = t("⭐ Destinasi Favorit Saya", "⭐ My Saved Places");
+    if (titleEl) titleEl.textContent = t("Destinasi Favorit Saya", "My Saved Places");
 
     const body = document.getElementById("favModalBody");
     const dataset = await loadDataset();
@@ -900,7 +902,8 @@ window.AppUtils = (() => {
       const nextUrl = encodeURIComponent(
         (window.location.pathname.split("/").pop() || "index.html") + window.location.search,
       );
-      bar.innerHTML = `<a href="login.html?next=${nextUrl}" class="nav-login-pill">👤 ${t("Masuk", "Sign In")}</a>`;
+      const userSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>';
+      bar.innerHTML = `<a href="login.html?next=${nextUrl}" class="nav-login-pill">${userSvg} ${t("Masuk", "Sign In")}</a>`;
       return;
     }
 
@@ -932,13 +935,13 @@ window.AppUtils = (() => {
           </div>
         </div>
         <div class="profile-menu-list">
-          ${isStaff ? `<a href="admin.html" class="profile-menu-item staff-highlight">🏛️ ${t("Dashboard Staf Dinas", "Tourism Staff Dashboard")}</a>` : ""}
-          <button type="button" class="profile-menu-item" id="changeAvatarBtn">📷 ${t("Ganti Foto Profil", "Change Profile Photo")}</button>
+          ${isStaff ? `<a href="admin.html" class="profile-menu-item staff-highlight">${t("Dashboard Staf Dinas", "Tourism Staff Dashboard")}</a>` : ""}
+          <button type="button" class="profile-menu-item" id="changeAvatarBtn">${t("Ganti Foto Profil", "Change Profile Photo")}</button>
           <input type="file" id="avatarFileInput" accept="image/*" hidden />
-          <button type="button" class="profile-menu-item" id="openFavMenuBtn">⭐ ${t("Destinasi Favorit", "Saved Places")} (${favCount})</button>
-          <a href="rekomendasi.html" class="profile-menu-item">✨ ${t("Cari Rekomendasi Personal", "Personalized Finder")}</a>
-          ${isStaff ? `<a href="qr-expo.html" class="profile-menu-item">📱 ${t("QR Code Stand Expo", "Expo Booth QR")}</a>` : ""}
-          <button type="button" class="profile-menu-item danger" id="logoutAccountBtn">🚪 ${t("Keluar dari Akun", "Sign Out")}</button>
+          <button type="button" class="profile-menu-item" id="openFavMenuBtn">${t("Destinasi Favorit", "Saved Places")} (${favCount})</button>
+          <a href="rekomendasi.html" class="profile-menu-item">${t("Cari Rekomendasi Personal", "Personalized Finder")}</a>
+          ${isStaff ? `<a href="qr-expo.html" class="profile-menu-item">${t("Poster QR Stand Expo", "Expo Booth Poster")}</a>` : ""}
+          <button type="button" class="profile-menu-item danger" id="logoutAccountBtn">${t("Keluar dari Akun", "Sign Out")}</button>
         </div>
       </div>
     `;
@@ -980,7 +983,7 @@ window.AppUtils = (() => {
       resizeImageFileToAvatar(file, (dataUrl) => {
         AuthStore.updateAvatar(dataUrl);
         renderAccountBar();
-        showToast("✅ Foto profil berhasil diperbarui!");
+        showToast("Foto profil berhasil diperbarui.");
       });
     });
 
@@ -1096,8 +1099,8 @@ window.AppUtils = (() => {
           if (nowFav) {
             showToast(
               AuthStore.getUser()
-                ? t("⭐ Disimpan ke daftar favorit!", "⭐ Saved to favorites!")
-                : t("⭐ Disimpan! Masuk akun untuk melihat daftar favoritmu.", "⭐ Saved! Sign in to view your favorites."),
+                ? t("Disimpan ke daftar favorit.", "Saved to favorites.")
+                : t("Disimpan! Masuk akun untuk melihat daftar favoritmu.", "Saved! Sign in to view your favorites."),
             );
           } else {
             showToast(t("Dihapus dari daftar favorit.", "Removed from favorites."));

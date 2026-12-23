@@ -13,19 +13,19 @@
   const h = AppUtils.escapeHtml;
 
   const QUICK_PROMPTS_ID = [
-    { label: '🌿 Alam sepi 35rb', text: 'Cari wisata alam yang sepi di Sleman budget 35rb untuk 2 jam' },
-    { label: '🏡 Tempat tersembunyi', text: 'Rekomendasikan tempat tersembunyi dan kampung wisata yang tenang' },
-    { label: '🍜 Kuliner hemat', text: 'Cari tempat kuliner khas Jogja atau Sleman yang hemat' },
-    { label: '🗺️ Itinerary 4 jam', text: 'Buatkan itinerary wisata 4 jam dengan budget 70rb' },
-    { label: '🏛️ Alternatif Malioboro', text: 'Ada alternatif wisata selain Malioboro yang tidak terlalu ramai?' }
+    { label: 'Alam sepi 35rb', text: 'Cari wisata alam yang sepi di Sleman budget 35rb untuk 2 jam' },
+    { label: 'Tempat tersembunyi', text: 'Rekomendasikan tempat tersembunyi dan kampung wisata yang tenang' },
+    { label: 'Kuliner hemat', text: 'Cari tempat kuliner khas Jogja atau Sleman yang hemat' },
+    { label: 'Itinerary 4 jam', text: 'Buatkan itinerary wisata 4 jam dengan budget 70rb' },
+    { label: 'Alternatif Malioboro', text: 'Ada alternatif wisata selain Malioboro yang tidak terlalu ramai?' }
   ];
 
   const QUICK_PROMPTS_EN = [
-    { label: '🌿 Quiet nature 35k', text: 'Find quiet nature spots in Sleman under 35k for 2 hours' },
-    { label: '🏡 Hidden spots', text: 'Recommend hidden spots and calm tourism villages' },
-    { label: '🍜 Budget food', text: 'Find affordable local culinary spots in Jogja or Sleman' },
-    { label: '🗺️ 4-hr itinerary', text: 'Plan a 4 hour itinerary with a 70k budget' },
-    { label: '🏛️ Instead of Malioboro', text: 'Any quieter alternatives besides Malioboro?' }
+    { label: 'Quiet nature 35k', text: 'Find quiet nature spots in Sleman under 35k for 2 hours' },
+    { label: 'Hidden spots', text: 'Recommend hidden spots and calm tourism villages' },
+    { label: 'Budget food', text: 'Find affordable local culinary spots in Jogja or Sleman' },
+    { label: '4-hr itinerary', text: 'Plan a 4 hour itinerary with a 70k budget' },
+    { label: 'Instead of Malioboro', text: 'Any quieter alternatives besides Malioboro?' }
   ];
 
   function getQuickPrompts() {
@@ -371,27 +371,25 @@
   widgetRoot.innerHTML = `
     <div class="ai-backdrop" id="aiBackdrop"></div>
 
-    <button type="button" class="ai-fab" id="aiFab" aria-label="Buka asisten wisata JogjaAI" aria-expanded="false">
+    <button type="button" class="ai-fab" id="aiFab" aria-label="Buka panduan wisata Jogja" aria-expanded="false">
       <span class="ai-fab-emblem" aria-hidden="true">
-        ${createAiLogoSvg('jjAiFabGrad', 21)}
-        <span class="ai-fab-dot"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
       </span>
       <span class="ai-fab-copy">
-        <span class="ai-fab-label">JogjaAI</span>
-        <span class="ai-fab-sub" id="aiFabSub">${AppUtils.t('Asisten Wisata', 'Travel Assistant')}</span>
+        <span class="ai-fab-label" id="aiFabLabel">${AppUtils.t('Panduan', 'Guide')}</span>
+        <span class="ai-fab-sub" id="aiFabSub">${AppUtils.t('Tanya Wisata', 'Ask Travel')}</span>
       </span>
     </button>
 
-    <section class="ai-panel" id="aiPanel" role="dialog" aria-label="Asisten Wisata JogjaAI" aria-hidden="true">
+    <section class="ai-panel" id="aiPanel" role="dialog" aria-label="Panduan Wisata Jogja" aria-hidden="true">
       <header class="ai-header">
         <div class="ai-header-info">
           <div class="ai-avatar" aria-hidden="true">
-            ${createAiLogoSvg('jjAiHdrGrad', 24)}
-            <span class="ai-avatar-online"></span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
           </div>
           <div>
-            <div class="ai-title">JogjaAI <span class="ai-badge-pill">AI</span></div>
-            <div class="ai-subtitle" id="aiSubtitle">${AppUtils.t('Asisten Wisata Pintar • Jogja & Sleman', 'Smart Travel Guide • Jogja & Sleman')}</div>
+            <div class="ai-title">Panduan Jogja</div>
+            <div class="ai-subtitle" id="aiSubtitle">${AppUtils.t('Rekomendasi & Rute · Jogja & Sleman', 'Picks & Routes · Jogja & Sleman')}</div>
           </div>
         </div>
         <div class="ai-header-actions">
@@ -444,11 +442,13 @@
   }
 
   function syncAiLanguage() {
+    const lbl = document.getElementById('aiFabLabel');
     const sub = document.getElementById('aiFabSub');
     const hdrSub = document.getElementById('aiSubtitle');
     const promptsEl = document.getElementById('aiPrompts');
-    if (sub) sub.textContent = AppUtils.t('Asisten Wisata', 'Travel Assistant');
-    if (hdrSub) hdrSub.textContent = AppUtils.t('Asisten Wisata Pintar • Jogja & Sleman', 'Smart Travel Guide • Jogja & Sleman');
+    if (lbl) lbl.textContent = AppUtils.t('Panduan', 'Guide');
+    if (sub) sub.textContent = AppUtils.t('Tanya Wisata', 'Ask Travel');
+    if (hdrSub) hdrSub.textContent = AppUtils.t('Rekomendasi & Rute · Jogja & Sleman', 'Picks & Routes · Jogja & Sleman');
     if (input) input.placeholder = AppUtils.t('Tanya wisata, budget, atau tempat sepi...', 'Ask about places, budget, or hidden spots...');
     if (promptsEl) {
       promptsEl.innerHTML = getQuickPrompts()
@@ -463,8 +463,8 @@
     appendMessage(
       'bot',
       AppUtils.isEn()
-        ? `Hi! 👋 I'm <strong>JogjaAI</strong>. Looking for places to visit in Yogyakarta or Sleman?<br /><br />Tell me your interest, budget, and time — or tap one of the quick prompts below!`
-        : `Halo! 👋 Saya <strong>JogjaAI</strong>. Bingung mau liburan ke mana di Jogja atau Sleman?<br /><br />Tulis saja minat, budget, dan waktumu — atau klik salah satu pertanyaan cepat di bawah!`
+        ? `Hello! Looking for places to visit in Yogyakarta or Sleman?<br /><br />Tell me your interest, budget, and available time — or tap one of the quick ideas below.`
+        : `Halo! Lagi bingung mau jalan ke mana di Jogja atau Sleman?<br /><br />Tulis saja minat, budget, dan waktumu — atau pilih salah satu contoh di bawah.`
     );
   }
 

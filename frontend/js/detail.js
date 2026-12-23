@@ -158,7 +158,7 @@
       ${sideGridHtml}
 
       <button type="button" class="gallery-count-pill" data-open-gallery="0">
-        📷 ${totalPhotos > 1 ? `${totalPhotos} ${tr('Foto', 'Photos')}` : tr('Perbesar Foto', 'Expand Photo')}
+        ${totalPhotos > 1 ? `${totalPhotos} ${tr('Foto', 'Photos')}` : tr('Perbesar Foto', 'Expand Photo')}
       </button>
     </div>
   `;
@@ -168,20 +168,8 @@
     .map((f) => f.trim())
     .filter(Boolean);
 
-  function getFacilityIcon(label) {
-    const t = String(label || '').toLowerCase();
-    if (/parkir/.test(t)) return '🅿️';
-    if (/mushola|masjid/.test(t)) return '🕌';
-    if (/toilet|wc/.test(t)) return '🚻';
-    if (/warung|kafe|kuliner|makan|resto|kopi|jajanan/.test(t)) return '🍽️';
-    if (/pemandu|tour|guide|rute/.test(t)) return '🧭';
-    if (/spot|foto|gardu|pandang/.test(t)) return '📸';
-    if (/museum|pendopo|sanggar|workshop|galeri|batik|seni/.test(t)) return '🏛️';
-    if (/kolam|sungai|air|piknik|taman|kebun/.test(t)) return '🌿';
-    if (/tikar|camp|tenda|homestay|saung/.test(t)) return '⛺';
-    if (/wahana|anak|outbound|panggung|satwa|zoo/.test(t)) return '🎡';
-    if (/wifi|internet/.test(t)) return '📶';
-    return '✓';
+  function getFacilityIcon() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   }
 
   function buildCostBreakdownNote(d) {
@@ -269,7 +257,7 @@
     dest.status_popularitas === 'populer' && altSuggestion
       ? `
         <div class="alt-callout">
-          <h3>✨ ${tr('Ingin suasana yang lebih tenang?', 'Looking for a quieter vibe?')}</h3>
+          <h3>${tr('Ingin suasana yang lebih tenang?', 'Looking for a quieter vibe?')}</h3>
           <p>
             ${tr(
               `<strong>${h(dest.nama)}</strong> termasuk destinasi populer yang sering ramai saat akhir pekan. Coba tempat tersembunyi serupa: <strong>${h(altSuggestion.nama)}</strong> (${AppUtils.formatEstimasi(altSuggestion.estimasi_biaya)}, ${AppUtils.formatDurasi(altSuggestion.durasi_menit)}).`,
@@ -281,7 +269,7 @@
       `
       : `
         <div class="alt-callout">
-          <h3>🌿 ${tr('Pilihan Wisata Merata', 'Balanced Tourism Pick')}</h3>
+          <h3>${tr('Pilihan Wisata Merata', 'Balanced Tourism Pick')}</h3>
           <p>
             ${tr(
               'Dengan mengunjungi destinasi alternatif atau kampung wisata, kamu ikut mendukung ekonomi warga lokal dan mengurangi penumpukan wisatawan di pusat kota.',
@@ -305,8 +293,8 @@
 
         <div class="detail-main-body">
           <div class="detail-top-meta">
-            <span class="card-location">📍 ${tr('Kecamatan', 'District')} ${h(dest.kecamatan)}, ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
-            <span class="detail-open-pill">● ${tr('Buka', 'Open')} ${h(AppUtils.tHours(dest.jam_buka))}</span>
+            <span class="card-location">${tr('Kecamatan', 'District')} ${h(dest.kecamatan)}, ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
+            <span class="detail-open-pill">${tr('Buka', 'Open')} ${h(AppUtils.tHours(dest.jam_buka))}</span>
           </div>
           <h1>${h(dest.nama)}</h1>
           <div class="detail-rating-row">
@@ -321,19 +309,19 @@
           <!-- 4 Highlight Pilar Cepat -->
           <div class="detail-quick-strip">
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">💰 ${tr('Estimasi Biaya', 'Estimated Cost')}</span>
+              <span class="quick-stat-lbl">${tr('Estimasi Biaya', 'Estimated Cost')}</span>
               <strong class="quick-stat-val">${AppUtils.formatEstimasi(dest.estimasi_biaya)}</strong>
             </div>
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">⏱️ ${tr('Durasi Ideal', 'Ideal Duration')}</span>
+              <span class="quick-stat-lbl">${tr('Durasi Ideal', 'Ideal Duration')}</span>
               <strong class="quick-stat-val">${AppUtils.formatDurasi(dest.durasi_menit)}</strong>
             </div>
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">🕒 ${tr('Jam Buka', 'Opening Hours')}</span>
+              <span class="quick-stat-lbl">${tr('Jam Buka', 'Opening Hours')}</span>
               <strong class="quick-stat-val">${h(AppUtils.tHours(dest.jam_buka))}</strong>
             </div>
             <div class="quick-stat-tile">
-              <span class="quick-stat-lbl">🏷️ ${tr('Status', 'Type')}</span>
+              <span class="quick-stat-lbl">${tr('Status', 'Type')}</span>
               <strong class="quick-stat-val">${AppUtils.tStatus(dest.status_popularitas)}</strong>
             </div>
           </div>
@@ -342,20 +330,20 @@
           <section class="detail-story-box">
             <div class="detail-story-head">
               <h2 class="detail-section-title" style="margin: 0;">${tr('Tentang Destinasi', 'About This Place')}</h2>
-              <span class="detail-story-tag">${h(AppUtils.tCategory(dest.kategori))} • ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
+              <span class="detail-story-tag">${h(AppUtils.tCategory(dest.kategori))} · ${h(AppUtils.tRegion(dest.kabupaten_kota))}</span>
             </div>
             <p class="detail-story-quote">${h(AppUtils.tDesc(dest))}</p>
 
             <div class="detail-tips-grid">
               <div class="detail-tip-item">
-                <div class="detail-tip-title">☀️ ${tr('Waktu Terbaik Berkunjung', 'Best Time to Visit')}</div>
+                <div class="detail-tip-title">${tr('Waktu Terbaik Berkunjung', 'Best Time to Visit')}</div>
                 <p>${h(buildBestTimeTip(dest))}</p>
               </div>
               ${
                 nearbyCompanion
                   ? `
                 <div class="detail-tip-item">
-                  <div class="detail-tip-title">🚶 ${tr('Cocok Sekalian Mampir', 'Great Nearby Stop')}</div>
+                  <div class="detail-tip-title">${tr('Cocok Sekalian Mampir', 'Great Nearby Stop')}</div>
                   <p>
                     ${tr('Satu wilayah di', 'In the same area:')} <strong>${h(AppUtils.tRegion(nearbyCompanion.kabupaten_kota))}</strong>:
                     <a href="detail.html?id=${nearbyCompanion.id}" class="detail-tip-link">${h(nearbyCompanion.nama)}</a>
@@ -631,12 +619,12 @@
   };
 
   const QUICK_EXP_TAGS = [
-    { key: 'Spot Foto Bagus', id: '📸 Spot Foto Bagus', en: '📸 Great Photo Spots' },
-    { key: 'Sepi & Adem', id: '🌿 Sepi & Adem', en: '🌿 Quiet & Breezy' },
-    { key: 'Murah & Worth It', id: '💰 Murah & Worth It', en: '💰 Budget-Friendly' },
-    { key: 'Ramah Keluarga', id: '👨‍👩‍👧 Ramah Keluarga', en: '👨‍👩‍👧 Family-Friendly' },
-    { key: 'Parkir Mudah', id: '🅿️ Parkir Mudah', en: '🅿️ Easy Parking' },
-    { key: 'View Keren', id: '🌅 View Keren', en: '🌅 Scenic View' }
+    { key: 'Spot Foto Bagus', id: 'Spot Foto Bagus', en: 'Great Photo Spots' },
+    { key: 'Sepi & Adem', id: 'Sepi & Adem', en: 'Quiet & Breezy' },
+    { key: 'Murah & Worth It', id: 'Murah & Worth It', en: 'Budget-Friendly' },
+    { key: 'Ramah Keluarga', id: 'Ramah Keluarga', en: 'Family-Friendly' },
+    { key: 'Parkir Mudah', id: 'Parkir Mudah', en: 'Easy Parking' },
+    { key: 'View Keren', id: 'View Keren', en: 'Scenic View' }
   ];
 
   function openReviewPhotoModal(src, caption) {
@@ -673,13 +661,13 @@
 
   function buildPositiveTags(d) {
     const tags = [];
-    if (d.status_popularitas === 'alternatif') tags.push(tr('✨ Suasana Tenang', '✨ Quiet Vibe'));
-    else tags.push(tr('🏛️ Ikonik Jogja', '🏛️ Jogja Icon'));
-    if (Number(d.estimasi_biaya || 0) <= 35000) tags.push(tr('💰 Terjangkau', '💰 Budget-Friendly'));
-    if (d.kategori === 'Alam') tags.push(tr('🌿 Udara Sejuk', '🌿 Fresh Air'));
-    else if (d.kategori === 'Kuliner') tags.push(tr('🍜 Rasa Autentik', '🍜 Authentic Taste'));
-    else if (d.kategori === 'Kampung Wisata') tags.push(tr('🤝 Ramah Warga', '🤝 Welcoming Locals'));
-    else tags.push(tr('📸 Spot Foto', '📸 Photo Spots'));
+    if (d.status_popularitas === 'alternatif') tags.push(tr('Suasana Tenang', 'Quiet Vibe'));
+    else tags.push(tr('Ikonik Jogja', 'Jogja Icon'));
+    if (Number(d.estimasi_biaya || 0) <= 35000) tags.push(tr('Terjangkau', 'Budget-Friendly'));
+    if (d.kategori === 'Alam') tags.push(tr('Udara Sejuk', 'Fresh Air'));
+    else if (d.kategori === 'Kuliner') tags.push(tr('Rasa Autentik', 'Authentic Taste'));
+    else if (d.kategori === 'Kampung Wisata') tags.push(tr('Ramah Warga', 'Welcoming Locals'));
+    else tags.push(tr('Spot Foto', 'Photo Spots'));
     return tags.slice(0, 3);
   }
 
@@ -703,7 +691,7 @@
     const isStaffBadge = /staf|admin|dinas/i.test(raw);
     const isVerified = isGoogle || isStaffBadge || /terverifikasi|local guide/i.test(raw);
     if (isGoogle) return `<span class="rev-badge-pill is-google">✓ ${h(raw)}</span>`;
-    if (isStaffBadge) return `<span class="rev-badge-pill is-staff">🏛️ ${h(raw)}</span>`;
+    if (isStaffBadge) return `<span class="rev-badge-pill is-staff">${h(raw)}</span>`;
     if (isVerified) return `<span class="rev-badge-pill is-verified">✓ ${h(raw)}</span>`;
     return `<span>${h(raw)}</span>`;
   }
@@ -713,48 +701,48 @@
       id: 'foto',
       labelId: 'spot foto estetik',
       labelEn: 'great photo spots',
-      pillId: '📸 Spot Foto',
-      pillEn: '📸 Photo Spots',
+      pillId: 'Spot Foto',
+      pillEn: 'Photo Spots',
       re: /\b(foto|estetik|instagramable|spot|pemandangan|view|panorama|sunset)\b/i
     },
     {
       id: 'hemat',
       labelId: 'harga yang ramah kantong',
       labelEn: 'budget-friendly pricing',
-      pillId: '💰 Terjangkau',
-      pillEn: '💰 Affordable',
+      pillId: 'Terjangkau',
+      pillEn: 'Affordable',
       re: /\b(murah|terjangkau|hemat|gratis|worth|tiket|ramah kantong)\b/i
     },
     {
       id: 'tenang',
       labelId: 'suasana sejuk dan tenang',
       labelEn: 'calm, breezy atmosphere',
-      pillId: '🌿 Sejuk & Tenang',
-      pillEn: '🌿 Calm & Breezy',
+      pillId: 'Sejuk & Tenang',
+      pillEn: 'Calm & Breezy',
       re: /\b(tenang|sepi|sejuk|adem|teduh|nyaman|asri|santai)\b/i
     },
     {
       id: 'budaya',
       labelId: 'nilai budaya dan sejarahnya',
       labelEn: 'rich heritage & history',
-      pillId: '🏛️ Budaya & Sejarah',
-      pillEn: '🏛️ Heritage',
+      pillId: 'Budaya & Sejarah',
+      pillEn: 'Heritage',
       re: /\b(sejarah|budaya|arsitektur|klasik|pusaka|karawitan|tradisional|warisan|candi)\b/i
     },
     {
       id: 'pagi',
       labelId: 'akses & waktu kunjungan pagi',
       labelEn: 'easy access & morning visits',
-      pillId: '🌅 Cocok Pagi',
-      pillEn: '🌅 Morning Visit',
+      pillId: 'Cocok Pagi',
+      pillEn: 'Morning Visit',
       re: /\b(pagi|akses|maps|parkir|ramah|bersih|keluarga)\b/i
     },
     {
       id: 'kuliner',
       labelId: 'cita rasa kuliner lokal',
       labelEn: 'authentic local culinary',
-      pillId: '🍜 Kuliner Lokal',
-      pillEn: '🍜 Local Food',
+      pillId: 'Kuliner Lokal',
+      pillEn: 'Local Food',
       re: /\b(enak|kuliner|jajan|makan|kopi|soto|gudeg|lezat)\b/i
     }
   ];
@@ -898,16 +886,16 @@
             : '';
 
         const photoHtml = photoUrl
-          ? `<button type="button" class="rev-card-photo-btn" data-rev-photo="${h(photoUrl)}" data-rev-photo-cap="${h(r.nama)} • ${h(dest.nama)}" aria-label="${tr('Perbesar foto ulasan', 'Expand review photo')}">
+          ? `<button type="button" class="rev-card-photo-btn" data-rev-photo="${h(photoUrl)}" data-rev-photo-cap="${h(r.nama)} · ${h(dest.nama)}" aria-label="${tr('Perbesar foto ulasan', 'Expand review photo')}">
               <img src="${h(photoUrl)}" alt="${tr('Foto kunjungan dari', 'Visit photo by')} ${h(r.nama)}" loading="lazy" />
-              <span class="rev-card-photo-zoom">🔍 ${tr('Lihat foto', 'View photo')}</span>
+              <span class="rev-card-photo-zoom">${tr('Perbesar', 'View')}</span>
             </button>`
           : '';
 
         const staffReplyHtml = r.staffReply
           ? `<div class="rev-staff-reply-box">
               <div class="rev-staff-reply-head">
-                <span class="rev-staff-reply-title">🏛️ ${tr('Balasan Resmi', 'Official Reply')} · ${h(r.staffReplyBy || 'Staf Dinas Pariwisata')} <span class="rev-verified-check" title="Terverifikasi">✓</span></span>
+                <span class="rev-staff-reply-title">${tr('Balasan Resmi', 'Official Reply')} · ${h(r.staffReplyBy || 'Staf Dinas Pariwisata')} <span class="rev-verified-check" title="Terverifikasi">✓</span></span>
                 ${r.staffReplyAt ? `<span class="rev-staff-reply-date">${h(r.staffReplyAt)}</span>` : ''}
               </div>
               <p class="rev-staff-reply-text">${h(r.staffReply)}</p>
@@ -917,14 +905,16 @@
         const inlineReplyFormHtml =
           isStaffUser && openReplyReviewId === String(r.id)
             ? `<form class="rev-inline-reply-form" data-reply-form="${h(r.id)}">
-                <textarea class="textarea rev-reply-textarea" rows="2" maxlength="500" placeholder="${tr('Tulis tanggapan resmi Dinas Pariwisata (mis. terima kasih atas masukannya...)', 'Write an official Tourism Office response...')}">${h(r.staffReply || '')}</textarea>
+                <textarea class="textarea rev-reply-textarea" rows="2" maxlength="500" placeholder="${tr('Tulis tanggapan resmi Dinas Pariwisata...', 'Write an official Tourism Office response...')}">${h(r.staffReply || '')}</textarea>
                 <div class="rev-inline-reply-actions">
                   ${r.staffReply ? `<button type="button" class="btn btn-danger-outline btn-sm" data-clear-reply="${h(r.id)}">${tr('Hapus Balasan', 'Remove Reply')}</button>` : ''}
                   <button type="button" class="btn btn-outline btn-sm" data-cancel-reply>${tr('Batal', 'Cancel')}</button>
-                  <button type="submit" class="btn btn-primary btn-sm">🏛️ ${tr('Kirim Balasan', 'Post Reply')}</button>
+                  <button type="submit" class="btn btn-primary btn-sm">${tr('Kirim Balasan', 'Post Reply')}</button>
                 </div>
               </form>`
             : '';
+
+        const thumbSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
 
         return `
           <article class="review-item review-card-airbnb">
@@ -936,7 +926,7 @@
                     <div class="review-author">${h(r.nama)}</div>
                     <div class="review-submeta">
                       ${renderAuthorBadge(r.badge)}
-                      <span>•</span>
+                      <span>·</span>
                       <span>${h(r.displayDate || r.tanggal)}</span>
                     </div>
                   </div>
@@ -962,13 +952,13 @@
                 class="review-helpful-btn ${r.liked ? 'liked' : ''}"
                 data-helpful-id="${h(r.id)}"
               >
-                👍 ${tr('Membantu', 'Helpful')} (${r.helpfulCount})
+                ${thumbSvg} ${tr('Membantu', 'Helpful')} (${r.helpfulCount})
               </button>
               <div class="rev-staff-foot-btns">
                 ${
                   isStaffUser
-                    ? `<button type="button" class="rev-staff-reply-btn" data-open-reply="${h(r.id)}" data-staff-name="${h((activeUser && activeUser.nama) || 'Staf Dinas Pariwisata')}">💬 ${r.staffReply ? tr('Edit Balasan', 'Edit Reply') : tr('Balas Resmi', 'Official Reply')}</button>
-                       <button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="${tr('Hapus ulasan ini (Khusus Staf Dinas)', 'Delete review (Staff only)')}">🗑️ ${tr('Hapus', 'Delete')}</button>`
+                    ? `<button type="button" class="rev-staff-reply-btn" data-open-reply="${h(r.id)}" data-staff-name="${h((activeUser && activeUser.nama) || 'Staf Dinas Pariwisata')}">${r.staffReply ? tr('Edit Balasan', 'Edit Reply') : tr('Balas Resmi', 'Official Reply')}</button>
+                       <button type="button" class="review-mod-del-btn" data-staff-del-review="${h(r.id)}" title="${tr('Hapus ulasan ini (Khusus Staf Dinas)', 'Delete review (Staff only)')}">${tr('Hapus', 'Delete')}</button>`
                     : ''
                 }
               </div>
@@ -1066,7 +1056,7 @@
           ReviewsStore.replyReview(dest.id, rid, text, staffName);
           openReplyReviewId = null;
           renderReviewsSection();
-          AppUtils.showToast(tr('🏛️ Balasan resmi Dinas Pariwisata diterbitkan!', '🏛️ Official staff reply posted!'));
+          AppUtils.showToast(tr('Balasan resmi Dinas Pariwisata diterbitkan.', 'Official staff reply posted.'));
         });
       });
 
@@ -1074,7 +1064,7 @@
         btn.addEventListener('click', () => {
           ReviewsStore.deleteReview(dest.id, btn.dataset.staffDelReview);
           renderReviewsSection();
-          AppUtils.showToast(tr('🗑️ Ulasan dihapus oleh Staf Dinas.', '🗑️ Review deleted by staff.'));
+          AppUtils.showToast(tr('Ulasan dihapus oleh Staf Dinas.', 'Review deleted by staff.'));
         });
       });
     }
@@ -1144,10 +1134,10 @@
         <div class="rev-composer-panel" id="revComposerPanel">
           <div class="rev-composer-head">
             <div>
-              <h3>✍️ ${tr('Bagikan Pengalamanmu di', 'Share Your Experience at')} ${h(dest.nama)}</h3>
-              <p>${tr('Ulasan & fotomu langsung tersimpan ke database dan membantu wisatawan lain.', 'Your review & photo are saved directly to help fellow travelers.')}</p>
+              <h3>${tr('Bagikan Pengalamanmu di', 'Share Your Experience at')} ${h(dest.nama)}</h3>
+              <p>${tr('Ulasan dan fotomu langsung tersimpan untuk membantu wisatawan lain.', 'Your review and photo are saved to help fellow travelers.')}</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" id="closeRevFormBtn">✕ ${tr('Tutup', 'Close')}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="closeRevFormBtn">${tr('Tutup', 'Close')}</button>
           </div>
 
           ${composerUserBanner}
@@ -1216,7 +1206,8 @@
 
             <div class="rev-photo-upload-row">
               <label class="rev-upload-trigger">
-                📷 ${draftFoto ? tr('Ganti Foto Kunjungan', 'Change Visit Photo') : tr('Tambah Foto Kunjungan (Opsional)', 'Add Visit Photo (Optional)')}
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                ${draftFoto ? tr('Ganti Foto Kunjungan', 'Change Visit Photo') : tr('Tambah Foto Kunjungan (Opsional)', 'Add Visit Photo (Optional)')}
                 <input type="file" id="revFotoFile" accept="image/*" hidden />
               </label>
               ${
@@ -1230,7 +1221,7 @@
             </div>
 
             <div class="rev-composer-foot">
-              <button type="submit" class="btn btn-primary">💬 ${tr('Kirim Ulasan Sekarang', 'Post Review')}</button>
+              <button type="submit" class="btn btn-primary">${tr('Kirim Ulasan', 'Post Review')}</button>
             </div>
           </form>
         </div>
@@ -1246,7 +1237,7 @@
       allReviews.length > 0
         ? `<div class="rev-insights-banner">
             <div class="rev-insights-text">
-              <div class="rev-insights-kicker">✨ ${tr('Ringkasan Kata Pengunjung', 'What Visitors Highlight')}</div>
+              <div class="rev-insights-kicker">${tr('Ringkasan Kata Pengunjung', 'What Visitors Highlight')}</div>
               <p>${insights.summarySentence}</p>
             </div>
             <div class="rev-insights-pills">
@@ -1264,7 +1255,7 @@
       photoReviews.length > 0
         ? `<div class="rev-photo-strip-wrap">
             <div class="rev-photo-strip-head">
-              <span>📷 ${tr('Foto Terbaru dari Pengunjung', 'Recent Visitor Photos')} (${photoReviews.length})</span>
+              <span>${tr('Foto Terbaru dari Pengunjung', 'Recent Visitor Photos')} (${photoReviews.length})</span>
               <small>${tr('Klik foto untuk perbesar', 'Click any photo to zoom')}</small>
             </div>
             <div class="rev-photo-strip">
@@ -1274,7 +1265,7 @@
                   const pUrl = ReviewsStore.resolveReviewPhoto(r.foto);
                   const firstName = String(r.nama || 'Wisatawan').split(/\s+/)[0];
                   return `
-                    <button type="button" class="rev-photo-strip-item" data-strip-photo="${h(pUrl)}" data-strip-cap="${h(r.nama)} • ${h(dest.nama)}" aria-label="${tr('Lihat foto dari', 'View photo by')} ${h(r.nama)}">
+                    <button type="button" class="rev-photo-strip-item" data-strip-photo="${h(pUrl)}" data-strip-cap="${h(r.nama)} · ${h(dest.nama)}" aria-label="${tr('Lihat foto dari', 'View photo by')} ${h(r.nama)}">
                       <img src="${h(pUrl)}" alt="${h(r.nama)}" loading="lazy" />
                       <span class="rev-photo-strip-author">${h(firstName)}</span>
                     </button>
@@ -1287,17 +1278,17 @@
 
     ulasanSection.innerHTML = `
       <div class="reviews-top-header">
-        <h2>⭐ ${tr('Ulasan & Komentar Pengunjung', 'Visitor Reviews & Ratings')}</h2>
-        <span class="badge badge-alternatif">${summary.count} ${tr('Ulasan', 'Reviews')} • ${tr('Rata-rata', 'Avg')} ${summary.avg.toFixed(1)}/5</span>
+        <h2>${tr('Ulasan & Komentar Pengunjung', 'Visitor Reviews & Ratings')}</h2>
+        <span class="rev-summary-meta-inline">${summary.count} ${tr('ulasan', 'reviews')} · ${tr('rata-rata', 'avg')} ${summary.avg.toFixed(1)}/5</span>
       </div>
 
-      <!-- Ringkasan Skor 3-Kolom + Bar Bintang Interaktif + Tombol Tulis Ulasan -->
+      <!-- Ringkasan Skor Editorial + Bar Bintang Interaktif + Tombol Tulis Ulasan -->
       <div class="rev-airbnb-summary">
         <div class="rating-score-col rev-airbnb-score">
           <div class="rating-big-num">${summary.avg.toFixed(1)}</div>
           <div class="rating-stars">${ReviewsStore.renderStars(summary.avg)}</div>
           <div class="rating-count-text">${tr('Dari', 'From')} ${summary.count} ${tr('ulasan', 'reviews')}</div>
-          ${summary.count > 0 ? `<div class="rev-recommend-pill">👍 ${recPct}% ${tr('merekomendasikan', 'recommend')}</div>` : ''}
+          ${summary.count > 0 ? `<div class="rev-recommend-pill">${recPct}% ${tr('merekomendasikan', 'recommend')}</div>` : ''}
         </div>
 
         <div class="rating-bars" role="group" aria-label="${tr('Filter berdasarkan rating bintang', 'Filter by star rating')}">
@@ -1310,7 +1301,7 @@
             ${positiveTags.map((t) => `<span class="rev-pos-tag">${h(t)}</span>`).join('')}
           </div>
           <button type="button" id="toggleRevFormBtn" class="btn btn-primary" style="width: 100%;">
-            ${isReviewFormOpen ? tr('✕ Tutup Form Ulasan', '✕ Close Review Form') : tr('✍️ Tulis Pengalamanmu', '✍️ Write a Review')}
+            ${isReviewFormOpen ? tr('Tutup Form Ulasan', 'Close Review Form') : tr('Tulis Pengalamanmu', 'Write a Review')}
           </button>
         </div>
       </div>
@@ -1322,7 +1313,7 @@
       <div class="rev-airbnb-toolbar">
         <div class="review-filters" style="margin-bottom: 0;" role="group" aria-label="Filter komentar">
           <button type="button" class="chip ${activeReviewFilter === 'semua' ? 'active' : ''}" data-rfilter="semua">${tr('Semua', 'All')} (${allReviews.length})</button>
-          <button type="button" class="chip ${activeReviewFilter === 'foto' ? 'active' : ''}" data-rfilter="foto">📷 ${tr('Dengan Foto', 'With Photo')} (${photoCount})</button>
+          <button type="button" class="chip ${activeReviewFilter === 'foto' ? 'active' : ''}" data-rfilter="foto">${tr('Dengan Foto', 'With Photo')} (${photoCount})</button>
           <button type="button" class="chip ${activeReviewFilter === '5' ? 'active' : ''}" data-rfilter="5">5 ★ (${summary.dist[5]})</button>
           <button type="button" class="chip ${activeReviewFilter === '4' ? 'active' : ''}" data-rfilter="4">4 ★ (${summary.dist[4]})</button>
           ${lowCount > 0 ? `<button type="button" class="chip ${activeReviewFilter === 'low' ? 'active' : ''}" data-rfilter="low">1–3 ★ (${lowCount})</button>` : ''}
@@ -1482,7 +1473,7 @@
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             draftFoto = canvas.toDataURL('image/jpeg', 0.82);
             renderReviewsSection();
-            AppUtils.showToast(tr('📷 Foto kunjungan siap dilampirkan!', '📷 Visit photo attached!'));
+            AppUtils.showToast(tr('Foto kunjungan siap dilampirkan.', 'Visit photo attached.'));
           };
           img.src = reader.result;
         };
@@ -1581,7 +1572,7 @@
         activeReviewTopic = '';
         shownReviewLimit = 4;
         renderReviewsSection();
-        AppUtils.showToast(tr('✅ Terima kasih! Ulasanmu sudah tayang.', '✅ Thanks! Your review is now live.'));
+        AppUtils.showToast(tr('Terima kasih, ulasanmu sudah tayang.', 'Thanks, your review is now live.'));
       });
     }
   }

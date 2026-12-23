@@ -50,7 +50,7 @@
   };
 
   document.getElementById("staffRoleEyebrow").textContent =
-    `🏛️ ${currentUser.roleLabel || "Staf Dinas Pariwisata"} • ${currentUser.nama}`;
+    `${currentUser.roleLabel || "Staf Dinas Pariwisata"} · ${currentUser.nama}`;
 
   let destinations = [];
   let activeTab = "destinasi";
@@ -217,7 +217,7 @@
                 <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${h(d.nama)}" class="admin-thumb" loading="lazy" />
                 <div style="min-width: 0;">
                   <div class="admin-dest-name">${h(d.nama)}</div>
-                  <div class="admin-dest-loc">📍 ${h(d.kecamatan)}, ${h(d.kabupaten_kota)}</div>
+                  <div class="admin-dest-loc">${h(d.kecamatan)}, ${h(d.kabupaten_kota)}</div>
                 </div>
               </a>
             </td>
@@ -233,8 +233,8 @@
             </td>
             <td>
               <div class="admin-row-actions">
-                <button type="button" class="btn btn-outline btn-sm" data-edit-dest="${d.id}">✏️ Edit</button>
-                <button type="button" class="btn btn-danger-outline btn-sm" data-del-dest="${d.id}">🗑️ Hapus</button>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-dest="${d.id}">Edit</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" data-del-dest="${d.id}">Hapus</button>
               </div>
             </td>
           </tr>
@@ -391,7 +391,7 @@
         const replyBoxHtml = r.staffReply
           ? `<div class="rev-staff-reply-box" style="margin-top:8px;">
               <div class="rev-staff-reply-head">
-                <span class="rev-staff-reply-title">🏛️ Balasan Resmi · ${h(r.staffReplyBy || "Staf Dinas Pariwisata")} <span class="rev-verified-check">✓</span></span>
+                <span class="rev-staff-reply-title">Balasan Resmi · ${h(r.staffReplyBy || "Staf Dinas Pariwisata")} <span class="rev-verified-check">✓</span></span>
                 ${r.staffReplyAt ? `<span class="rev-staff-reply-date">${h(r.staffReplyAt)}</span>` : ""}
               </div>
               <p class="rev-staff-reply-text">${h(r.staffReply)}</p>
@@ -418,7 +418,7 @@
           </div>
           <div class="mod-rev-act mod-rev-act-col">
             <button type="button" class="btn btn-outline btn-sm" data-mod-reply="${h(r.id)}" data-mod-dest="${r.destinasiId}" data-mod-current="${h(r.staffReply || "")}">
-              💬 ${r.staffReply ? "Edit Balasan" : "Balas"}
+              ${r.staffReply ? "Edit Balasan" : "Balas"}
             </button>
             <button type="button" class="btn btn-danger-outline btn-sm" data-mod-del="${h(r.id)}" data-mod-dest="${r.destinasiId}">
               Hapus
@@ -1040,8 +1040,8 @@
       if (!deletedInDb) AppUtils.deleteCustomDestination(id);
       AppUtils.showToast(
         deletedInDb
-          ? `🗑️ ${dest.nama} berhasil dihapus dari database MySQL!`
-          : `🗑️ ${dest.nama} dihapus (mode lokal).`,
+          ? `${dest.nama} berhasil dihapus dari database MySQL.`
+          : `${dest.nama} dihapus (mode lokal).`,
       );
       reloadData();
       return;
@@ -1075,7 +1075,7 @@
       );
       AppUtils.showToast(
         nextReply.trim()
-          ? "🏛️ Balasan resmi Dinas Pariwisata tersimpan!"
+          ? "Balasan resmi Dinas Pariwisata tersimpan."
           : "Balasan resmi dihapus.",
       );
       renderReviewsTab();
@@ -1087,14 +1087,14 @@
     const revId = delBtn.dataset.modDel;
     const destId = Number(delBtn.dataset.modDest);
     ReviewsStore.deleteReview(destId, revId);
-    AppUtils.showToast("🗑️ Ulasan dihapus oleh Staf Dinas.");
+    AppUtils.showToast("Ulasan dihapus oleh Staf Dinas.");
     renderKpis();
     renderReviewsTab();
   });
 
   restoreReviewsBtn.addEventListener("click", () => {
     ReviewsStore.resetDeletedReviews();
-    AppUtils.showToast("✅ Semua ulasan bawaan yang dihapus telah dipulihkan.");
+    AppUtils.showToast("Semua ulasan bawaan yang dihapus telah dipulihkan.");
     renderKpis();
     renderReviewsTab();
   });
@@ -1107,7 +1107,7 @@
     )
       return;
     AppUtils.resetCustomDestinations();
-    AppUtils.showToast("✅ Data berhasil dikembalikan ke 25 destinasi awal.");
+    AppUtils.showToast("Data berhasil dikembalikan ke 25 destinasi awal.");
     reloadData();
   });
 
@@ -1115,7 +1115,7 @@
   function openDestModal(dest = null) {
     if (fFotoFile) fFotoFile.value = "";
     if (dest) {
-      destModalTitle.textContent = `✏️ Edit: ${dest.nama}`;
+      destModalTitle.textContent = `Edit: ${dest.nama}`;
       fDestId.value = String(dest.id);
       fNama.value = dest.nama || "";
       fKategori.value = dest.kategori || "Alam";
@@ -1131,7 +1131,7 @@
       fFoto.value = dest.foto || "";
       fDeskripsi.value = dest.deskripsi || "";
     } else {
-      destModalTitle.textContent = "➕ Tambah Destinasi Wisata Baru";
+      destModalTitle.textContent = "Tambah Destinasi Wisata Baru";
       destForm.reset();
       fDestId.value = "";
       fStatus.value = "alternatif";
@@ -1184,7 +1184,7 @@
           .getContext("2d")
           .drawImage(img, 0, 0, canvas.width, canvas.height);
         fFoto.value = canvas.toDataURL("image/jpeg", 0.8);
-        AppUtils.showToast("📷 Foto siap disimpan!");
+        AppUtils.showToast("Foto siap disimpan.");
       };
       img.src = reader.result;
     };
@@ -1233,8 +1233,8 @@
     closeDestModal();
     AppUtils.showToast(
       isEdit
-        ? `✅ Perubahan "${payload.nama}" berhasil disimpan!`
-        : `🎉 Destinasi baru "${payload.nama}" berhasil ditambahkan!`,
+        ? `Perubahan "${payload.nama}" berhasil disimpan.`
+        : `Destinasi baru "${payload.nama}" berhasil ditambahkan.`,
     );
     reloadData();
   });

@@ -6,8 +6,8 @@
   <title>JogjaJelajah — Rekomendasi Destinasi Wisata Yogyakarta & Sleman</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261221b" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261224" />
   <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
@@ -34,38 +34,35 @@
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="hero-eyebrow">🌿 Kelompok 4 (Haswa Kost) • Wisata Merata DIY</span>
-          <h1>Temukan Wisata Jogja &amp; Sleman Sesuai Minat, Anggaran, dan Waktumu</h1>
-          <p>
-            Tak perlu bingung mencari di banyak tempat atau terjebak keramaian di titik yang itu-itu saja.
-            Jelajahi destinasi populer hingga <strong>Tempat Tersembunyi</strong> &amp; kampung wisata lengkap dengan estimasi biaya dan durasi.
-          </p>
-          <div class="hero-actions">
-            <a href="rekomendasi.html" class="btn btn-accent">✨ Dapatkan Rekomendasi Personalisasi</a>
-            <a href="#jelajah" class="btn btn-outline-light">Lihat Semua Destinasi ↓</a>
-          </div>
+    <!-- Hero Editorial -->
+    <section class="hero hero-editorial">
+      <div class="container hero-editorial-inner">
+        <span class="hero-eyebrow hero-kicker">Kota Yogyakarta &amp; Kabupaten Sleman · Kelompok 4</span>
+        <h1>Jogja itu luas.<br /><em>Jangan cuma</em> ke Malioboro.</h1>
+        <p>
+          Bandingkan destinasi di Kota Jogja dan Sleman—dari ikon budaya hingga <strong>tempat tersembunyi</strong> &amp; kampung wisata—lengkap dengan estimasi biaya dan durasi kunjungan.
+        </p>
+        <div class="hero-actions">
+          <a href="rekomendasi.html" class="btn btn-accent">Cari Rekomendasi Cocok →</a>
+          <a href="#jelajah" class="btn btn-outline-light">Lihat Semua Destinasi ↓</a>
         </div>
 
-        <div class="hero-stats" aria-label="Ringkasan data destinasi">
-          <div class="stat-box">
-            <div class="stat-value" id="statTotal">25</div>
-            <div class="stat-label">Destinasi Terkurasi</div>
+        <div class="hero-stats hero-metrics-strip" aria-label="Ringkasan data destinasi">
+          <div class="hero-metric">
+            <strong class="stat-value" id="statTotal">25</strong>
+            <span class="stat-label">destinasi terkurasi</span>
           </div>
-          <div class="stat-box">
-            <div class="stat-value" id="statAlternatif">14</div>
-            <div class="stat-label">Tempat Tersembunyi</div>
+          <div class="hero-metric">
+            <strong class="stat-value" id="statAlternatif">14</strong>
+            <span class="stat-label">tempat tersembunyi</span>
           </div>
-          <div class="stat-box">
-            <div class="stat-value" id="statKategori">6</div>
-            <div class="stat-label">Kategori Wisata</div>
+          <div class="hero-metric">
+            <strong class="stat-value" id="statKategori">6</strong>
+            <span class="stat-label">kategori wisata</span>
           </div>
-          <div class="stat-box">
-            <div class="stat-value">2</div>
-            <div class="stat-label">Wilayah: Kota Jogja &amp; Sleman</div>
+          <div class="hero-metric">
+            <strong class="stat-value">2</strong>
+            <span class="stat-label">wilayah · Kota Jogja &amp; Sleman</span>
           </div>
         </div>
       </div>
@@ -138,11 +135,11 @@
             <select id="sortSelect" class="select select-compact" aria-label="Urutkan destinasi">
               <option value="default">Urutkan: Default</option>
               <option value="alternatif">Tempat Tersembunyi Dulu</option>
-              <option value="harga-asc">💰 Biaya Termurah</option>
-              <option value="durasi-asc">⏱️ Durasi Singkat</option>
-              <option value="nama-asc">🔤 Nama A–Z</option>
+              <option value="harga-asc">Biaya Termurah</option>
+              <option value="durasi-asc">Durasi Singkat</option>
+              <option value="nama-asc">Nama A–Z</option>
             </select>
-            <a href="rekomendasi.html" class="btn btn-primary btn-sm">🎯 Hitung Skor Kecocokan →</a>
+            <a href="rekomendasi.html" class="btn btn-primary btn-sm">Hitung Skor Kecocokan →</a>
           </div>
         </div>
 
@@ -151,7 +148,6 @@
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" hidden>
-          <div class="empty-state-icon">🗺️</div>
           <h3>Destinasi tidak ditemukan</h3>
           <p>
             Tidak ada destinasi yang cocok dengan kombinasi pencarian atau filter yang kamu pilih.
@@ -176,10 +172,10 @@
 
   <script src="js/destinations-data.js"></script>
   <script src="js/auth.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/reviews.js?v=20261221"></script>
+  <script src="js/utils.js?v=20261224"></script>
+  <script src="js/reviews.js?v=20261224"></script>
   <script src="js/scoring.js"></script>
   <script src="js/home.js"></script>
-  <script src="js/ai-assistant.js"></script>
+  <script src="js/ai-assistant.js?v=20261224"></script>
 </body>
 </html>

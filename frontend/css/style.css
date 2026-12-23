@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --bg: #faf7f2;
   --surface: #ffffff;
   --surface-soft: #f3ece2;
@@ -8867,5 +8868,504 @@ html[data-theme='dark'] .rev-insight-pill.active {
     width: 34px;
     height: 34px;
     font-size: 1.05rem;
+  }
+}
+
+/* ==========================================================================
+   Level 2 · Penyempurnaan Editorial Yogyakarta (Tipografi Fraunces,
+   Hero Tenang Tanpa Kotak Statistik Klise, Permukaan Lega & Panduan Ringkas)
+   ========================================================================== */
+.hero h1,
+.page-header h1,
+.detail-main-body h1,
+.admin-hero h1,
+.admin-guard-card h1,
+.auth-visual h1,
+.results-header h2,
+.reviews-top-header h2,
+.reco-clean-heading,
+.detail-story-head h2,
+.detail-facilities-box h2,
+.ed-card-head h2,
+.cine-title,
+.reco-clean-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 0;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+}
+
+.cine-title {
+  font-weight: 700;
+  font-size: 1.16rem;
+  line-height: 1.22;
+}
+
+.results-header h2,
+.reviews-top-header h2 {
+  font-size: clamp(1.3rem, 2.2vw, 1.62rem);
+}
+
+/* Ikon SVG sejajar rapi pada tombol tema & profil */
+.theme-toggle-btn,
+.nav-profile-btn,
+.review-helpful-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.review-helpful-btn {
+  gap: 6px;
+}
+
+/* Hero Editorial Tenang (Beranda) */
+.hero.hero-editorial {
+  padding: 58px 0 34px;
+}
+
+.hero-editorial-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.hero .hero-kicker,
+.page-header .hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0;
+  border-radius: 0;
+  margin-bottom: 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.hero .hero-kicker::before,
+.page-header .hero-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1.5px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+html[data-theme='dark'] .hero .hero-kicker,
+html[data-theme='dark'] .page-header .hero-kicker {
+  color: #eab46b;
+}
+
+.hero.hero-editorial h1 {
+  font-size: clamp(2.15rem, 4.4vw, 3.45rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+}
+
+.hero.hero-editorial h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: #a8421b;
+}
+
+html[data-theme='dark'] .hero.hero-editorial h1 em {
+  color: #f0a957;
+}
+
+.hero.hero-editorial p {
+  font-size: 1.02rem;
+  line-height: 1.66;
+  max-width: 580px;
+  margin-bottom: 24px;
+}
+
+.hero.hero-editorial .btn {
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+}
+
+.hero.hero-editorial .btn-accent {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(36, 27, 21, 0.12);
+}
+
+.hero.hero-editorial .btn-accent:hover {
+  background: var(--primary-hover);
+}
+
+html[data-theme='dark'] .hero.hero-editorial .btn-accent {
+  background: #c97a2b;
+  color: #fff;
+}
+
+html[data-theme='dark'] .hero.hero-editorial .btn-accent:hover {
+  background: #da8937;
+}
+
+/* Strip Angka Editorial Horizontal (Pengganti 4 Kotak Putih Klise) */
+.hero-stats.hero-metrics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px 0;
+  max-width: none !important;
+  width: 100%;
+  justify-self: auto;
+  margin-top: 34px;
+  padding: 20px 0 0;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid rgba(92, 58, 33, 0.22) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme='dark'] .hero-stats.hero-metrics-strip {
+  border-top-color: rgba(240, 195, 130, 0.22) !important;
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-right: 26px;
+  margin-right: 26px;
+  border-right: 1px solid rgba(92, 58, 33, 0.18);
+}
+
+.hero-metric:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: none;
+}
+
+html[data-theme='dark'] .hero-metric {
+  border-right-color: rgba(240, 195, 130, 0.18);
+}
+
+.hero-metric .stat-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0;
+  color: #23160d;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-metric .stat-label {
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: #544336;
+}
+
+html[data-theme='dark'] .hero-metric .stat-value {
+  color: #fff8ef;
+}
+
+html[data-theme='dark'] .hero-metric .stat-label {
+  color: rgba(245, 238, 230, 0.78);
+}
+
+/* Permukaan Filter & Kartu Lebih Tenang (Mengurangi Tumpukan Kotak-di-Dalam-Kotak) */
+.filter-panel {
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 12px rgba(36, 27, 21, 0.045);
+}
+
+.detail-hero-card,
+.info-card,
+.reviews-card,
+.reco-topbar-card {
+  box-shadow: 0 2px 14px rgba(36, 27, 21, 0.045);
+}
+
+/* Detail Destinasi: Garis Tipis Editorial Tanpa Kotak Bertumpuk */
+.detail-quick-strip {
+  gap: 14px;
+  padding: 16px 0;
+  margin: 16px 0 20px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.quick-stat-tile {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--border);
+  border-radius: 0;
+  padding: 2px 0 2px 12px;
+}
+
+.quick-stat-tile:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.detail-story-box,
+.detail-facilities-box {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 20px 0 4px;
+  margin-bottom: 18px;
+}
+
+.detail-tip-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.facility-tile {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+}
+
+.facility-tile-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+html[data-theme='dark'] .facility-tile-icon {
+  background: rgba(234, 180, 107, 0.14);
+  color: #eab46b;
+}
+
+/* Ulasan & Komentar Pengunjung: Lega, Hairline, Tanpa Pill Berlebihan */
+.rev-summary-meta-inline {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-big-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.rev-airbnb-summary {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 20px 0;
+  margin-bottom: 18px;
+}
+
+.rev-recommend-pill {
+  background: transparent;
+  padding: 0;
+  margin-top: 6px;
+  border-radius: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1f6b45;
+}
+
+html[data-theme='dark'] .rev-recommend-pill {
+  background: transparent;
+  color: #8ce0a6;
+}
+
+.rev-pos-tag,
+.rev-card-tag {
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.rev-insights-banner {
+  background: transparent;
+  border: none;
+  border-left: 2.5px solid var(--primary);
+  border-radius: 0;
+  padding: 4px 0 4px 16px;
+  margin-bottom: 18px;
+}
+
+html[data-theme='dark'] .rev-insights-banner {
+  border-left-color: #eab46b;
+}
+
+.rev-insights-kicker {
+  color: var(--primary);
+  letter-spacing: 0.08em;
+}
+
+html[data-theme='dark'] .rev-insights-kicker {
+  color: #eab46b;
+}
+
+.rev-composer-panel {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.review-card-airbnb {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.review-card-airbnb:hover {
+  transform: none;
+  border-color: rgba(92, 58, 33, 0.36);
+}
+
+html[data-theme='dark'] .review-card-airbnb:hover {
+  border-color: rgba(234, 180, 107, 0.38);
+}
+
+.rev-staff-reply-box {
+  background: rgba(31, 107, 69, 0.05);
+  border: 1px solid rgba(31, 107, 69, 0.16);
+  border-left: 3px solid #1f6b45;
+  border-radius: 10px;
+}
+
+/* Tombol Melayang "Panduan Jogja": Kalem, Matte, Tanpa Shimmer & Tanpa Efek AI */
+.ai-fab {
+  right: 18px;
+  bottom: 18px;
+  padding: 7px 15px 7px 8px;
+  gap: 9px;
+  border-radius: 999px;
+  background: #241912;
+  color: #faf6f0;
+  border: 1px solid rgba(255, 245, 230, 0.14);
+  box-shadow: 0 6px 18px rgba(24, 15, 9, 0.22);
+}
+
+.ai-fab::before {
+  display: none !important;
+}
+
+.ai-fab:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 245, 230, 0.28);
+  box-shadow: 0 10px 24px rgba(24, 15, 9, 0.28);
+}
+
+.ai-fab-emblem {
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.11);
+  border: none;
+  color: #faf6f0;
+  box-shadow: none;
+}
+
+.ai-fab:hover .ai-fab-emblem,
+.ai-fab[aria-expanded='true'] .ai-fab-emblem {
+  transform: none;
+  border-color: transparent;
+}
+
+.ai-fab-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #faf6f0;
+}
+
+.ai-fab-sub {
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: rgba(250, 246, 240, 0.72);
+}
+
+html[data-theme='dark'] .ai-fab {
+  background: #f5eee6;
+  color: #1c140e;
+  border-color: rgba(28, 20, 14, 0.12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme='dark'] .ai-fab-emblem {
+  background: rgba(28, 20, 14, 0.09);
+  color: #1c140e;
+}
+
+html[data-theme='dark'] .ai-fab-label {
+  color: #1c140e;
+}
+
+html[data-theme='dark'] .ai-fab-sub {
+  color: #5e4c3e;
+}
+
+.ai-header {
+  background: #241912;
+}
+
+.ai-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 720px) {
+  .hero.hero-editorial {
+    padding: 32px 0 22px;
+  }
+
+  .hero.hero-editorial h1 {
+    font-size: clamp(1.9rem, 7.5vw, 2.45rem);
+  }
+
+  .hero-stats.hero-metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    margin-top: 26px;
+    padding-top: 16px;
+  }
+
+  .hero-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding-right: 0;
+    margin-right: 0;
+    border-right: none;
+  }
+
+  .quick-stat-tile:nth-child(odd) {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .ai-fab {
+    right: 12px;
+    bottom: 12px;
+    padding: 6px 13px 6px 7px;
   }
 }

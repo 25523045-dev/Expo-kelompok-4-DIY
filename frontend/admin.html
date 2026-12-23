@@ -6,8 +6,8 @@
   <title>Dashboard Staf Dinas — JogjaJelajah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261221b" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261224" />
   <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
@@ -37,16 +37,18 @@
     <!-- Kunci Akses Khusus Staf Dinas / Admin (K-09) -->
     <section class="container admin-guard-wrap" id="staffGuard" hidden>
       <div class="admin-guard-card">
-        <div class="admin-guard-icon">🔒</div>
-        <span class="badge badge-staff" style="margin-bottom: 12px;">Akses Terbatas • K-09</span>
+        <div class="admin-guard-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <span class="badge badge-staff" style="margin-bottom: 12px;">Akses Terbatas · K-09</span>
         <h1>Khusus Staf Dinas Pariwisata &amp; Admin</h1>
         <p id="guardMessage">
           Halaman Dashboard pengelolaan data destinasi dan moderasi ulasan hanya dapat dibuka menggunakan akun
           <strong>Staf Dinas</strong> atau <strong>Administrator</strong>.
         </p>
         <div class="admin-guard-actions">
-          <a href="login.html?role=staf&next=admin.html" class="btn btn-primary">🏛️ Masuk sebagai Staf Dinas</a>
-          <button type="button" id="quickStaffDemoBtn" class="btn btn-accent">⚡ Demo Cepat Staf Dinas (1 Klik)</button>
+          <a href="login.html?role=staf&next=admin.html" class="btn btn-primary">Masuk sebagai Staf Dinas</a>
+          <button type="button" id="quickStaffDemoBtn" class="btn btn-accent">Demo Cepat Staf Dinas</button>
           <a href="index.html" class="btn btn-outline">← Kembali ke Beranda</a>
         </div>
       </div>
@@ -57,7 +59,7 @@
       <section class="page-header admin-hero">
         <div class="container admin-hero-inner">
           <div>
-            <span class="hero-eyebrow" id="staffRoleEyebrow">🏛️ Portal Staf Dinas Pariwisata • K-09 &amp; K-10</span>
+            <span class="hero-eyebrow hero-kicker" id="staffRoleEyebrow">Portal Staf Dinas Pariwisata · K-09 &amp; K-10</span>
             <h1>Dashboard Kelola Wisata DIY</h1>
             <p id="staffWelcomeSub">
               Kelola daftar destinasi, atur prioritas Tempat Tersembunyi untuk pemerataan wisatawan, dan moderasi ulasan pengunjung.
@@ -65,8 +67,8 @@
           </div>
           <div class="admin-hero-actions">
             <button type="button" class="btn btn-accent" id="openAddDestBtn">+ Tambah Destinasi</button>
-            <a href="qr-expo.html" class="btn btn-outline-light">📱 QR Stand Expo</a>
-            <button type="button" class="btn btn-outline-light" id="resetDataBtn" hidden>↺ Reset 25 Data Awal</button>
+            <a href="qr-expo.html" class="btn btn-outline-light">Poster QR Expo</a>
+            <button type="button" class="btn btn-outline-light" id="resetDataBtn" hidden>Reset 25 Data Awal</button>
           </div>
         </div>
       </section>
@@ -78,13 +80,13 @@
         <!-- Tab Navigasi Dashboard -->
         <div class="admin-tabs-bar" role="tablist" aria-label="Menu Dashboard Staf">
           <button type="button" class="admin-tab active" data-admin-tab="destinasi" role="tab" aria-selected="true">
-            🗺️ Kelola Destinasi <span class="admin-tab-count" id="tabCountDest">0</span>
+            Kelola Destinasi <span class="admin-tab-count" id="tabCountDest">0</span>
           </button>
           <button type="button" class="admin-tab" data-admin-tab="ulasan" role="tab" aria-selected="false">
-            💬 Moderasi Ulasan <span class="admin-tab-count" id="tabCountRev">0</span>
+            Moderasi Ulasan <span class="admin-tab-count" id="tabCountRev">0</span>
           </button>
           <button type="button" class="admin-tab" data-admin-tab="analitik" role="tab" aria-selected="false">
-            📊 Sebaran &amp; Pemerataan
+            Sebaran &amp; Pemerataan
           </button>
         </div>
 
@@ -114,7 +116,7 @@
           </div>
 
           <div class="admin-table-hint">
-            <span>💡 Klik lencana <strong>Tempat Tersembunyi / Populer</strong> untuk langsung mengubah status pemerataan destinasi.</span>
+            <span>Klik lencana <strong>Tempat Tersembunyi / Populer</strong> untuk langsung mengubah status pemerataan destinasi.</span>
             <span id="adminTableCount">Menampilkan 0 destinasi</span>
           </div>
 
@@ -271,7 +273,7 @@
             <div class="admin-photo-row">
               <input type="text" id="fFoto" class="input" placeholder="assets/images/... atau https://..." />
               <label class="btn btn-outline btn-sm" style="cursor: pointer; white-space: nowrap;">
-                📷 Upload Foto
+                Unggah Foto
                 <input type="file" id="fFotoFile" accept="image/*" hidden />
               </label>
             </div>
@@ -285,7 +287,7 @@
 
         <div class="admin-modal-footer">
           <button type="button" class="btn btn-outline" id="cancelDestModal">Batal</button>
-          <button type="submit" class="btn btn-primary" id="saveDestBtn">💾 Simpan Destinasi</button>
+          <button type="submit" class="btn btn-primary" id="saveDestBtn">Simpan Destinasi</button>
         </div>
       </form>
     </div>
@@ -304,8 +306,8 @@
 
   <script src="js/destinations-data.js"></script>
   <script src="js/auth.js"></script>
-  <script src="js/reviews.js?v=20261221"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/admin.js?v=20261221"></script>
+  <script src="js/reviews.js?v=20261224"></script>
+  <script src="js/utils.js?v=20261224"></script>
+  <script src="js/admin.js?v=20261224"></script>
 </body>
 </html>
