@@ -22,6 +22,7 @@
     $lamaKunjunganJam    = isset($input['lama_kunjungan_jam']) && is_numeric($input['lama_kunjungan_jam']) ? max(0.5, (float)
     $input['lama_kunjungan_jam']) : 2.0;
     $prioritasAlternatif = filter_var($input['prioritas_alternatif'] ?? true, FILTER_VALIDATE_BOOLEAN);
+    $strictBudget        = filter_var($input['strict_budget'] ?? false, FILTER_VALIDATE_BOOLEAN);
     $limit               = isset($input['limit']) && is_numeric($input['limit']) ? max(3, min(25, (int) $input['limit'])) : 5;
 
     $waktuMenit = $lamaKunjunganJam * 60;
@@ -48,9 +49,10 @@
         $hasil = []; 
   
         foreach ($stmt->fetchAll() as $row) {
-            $biaya  = (int) $row['estimasi_biaya'];
-            $durasi = (int) $row['durasi_menit'];
-            $alasan = [];
+            $biaya      = (int) $row['estimasi_biaya'];
+            $hargaTiket = (int) $row['harga_tiket'];
+            $durasi     = (int) $row['durasi_menit'];
+            $alasan     = [];
   
             // 1. Skor Minat / Kategori (maks. 45)
             $skorMinat = 0;
@@ -64,20 +66,35 @@
   
             // 2. Skor Anggaran (maks. 30)
             $skorAnggaran = 0;
+            $masukBudget  = false;
             if ($anggaran === 0) { 
                 if ($biaya === 0) {
                     $skorAnggaran = 30;
+                    $masukBudget  = true;
                     $alasan[]     = 'Gratis, sesuai anggaran Rp0';
+                } elseif ($hargaTiket === 0) {
+                    $skorAnggaran = 25;
+                    $masukBudget  = true;
+                    $alasan[]     = 'Tiket masuk gratis (estimasi parkir/jajan ' . formatRp($biaya) . ')';
                 } elseif ($biaya <= 10000) {
                     $skorAnggaran = 10;
                     $alasan[]     = 'Opsi hemat (' . formatRp($biaya) . ')';
+                } else {
+                    $alasan[]     = 'Di atas anggaran Rp0 (' . formatRp($biaya) . ')';
                 }
             } elseif ($biaya <= $anggaran) {
                 $skorAnggaran = 30;
+                $masukBudget  = true;
                 $alasan[]     = 'Masuk anggaran (estimasi ' . formatRp($biaya) . ')';
             } elseif ($biaya <= $anggaran * 1.2) {
                 $skorAnggaran = 15; 
                 $alasan[]     = 'Sedikit di atas anggaran (' . formatRp($biaya) . ')'; 
+            } else {
+                $alasan[]     = 'Melebihi anggaran (' . formatRp($biaya) . ')';
+            }
+
+            if ($strictBudget && !$masukBudget) {
+                continue;
             } 
   
             // 3. Skor Durasi (maks. 25) 
@@ -107,9 +124,11 @@
                 'nama'               => $row['nama'],
                 'kabupaten_kota'     => $row['kabupaten_kota'],
                 'kecamatan'          => $row['kecamatan'],
+                'harga_tiket'        => $hargaTiket,
                 'estimasi_biaya'     => $biaya,
                 'durasi_menit'       => $durasi,
                 'status_popularitas' => $row['status_popularitas'],
+                'masuk_budget'       => $masukBudget,
                 'skor_total'         => $skorTotal,
                 'skor_persen'        => min(100, $skorTotal),
                 'alasan'             => implode(' • ', $alasan),

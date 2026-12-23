@@ -14,6 +14,7 @@
   const inputAnggaran = document.getElementById('inputAnggaran');
   const budgetValueLabel = document.getElementById('budgetValueLabel');
   const inputPrioritasAlt = document.getElementById('inputPrioritasAlt');
+  const inputStrictBudget = document.getElementById('inputStrictBudget');
   const recoHeading = document.getElementById('recoHeading');
   const recoSubheading = document.getElementById('recoSubheading');
   const recoList = document.getElementById('recoList');
@@ -36,14 +37,20 @@
 
   const RECOMMEND_API_URL = '../backend/api/recommend.php';
   let renderToken = 0;
+  let backendTimer = null;
 
   function syncControlsUI() {
     minatBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.minat === selectedMinat));
     durasiBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.durasi === selectedDurasi));
 
     const val = Number(inputAnggaran.value) || 0;
+    const min = Number(inputAnggaran.min) || 0;
+    const max = Number(inputAnggaran.max) || 100000;
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    inputAnggaran.style.setProperty('--range-pct', `${pct}%`);
+
     if (budgetValueLabel) {
-      budgetValueLabel.textContent = val === 0 ? AppUtils.t('Gratis (Rp0)', 'Free (Rp0)') : AppUtils.formatEstimasi(val);
+      budgetValueLabel.textContent = val === 0 ? AppUtils.t('Gratis (Tiket Rp0)', 'Free Entry (Rp0)') : AppUtils.formatEstimasi(val);
     }
     budgetPresetBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.budget) === val));
   }
@@ -81,6 +88,7 @@
           bonusAlternatif: localBreakdown.bonusAlternatif,
           skorTotal: Number(row.skor_total ?? localBreakdown.skorTotal),
           skorPersen: Number(row.skor_persen ?? localBreakdown.skorPersen),
+          masukBudget: typeof row.masuk_budget === 'boolean' ? row.masuk_budget : Boolean(localBreakdown.masukBudget),
           alasan: alasanArr
         };
       });
@@ -89,51 +97,84 @@
     }
   }
 
-  async function renderResults() {
-    syncControlsUI();
-    const token = ++renderToken;
-    const preferensi = {
-      minat: selectedMinat,
-      anggaran: Math.max(0, Number(inputAnggaran.value) || 0),
-      lama_kunjungan_jam: Number(selectedDurasi) || 2,
-      prioritas_alternatif: inputPrioritasAlt.checked
-    };
-
-    const hasLocalStaffEdits =
-      typeof AppUtils.hasCustomDestinationChanges === 'function' && AppUtils.hasCustomDestinationChanges();
-    const apiResults = hasLocalStaffEdits ? null : await fetchBackendRekomendasi(preferensi);
-    if (token !== renderToken) return;
-
-    const usingBackend = Array.isArray(apiResults) && apiResults.length > 0;
-    const topResults = usingBackend
-      ? apiResults
-      : RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
-
+  function paintResults(topResults, preferensi, usingBackend) {
     const h = AppUtils.escapeHtml;
     const isEn = AppUtils.isEn();
-    recoHeading.textContent = AppUtils.t(
-      `Top ${topResults.length} Rekomendasi Untukmu`,
-      `Top ${topResults.length} Picks for You`
-    );
+    const budget = preferensi.anggaran;
+    const fitCount = topResults.filter((it) => it.masukBudget).length;
+
+    recoHeading.textContent =
+      topResults.length > 0
+        ? AppUtils.t(`Top ${topResults.length} Rekomendasi Untukmu`, `Top ${topResults.length} Picks for You`)
+        : AppUtils.t('Belum Ada Destinasi di Bawah Budget Ini', 'No Destinations Within This Budget');
+
     const durTxt = isEn
       ? `${preferensi.lama_kunjungan_jam} hr${preferensi.lama_kunjungan_jam > 1 ? 's' : ''}`
       : `${String(preferensi.lama_kunjungan_jam).replace('.', ',')} jam`;
     const budTxt =
-      preferensi.anggaran === 0 ? AppUtils.t('Gratis', 'Free') : AppUtils.formatEstimasi(preferensi.anggaran);
+      budget === 0 ? AppUtils.t('Gratis', 'Free') : AppUtils.formatEstimasi(budget);
+
     recoSubheading.textContent =
       (isEn
         ? `Interest: ${AppUtils.tCategory(preferensi.minat)} · Budget: ${budTxt} · Time: ${durTxt}`
         : `Minat: ${preferensi.minat} · Budget: ${budTxt} · Waktu: ${durTxt}`) +
-      (preferensi.prioritas_alternatif
-        ? AppUtils.t(' · Utamakan tempat tersembunyi', ' · Prioritize hidden spots')
+      (topResults.length > 0
+        ? AppUtils.t(` · ${fitCount}/${topResults.length} masuk budget`, ` · ${fitCount}/${topResults.length} within budget`)
         : '') +
       (usingBackend ? ' · Data MySQL' : '');
+
+    if (topResults.length === 0) {
+      recoList.innerHTML = `
+        <div class="empty-state" style="padding: 36px 20px;">
+          <h3>${AppUtils.t('Tidak ada destinasi yang sesuai batas budget ini', 'No destinations match this strict budget')}</h3>
+          <p>${AppUtils.t('Coba geser budget sedikit lebih tinggi atau matikan filter "Hanya yang masuk budget".', 'Try raising the budget slightly or turn off "Within budget only".')}</p>
+          <div style="margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="relaxStrictBudgetBtn">${AppUtils.t('Tampilkan Opsi Terdekat', 'Show Closest Options')}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="raiseBudgetBtn">${AppUtils.t('Naikkan ke Rp35.000', 'Raise to Rp35,000')}</button>
+          </div>
+        </div>
+      `;
+      const relaxBtn = document.getElementById('relaxStrictBudgetBtn');
+      const raiseBtn = document.getElementById('raiseBudgetBtn');
+      if (relaxBtn && inputStrictBudget) {
+        relaxBtn.addEventListener('click', () => {
+          inputStrictBudget.checked = false;
+          renderResults();
+        });
+      }
+      if (raiseBtn) {
+        raiseBtn.addEventListener('click', () => {
+          inputAnggaran.value = '35000';
+          renderResults();
+        });
+      }
+      return;
+    }
 
     recoList.innerHTML = topResults
       .map((item, idx) => {
         const d = item.destinasi;
         const rank = idx + 1;
         const isAlt = d.status_popularitas === 'alternatif';
+        const biaya = Number(d.estimasi_biaya || 0);
+        const tiket = Number(d.harga_tiket || 0);
+        const selisih = biaya - budget;
+
+        let budgetTagHtml = '';
+        if (budget === 0) {
+          if (biaya === 0) {
+            budgetTagHtml = `<span class="reco-budget-tag is-fit">${AppUtils.t('Gratis penuh', 'Fully free')}</span>`;
+          } else if (tiket === 0) {
+            budgetTagHtml = `<span class="reco-budget-tag is-fit">${AppUtils.t('Tiket masuk gratis', 'Free entry')}</span>`;
+          } else {
+            budgetTagHtml = `<span class="reco-budget-tag is-over">${AppUtils.t('Berbayar', 'Paid')} · ${AppUtils.formatEstimasi(biaya)}</span>`;
+          }
+        } else if (biaya <= budget) {
+          budgetTagHtml = `<span class="reco-budget-tag is-fit">${AppUtils.t('Masuk budget', 'Within budget')}</span>`;
+        } else {
+          budgetTagHtml = `<span class="reco-budget-tag is-over">+${AppUtils.formatRupiah(selisih)} ${AppUtils.t('di atas budget', 'over budget')}</span>`;
+        }
+
         const alasanKalimat =
           item.alasan.length > 0
             ? item.alasan.join(' · ')
@@ -176,6 +217,7 @@
               <div class="reco-clean-foot">
                 <div class="reco-clean-specs">
                   <strong>${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>
+                  ${budgetTagHtml}
                   <span>·</span>
                   <span>${AppUtils.formatDurasi(d.durasi_menit)}</span>
                   <span>·</span>
@@ -200,6 +242,38 @@
     AppUtils.attachImageFallback(recoList, destinationsById);
   }
 
+  function renderResults(immediateOnly = false) {
+    syncControlsUI();
+    const token = ++renderToken;
+    const preferensi = {
+      minat: selectedMinat,
+      anggaran: Math.max(0, Number(inputAnggaran.value) || 0),
+      lama_kunjungan_jam: Number(selectedDurasi) || 2,
+      prioritas_alternatif: inputPrioritasAlt.checked,
+      strict_budget: Boolean(inputStrictBudget && inputStrictBudget.checked)
+    };
+
+    // 1. Render instan 0ms agar geser slider Batas Budget langsung terasa mulus tanpa lag
+    const localResults = RecommendationEngine.getRekomendasi(destinations, preferensi, 5);
+    paintResults(localResults, preferensi, false);
+
+    // 2. Sinkronkan ke API MySQL secara halus (debounced 220ms) agar tidak banjir request saat slider digeser
+    if (backendTimer) clearTimeout(backendTimer);
+    if (immediateOnly) return;
+
+    const hasLocalStaffEdits =
+      typeof AppUtils.hasCustomDestinationChanges === 'function' && AppUtils.hasCustomDestinationChanges();
+    if (hasLocalStaffEdits) return;
+
+    backendTimer = setTimeout(async () => {
+      const apiResults = await fetchBackendRekomendasi(preferensi);
+      if (token !== renderToken) return;
+      if (Array.isArray(apiResults)) {
+        paintResults(apiResults, preferensi, true);
+      }
+    }, 220);
+  }
+
   // Klik di bagian mana saja pada kartu rekomendasi langsung membuka halaman detail
   recoList.addEventListener('click', (e) => {
     if (e.target.closest('a, button')) return;
@@ -215,11 +289,7 @@
     btn.addEventListener('click', () => {
       clearActiveScenario();
       selectedMinat = btn.dataset.minat;
-      window.addEventListener('jj:langchange', () => {
-    renderResults();
-  });
-
-  renderResults();
+      renderResults();
     });
   });
 
@@ -228,22 +298,14 @@
     btn.addEventListener('click', () => {
       clearActiveScenario();
       selectedDurasi = btn.dataset.durasi;
-      window.addEventListener('jj:langchange', () => {
-    renderResults();
-  });
-
-  renderResults();
+      renderResults();
     });
   });
 
-  // Slider budget
+  // Slider budget (respons instan saat digeser + sinkron MySQL saat dilepas)
   inputAnggaran.addEventListener('input', () => {
     clearActiveScenario();
-    window.addEventListener('jj:langchange', () => {
     renderResults();
-  });
-
-  renderResults();
   });
 
   // Preset budget cepat
@@ -251,22 +313,22 @@
     btn.addEventListener('click', () => {
       clearActiveScenario();
       inputAnggaran.value = btn.dataset.budget;
-      window.addEventListener('jj:langchange', () => {
-    renderResults();
-  });
-
-  renderResults();
+      renderResults();
     });
   });
+
+  // Toggle hanya yang masuk budget
+  if (inputStrictBudget) {
+    inputStrictBudget.addEventListener('change', () => {
+      clearActiveScenario();
+      renderResults();
+    });
+  }
 
   // Toggle Hidden Gem
   inputPrioritasAlt.addEventListener('change', () => {
     clearActiveScenario();
-    window.addEventListener('jj:langchange', () => {
     renderResults();
-  });
-
-  renderResults();
   });
 
   // Skenario cepat demo Expo
@@ -280,11 +342,7 @@
       inputAnggaran.value = String(sc.anggaran);
       selectedDurasi = sc.durasi;
       inputPrioritasAlt.checked = sc.alt;
-      window.addEventListener('jj:langchange', () => {
-    renderResults();
-  });
-
-  renderResults();
+      renderResults();
       if (window.innerWidth <= 760 && recoResultsEl) {
         recoResultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -293,14 +351,10 @@
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    window.addEventListener('jj:langchange', () => {
     renderResults();
   });
 
-  renderResults();
-  });
-
-  // Cek query string dari halaman Detail atau JogjaAI
+  // Cek query string dari halaman Detail atau Panduan Jogja
   const params = new URLSearchParams(window.location.search);
   if (params.get('minat')) {
     const minatParam = params.get('minat');
@@ -309,7 +363,7 @@
     }
   }
   if (params.get('anggaran') !== null && !Number.isNaN(Number(params.get('anggaran')))) {
-    const numBudget = Math.min(150000, Math.max(0, Number(params.get('anggaran'))));
+    const numBudget = Math.min(100000, Math.max(0, Number(params.get('anggaran'))));
     inputAnggaran.value = String(Math.round(numBudget / 5000) * 5000);
   }
   if (params.get('durasi')) {

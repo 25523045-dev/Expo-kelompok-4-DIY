@@ -32,22 +32,38 @@ window.RecommendationEngine = (() => {
     }
 
     // 2. Skor Anggaran (maks. 30)
+    const hargaTiket = Number(destinasi.harga_tiket || 0);
     let skorAnggaran = 0;
+    let masukBudget = false;
     if (budget === 0) {
       if (biaya === 0) {
         skorAnggaran = 30;
+        masukBudget = true;
         alasan.push(isEn ? 'Free entry, fits Rp0 budget' : 'Gratis, sesuai anggaran Rp0');
+      } else if (hargaTiket === 0) {
+        skorAnggaran = 25;
+        masukBudget = true;
+        alasan.push(
+          isEn
+            ? `Free entry ticket (est. parking/snacks ${AppUtils.formatEstimasi(biaya)})`
+            : `Tiket masuk gratis (estimasi parkir/jajan ${AppUtils.formatEstimasi(biaya)})`
+        );
       } else if (biaya <= 10000) {
         skorAnggaran = 10;
         alasan.push(isEn ? `Low-cost option (${AppUtils.formatEstimasi(biaya)})` : `Opsi hemat (${AppUtils.formatEstimasi(biaya)})`);
+      } else {
+        alasan.push(isEn ? `Above Rp0 budget (${AppUtils.formatEstimasi(biaya)})` : `Di atas anggaran Rp0 (${AppUtils.formatEstimasi(biaya)})`);
       }
     } else {
       if (biaya <= budget) {
         skorAnggaran = 30;
+        masukBudget = true;
         alasan.push(isEn ? `Within budget (est. ${AppUtils.formatEstimasi(biaya)})` : `Masuk anggaran (estimasi ${AppUtils.formatEstimasi(biaya)})`);
       } else if (biaya <= budget * 1.2) {
         skorAnggaran = 15;
         alasan.push(isEn ? `Slightly above budget (${AppUtils.formatEstimasi(biaya)})` : `Sedikit di atas anggaran (${AppUtils.formatEstimasi(biaya)})`);
+      } else {
+        alasan.push(isEn ? `Above budget (${AppUtils.formatEstimasi(biaya)})` : `Melebihi anggaran (${AppUtils.formatEstimasi(biaya)})`);
       }
     }
 
@@ -89,12 +105,16 @@ window.RecommendationEngine = (() => {
       skorDasar,
       skorTotal,
       skorPersen,
+      masukBudget,
       alasan
     };
   }
 
   function getRekomendasi(daftarDestinasi, preferensi, limit = 6) {
-    const hasil = daftarDestinasi.map((d) => hitungSkorDestinasi(d, preferensi));
+    let hasil = daftarDestinasi.map((d) => hitungSkorDestinasi(d, preferensi));
+    if (preferensi && preferensi.strict_budget) {
+      hasil = hasil.filter((item) => item.masukBudget);
+    }
 
     // Pengurutan sesuai tie-breaker docs/rumus-rekomendasi.md
     hasil.sort((a, b) => {
