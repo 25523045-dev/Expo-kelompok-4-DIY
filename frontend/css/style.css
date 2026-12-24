@@ -11860,3 +11860,365 @@ html[data-theme='dark'] .detail-map-recenter:hover {
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+   Katalog Jelajahi Destinasi · Split View Peta Satelit Interaktif + Daftar Elegan
+   ========================================================================== */
+.catalog-view-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.catalog-view-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.catalog-view-btn:hover {
+  color: var(--text);
+}
+
+.catalog-view-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+html[data-theme='dark'] .catalog-view-btn.active {
+  background: #c97a2b;
+  color: #fff;
+}
+
+.catalog-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.catalog-split-layout[hidden],
+.cards-grid[hidden],
+.empty-state[hidden] {
+  display: none !important;
+}
+
+.catalog-map-col {
+  min-width: 0;
+}
+
+.catalog-map-card {
+  border-radius: 20px;
+}
+
+.catalog-leaflet-map {
+  height: 556px;
+}
+
+.catalog-map-legend {
+  gap: 8px 14px;
+}
+
+.catalog-map-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-list-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 604px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.catalog-list-head {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 2px 6px 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-photo-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 2px 7px 4px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 122, 43, 0.4) transparent;
+}
+
+.catalog-photo-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.catalog-photo-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.catalog-photo-list::-webkit-scrollbar-thumb {
+  background: rgba(201, 122, 43, 0.36);
+  border-radius: 999px;
+}
+
+.cat-split-card {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px 9px 9px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.cat-split-card:hover,
+.cat-split-card:focus-visible,
+.cat-split-card.is-active-pin {
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateX(3px);
+  box-shadow: 0 6px 16px rgba(36, 27, 21, 0.08);
+}
+
+html[data-theme='dark'] .cat-split-card:hover,
+html[data-theme='dark'] .cat-split-card:focus-visible,
+html[data-theme='dark'] .cat-split-card.is-active-pin {
+  background: #281e17;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+}
+
+.cat-split-thumb {
+  width: 84px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-soft);
+  flex-shrink: 0;
+}
+
+.cat-split-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cat-split-topline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cat-split-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cat-split-badge.is-alt {
+  background: var(--alt-bg);
+  color: var(--alt-text);
+  border: 1px solid var(--alt-border);
+}
+
+.cat-split-badge.is-pop {
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.cat-split-rating {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e29b17;
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-split-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-split-card:hover .cat-split-title a,
+.cat-split-card.is-active-pin .cat-split-title a {
+  color: var(--primary);
+}
+
+html[data-theme='dark'] .cat-split-card:hover .cat-split-title a,
+html[data-theme='dark'] .cat-split-card.is-active-pin .cat-split-title a {
+  color: #f4b768;
+}
+
+.cat-split-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-split-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cat-split-price {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-theme='dark'] .cat-split-price {
+  color: #f4b768;
+}
+
+.cat-split-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cat-split-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.cat-split-icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cat-split-fav-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cat-split-go {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-left: 2px;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.cat-split-card:hover .cat-split-go,
+.cat-split-card.is-active-pin .cat-split-go {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+@media (max-width: 1024px) {
+  .catalog-split-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .catalog-leaflet-map {
+    height: 320px;
+  }
+
+  .catalog-list-col {
+    height: auto;
+  }
+
+  .catalog-photo-list {
+    overflow-y: visible;
+    max-height: none;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .catalog-view-switch {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .catalog-view-btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .catalog-leaflet-map {
+    height: 290px;
+  }
+
+  .catalog-list-col {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .cat-split-card {
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 10px 8px 8px;
+  }
+
+  .cat-split-thumb {
+    width: 68px;
+    height: 58px;
+    border-radius: 9px;
+  }
+
+  .cat-split-title {
+    font-size: 0.9rem;
+  }
+
+  .cat-split-price {
+    font-size: 0.8rem;
+  }
+}

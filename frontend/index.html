@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css?v=20261224s" />
+  <link rel="stylesheet" href="css/style.css?v=20261224t" />
   <script>try{if(localStorage.getItem('jj_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
@@ -241,6 +241,10 @@
             <p class="results-count" id="resultsCount">Memuat destinasi...</p>
           </div>
           <div class="results-actions">
+            <div class="catalog-view-switch" role="group" aria-label="Mode tampilan katalog">
+              <button type="button" class="catalog-view-btn active" data-catalog-view="split" id="viewSplitBtn" aria-pressed="true">Peta &amp; Daftar</button>
+              <button type="button" class="catalog-view-btn" data-catalog-view="grid" id="viewGridBtn" aria-pressed="false">Grid Kartu</button>
+            </div>
             <select id="sortSelect" class="select select-compact" aria-label="Urutkan destinasi">
               <option value="default">Urutkan: Default</option>
               <option value="alternatif">Tempat Tersembunyi Dulu</option>
@@ -252,8 +256,34 @@
           </div>
         </div>
 
-        <!-- Destination Cards -->
-        <div class="cards-grid" id="destinationsGrid"></div>
+        <!-- Tampilan Utama: Split View Peta Satelit Udara Interaktif + Daftar Elegan Semua Destinasi -->
+        <div class="catalog-split-layout" id="catalogSplitView">
+          <div class="catalog-map-col">
+            <div class="wt-map-card wt-map-real-wrap catalog-map-card">
+              <div class="wt-map-style-switch" role="group" aria-label="Pilih gaya peta katalog">
+                <button type="button" class="wt-map-style-btn active" data-catalog-map-style="satellite" id="catMapStyleSat">Satelit</button>
+                <button type="button" class="wt-map-style-btn" data-catalog-map-style="atlas" id="catMapStyleAtlas">Atlas</button>
+              </div>
+              <div id="catalogLeafletMap" class="wt-leaflet-map catalog-leaflet-map" data-map-style="satellite" role="region" aria-label="Peta satelit interaktif semua destinasi wisata"></div>
+              <div class="wt-map-legend-bar catalog-map-legend">
+                <span class="wt-map-leg-item"><i class="wt-leg-dot is-alt"></i> <span id="catMapLegAlt">Tempat Tersembunyi</span></span>
+                <span class="wt-map-leg-item"><i class="wt-leg-dot is-pop"></i> <span id="catMapLegPop">Populer</span></span>
+                <span class="catalog-map-count" id="catMapCount">25 pin</span>
+                <button type="button" class="detail-map-recenter" id="catMapFitBtn">Lihat Semua</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="catalog-list-col">
+            <div class="catalog-list-head" id="catalogListHint">
+              Arahkan kursor ke destinasi untuk menyorot lokasinya langsung di peta
+            </div>
+            <div class="catalog-photo-list" id="catalogPhotoList" role="list"></div>
+          </div>
+        </div>
+
+        <!-- Tampilan Alternatif: Grid Kartu Poster (opsional 1-klik) -->
+        <div class="cards-grid" id="destinationsGrid" hidden></div>
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" hidden>
@@ -285,7 +315,7 @@
   <script src="js/reviews.js?v=20261224s"></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/scoring.js?v=20261224b"></script>
-  <script src="js/home.js?v=20261224s"></script>
+  <script src="js/home.js?v=20261224t"></script>
   <script src="js/ai-assistant.js?v=20261224s"></script>
 </body>
 </html>

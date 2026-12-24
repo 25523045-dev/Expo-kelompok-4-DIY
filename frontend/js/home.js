@@ -21,8 +21,23 @@
   const emptyResetBtn = document.getElementById('emptyResetBtn');
   const categoryChips = document.getElementById('categoryChips');
   const destinationsGrid = document.getElementById('destinationsGrid');
+  const catalogSplitView = document.getElementById('catalogSplitView');
+  const catalogPhotoList = document.getElementById('catalogPhotoList');
+  const catalogMapEl = document.getElementById('catalogLeafletMap');
+  const catalogListHint = document.getElementById('catalogListHint');
+  const catMapCountEl = document.getElementById('catMapCount');
+  const catMapFitBtn = document.getElementById('catMapFitBtn');
   const resultsCount = document.getElementById('resultsCount');
   const emptyState = document.getElementById('emptyState');
+
+  let catalogView = 'split';
+  let lastFilteredList = [];
+  let catalogMap = null;
+  let catalogTileLayer = null;
+  let catalogLabelLayer = null;
+  let catalogMapStyle = 'satellite';
+  let catalogMarkersMap = new Map();
+  let activeCatalogFocusId = null;
 
   // Update Hero Stats
   document.getElementById('statTotal').textContent = destinations.length;
@@ -107,15 +122,28 @@
       `Showing ${filtered.length} of ${destinations.length} destinations`
     );
 
+    lastFilteredList = filtered;
+
     if (filtered.length === 0) {
       destinationsGrid.innerHTML = '';
+      if (catalogPhotoList) catalogPhotoList.innerHTML = '';
+      if (catalogSplitView) catalogSplitView.hidden = true;
+      destinationsGrid.hidden = true;
       emptyState.hidden = false;
+      syncCatalogMap([], false);
       return;
     }
 
     emptyState.hidden = true;
+    const isSplit = catalogView === 'split' && Boolean(catalogSplitView);
+    if (catalogSplitView) catalogSplitView.hidden = !isSplit;
+    destinationsGrid.hidden = isSplit;
+
     destinationsGrid.innerHTML = filtered.map((d) => AppUtils.renderDestinationCard(d)).join('');
     AppUtils.attachImageFallback(destinationsGrid, destinationsById);
+
+    renderCatalogSplitList(filtered);
+    syncCatalogMap(filtered, true);
   }
 
   function resetAllFilters() {
@@ -377,6 +405,378 @@
       </div>
     `;
   }
+
+  function getDestCoords(d) {
+    const exact = DEST_COORDS[Number(d.id)];
+    if (exact) return exact;
+    const seed = (Number(d.id) || 26) % 9;
+    const base = d.kabupaten_kota === 'Sleman' ? [-7.695, 110.425] : [-7.8015, 110.3695];
+    return [base[0] + (seed - 4) * 0.004, base[1] + ((seed % 3) - 1) * 0.004];
+  }
+
+  // ==========================================================================
+  // Bagian 4B: Peta Satelit Interaktif + Daftar Elegan Katalog (#jelajah)
+  // ==========================================================================
+  function syncCatalogMapLabels() {
+    const viewSplitBtn = document.getElementById('viewSplitBtn');
+    const viewGridBtn = document.getElementById('viewGridBtn');
+    const satBtn = document.getElementById('catMapStyleSat');
+    const atlasBtn = document.getElementById('catMapStyleAtlas');
+    const legAlt = document.getElementById('catMapLegAlt');
+    const legPop = document.getElementById('catMapLegPop');
+    if (viewSplitBtn) viewSplitBtn.textContent = AppUtils.t('Peta & Daftar', 'Map & List');
+    if (viewGridBtn) viewGridBtn.textContent = AppUtils.t('Grid Kartu', 'Card Grid');
+    if (satBtn) satBtn.textContent = AppUtils.t('Satelit', 'Satellite');
+    if (atlasBtn) atlasBtn.textContent = 'Atlas';
+    if (legAlt) legAlt.textContent = AppUtils.t('Tempat Tersembunyi', 'Hidden Spot');
+    if (legPop) legPop.textContent = AppUtils.t('Populer', 'Popular');
+    if (catMapFitBtn) catMapFitBtn.textContent = AppUtils.t('Lihat Semua', 'Fit All');
+    if (catalogListHint) {
+      const canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+      catalogListHint.textContent = canHover
+        ? AppUtils.t(
+            'Arahkan kursor ke destinasi untuk menyorot lokasinya langsung di peta',
+            'Hover any destination to highlight its pin live on the map'
+          )
+        : AppUtils.t(
+            'Ketuk ikon pin pada kartu untuk melihat lokasinya langsung di peta',
+            'Tap the pin icon on any card to locate it live on the map'
+          );
+    }
+  }
+
+  function syncCatalogMapTiles() {
+    if (!catalogMap || !window.L) return;
+    if (catalogTileLayer) catalogMap.removeLayer(catalogTileLayer);
+    if (catalogLabelLayer) {
+      catalogMap.removeLayer(catalogLabelLayer);
+      catalogLabelLayer = null;
+    }
+
+    if (catalogMapEl) catalogMapEl.dataset.mapStyle = catalogMapStyle;
+    document.querySelectorAll('[data-catalog-map-style]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.catalogMapStyle === catalogMapStyle);
+    });
+
+    const satUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const satLabelsUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+    const atlasUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+    const atlasRefUrl = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+    const fallbackUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+
+    const isSat = catalogMapStyle === 'satellite';
+    let fellBack = false;
+
+    catalogTileLayer = window.L.tileLayer(isSat ? satUrl : atlasUrl, {
+      attribution: isSat ? '&copy; Esri World Imagery' : '&copy; Esri Atlas',
+      maxZoom: isSat ? 18 : 16,
+      zIndex: 1
+    }).addTo(catalogMap);
+
+    catalogLabelLayer = window.L.tileLayer(isSat ? satLabelsUrl : atlasRefUrl, {
+      opacity: isSat ? 0.78 : 0.88,
+      maxZoom: isSat ? 18 : 16,
+      zIndex: 2
+    }).addTo(catalogMap);
+
+    catalogTileLayer.on('tileerror', () => {
+      if (fellBack || !catalogMap) return;
+      fellBack = true;
+      catalogMap.removeLayer(catalogTileLayer);
+      if (catalogLabelLayer) {
+        catalogMap.removeLayer(catalogLabelLayer);
+        catalogLabelLayer = null;
+      }
+      catalogTileLayer = window.L.tileLayer(fallbackUrl, {
+        attribution: '&copy; Esri, OpenStreetMap',
+        maxZoom: 18
+      }).addTo(catalogMap);
+    });
+  }
+
+  function initCatalogLeafletMap() {
+    if (!catalogMapEl) return;
+    if (!window.L) {
+      catalogMapEl.innerHTML = `<div class="wt-map-offline">${AppUtils.t('Peta satelit memerlukan koneksi internet. Gunakan daftar destinasi di samping.', 'Satellite map requires internet. Browse destinations in the list.')}</div>`;
+      return;
+    }
+
+    catalogMap = window.L.map(catalogMapEl, {
+      center: [-7.745, 110.405],
+      zoom: 11,
+      scrollWheelZoom: false,
+      zoomControl: true
+    });
+
+    syncCatalogMapTiles();
+
+    document.querySelectorAll('[data-catalog-map-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextStyle = btn.dataset.catalogMapStyle;
+        if (nextStyle && nextStyle !== catalogMapStyle) {
+          catalogMapStyle = nextStyle;
+          syncCatalogMapTiles();
+        }
+      });
+    });
+
+    if (catMapFitBtn) {
+      catMapFitBtn.addEventListener('click', () => {
+        clearCatalogPinFocus();
+        if (catalogMap) catalogMap.closePopup();
+        fitCatalogMapBounds(true);
+      });
+    }
+
+    setTimeout(() => {
+      if (catalogMap && catalogView === 'split') {
+        catalogMap.invalidateSize();
+      }
+    }, 250);
+  }
+
+  function fitCatalogMapBounds(animate = true) {
+    if (!catalogMap || !window.L) return;
+    const latLngs = [];
+    catalogMarkersMap.forEach((m) => latLngs.push(m.getLatLng()));
+    if (latLngs.length === 0) return;
+    if (latLngs.length === 1) {
+      catalogMap.setView(latLngs[0], 15, { animate });
+      return;
+    }
+    const bounds = window.L.latLngBounds(latLngs);
+    catalogMap.fitBounds(bounds, {
+      padding: [42, 42],
+      maxZoom: 14,
+      animate
+    });
+  }
+
+  function highlightCatalogCard(destId, scrollIntoList = false) {
+    if (!catalogPhotoList) return;
+    const idStr = destId !== null && destId !== undefined ? String(destId) : '';
+    catalogPhotoList.querySelectorAll('.cat-split-card').forEach((card) => {
+      const match = idStr && card.dataset.catDestId === idStr;
+      card.classList.toggle('is-active-pin', Boolean(match));
+      if (match && scrollIntoList && window.innerWidth > 1024) {
+        const listRect = catalogPhotoList.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        if (cardRect.top < listRect.top || cardRect.bottom > listRect.bottom) {
+          const targetTop =
+            catalogPhotoList.scrollTop +
+            (cardRect.top - listRect.top) -
+            (listRect.height - cardRect.height) / 2;
+          catalogPhotoList.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        }
+      }
+    });
+  }
+
+  function clearCatalogPinFocus() {
+    activeCatalogFocusId = null;
+    highlightCatalogCard(null, false);
+    if (!catalogMap || !window.L) return;
+    catalogMarkersMap.forEach((marker) => {
+      const d = marker._jjDest;
+      if (!d) return;
+      marker.setIcon(buildPhotoPinIcon(d, 'active'));
+      marker.setZIndexOffset(120);
+      marker.closeTooltip();
+    });
+  }
+
+  function highlightCatalogDestination(destId, panMap = true, openPopup = false) {
+    const idNum = Number(destId);
+    activeCatalogFocusId = idNum;
+    highlightCatalogCard(idNum, false);
+    if (!catalogMap || !window.L) return;
+    const target = catalogMarkersMap.get(idNum);
+    if (!target) return;
+
+    catalogMarkersMap.forEach((marker, mId) => {
+      const d = marker._jjDest;
+      if (!d) return;
+      const isFocused = mId === idNum;
+      marker.setIcon(buildPhotoPinIcon(d, isFocused ? 'focused' : 'active'));
+      marker.setZIndexOffset(isFocused ? 600 : 120);
+      if (!isFocused) marker.closeTooltip();
+    });
+
+    if (openPopup) {
+      target.openPopup();
+    } else {
+      target.openTooltip();
+    }
+
+    if (panMap) {
+      catalogMap.panTo(target.getLatLng(), { animate: true, duration: 0.45 });
+    }
+  }
+
+  function syncCatalogMap(filtered, shouldFit = true) {
+    if (catMapCountEl) {
+      catMapCountEl.textContent = AppUtils.t(
+        `${filtered.length} pin tampil`,
+        `${filtered.length} pins shown`
+      );
+    }
+    if (!catalogMap || !window.L) return;
+
+    catalogMarkersMap.forEach((marker) => catalogMap.removeLayer(marker));
+    catalogMarkersMap.clear();
+    activeCatalogFocusId = null;
+
+    filtered.forEach((d) => {
+      const coords = getDestCoords(d);
+      const marker = window.L.marker(coords, {
+        icon: buildPhotoPinIcon(d, 'active'),
+        zIndexOffset: 120
+      }).addTo(catalogMap);
+
+      marker.bindTooltip(`${d.nama} · ${AppUtils.formatEstimasi(d.estimasi_biaya)}`, {
+        direction: 'top',
+        offset: [0, -22],
+        className: 'wt-map-tooltip'
+      });
+      marker.bindPopup(buildMarkerPopup(d), {
+        maxWidth: 240,
+        offset: [0, -16],
+        className: 'wt-leaflet-popup-shell'
+      });
+
+      marker.on('mouseover', () => {
+        highlightCatalogCard(d.id, false);
+      });
+      marker.on('click', () => {
+        highlightCatalogCard(d.id, true);
+      });
+
+      marker._jjDest = d;
+      catalogMarkersMap.set(Number(d.id), marker);
+    });
+
+    if (shouldFit && filtered.length > 0 && catalogView === 'split') {
+      fitCatalogMapBounds(false);
+    }
+  }
+
+  function renderCatalogSplitList(filtered) {
+    if (!catalogPhotoList) return;
+    const h = AppUtils.escapeHtml;
+    const pinIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+    catalogPhotoList.innerHTML = filtered
+      .map((d) => {
+        const isAlt = d.status_popularitas === 'alternatif';
+        const isFav = window.AuthStore ? AuthStore.isFavorite(d.id) : false;
+        const ratingHtml = window.ReviewsStore
+          ? (() => {
+              const s = ReviewsStore.getSummary(d);
+              return `<span class="cat-split-rating">★ ${s.avg.toFixed(1)}</span>`;
+            })()
+          : '';
+        return `
+          <article class="cat-split-card" data-href="detail.html?id=${d.id}" data-cat-dest-id="${d.id}" role="listitem" tabindex="0">
+            <img src="${AppUtils.resolveImagePath(d)}" data-dest-id="${d.id}" alt="${h(d.nama)}" class="cat-split-thumb" loading="lazy" />
+            <div class="cat-split-info">
+              <div class="cat-split-topline">
+                <span class="cat-split-badge ${isAlt ? 'is-alt' : 'is-pop'}">${h(AppUtils.tStatus(d.status_popularitas))}</span>
+                ${ratingHtml}
+              </div>
+              <h3 class="cat-split-title"><a href="detail.html?id=${d.id}">${h(d.nama)}</a></h3>
+              <div class="cat-split-meta">${h(d.kecamatan)}, ${h(AppUtils.tRegion(d.kabupaten_kota))} · ${h(AppUtils.tCategory(d.kategori))} · ${AppUtils.formatDurasi(d.durasi_menit)}</div>
+            </div>
+            <div class="cat-split-right">
+              <strong class="cat-split-price">${AppUtils.formatEstimasi(d.estimasi_biaya)}</strong>
+              <div class="cat-split-actions">
+                <button type="button" class="cat-split-icon-btn" data-cat-locate="${d.id}" title="${AppUtils.t('Lihat di Peta', 'Show on Map')}" aria-label="${AppUtils.t('Lihat di Peta', 'Show on Map')} ${h(d.nama)}">${pinIco}</button>
+                <button type="button" class="cat-split-icon-btn cat-split-fav-btn ${isFav ? 'active' : ''}" data-card-fav="${d.id}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? AppUtils.t('Tersimpan di Favorit', 'Saved in Favorites') : AppUtils.t('Simpan ke Favorit', 'Save to Favorites')}" aria-label="${isFav ? AppUtils.t('Hapus dari favorit', 'Remove from favorites') : AppUtils.t('Simpan ke favorit', 'Save to favorites')}">${isFav ? '★' : '☆'}</button>
+                <a href="detail.html?id=${d.id}" class="cat-split-go" aria-label="${AppUtils.t('Buka detail', 'View details')} ${h(d.nama)}">→</a>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    AppUtils.attachImageFallback(catalogPhotoList, destinationsById);
+  }
+
+  if (catalogPhotoList) {
+    catalogPhotoList.addEventListener('mouseover', (e) => {
+      if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+      const card = e.target.closest('.cat-split-card[data-cat-dest-id]');
+      if (!card) return;
+      const idNum = Number(card.dataset.catDestId);
+      if (idNum && idNum !== activeCatalogFocusId) {
+        highlightCatalogDestination(idNum, true, false);
+      }
+    });
+
+    catalogPhotoList.addEventListener('focusin', (e) => {
+      const card = e.target.closest('.cat-split-card[data-cat-dest-id]');
+      if (!card) return;
+      const idNum = Number(card.dataset.catDestId);
+      if (idNum && idNum !== activeCatalogFocusId) {
+        highlightCatalogDestination(idNum, true, false);
+      }
+    });
+
+    catalogPhotoList.addEventListener('mouseleave', () => {
+      if (catalogMap && catalogMap._popup && catalogMap._popup.isOpen()) return;
+      clearCatalogPinFocus();
+    });
+
+    catalogPhotoList.addEventListener('click', (e) => {
+      const locateBtn = e.target.closest('[data-cat-locate]');
+      if (locateBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const idNum = Number(locateBtn.dataset.catLocate);
+        highlightCatalogDestination(idNum, true, true);
+        if (window.innerWidth <= 1024 && catalogSplitView) {
+          catalogSplitView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
+      if (e.target.closest('a, button')) return;
+      if (window.getSelection && window.getSelection().toString().trim()) return;
+      const card = e.target.closest('.cat-split-card[data-href]');
+      if (card) {
+        window.location.href = card.dataset.href;
+      }
+    });
+
+    catalogPhotoList.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const card = e.target.closest('.cat-split-card[data-href]');
+      if (card && e.target === card) {
+        window.location.href = card.dataset.href;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-catalog-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextView = btn.dataset.catalogView;
+      if (!nextView || nextView === catalogView) return;
+      catalogView = nextView;
+      document.querySelectorAll('[data-catalog-view]').forEach((b) => {
+        const active = b.dataset.catalogView === catalogView;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      const isSplit = catalogView === 'split';
+      if (catalogSplitView) catalogSplitView.hidden = !isSplit || lastFilteredList.length === 0;
+      if (destinationsGrid) destinationsGrid.hidden = isSplit || lastFilteredList.length === 0;
+      if (isSplit && catalogMap) {
+        setTimeout(() => {
+          catalogMap.invalidateSize();
+          fitCatalogMapBounds(false);
+        }, 60);
+      }
+    });
+  });
 
   function initDiyLeafletMap() {
     if (!diyMapEl) return;
@@ -1080,6 +1480,7 @@
   }
 
   window.addEventListener('jj:langchange', () => {
+    syncCatalogMapLabels();
     renderCategoryChips();
     applyFilters();
     syncMotionButton();
@@ -1088,11 +1489,13 @@
   });
 
   // Render awal seluruh bagian
+  syncCatalogMapLabels();
   renderCategoryChips();
-  applyFilters();
   syncMotionButton();
   initHeroCinematicVideo();
   initDiyLeafletMap();
+  initCatalogLeafletMap();
+  applyFilters();
   renderRegionSection(false);
   renderCiriKhasSection();
   initScrollReveal();
